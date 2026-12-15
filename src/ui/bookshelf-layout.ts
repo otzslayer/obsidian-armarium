@@ -1,6 +1,9 @@
 /** 상세 패널을 책장 옆에 둘 때 선반 영역이 차지하는 최소 폭. Bookshelf.svelte가 --shelves-min-width로 CSS에 넘긴다. */
 export const SHELVES_MIN_WIDTH_PX = 360;
-/** 책장 옆에 놓인 상세 패널의 폭. Bookshelf.svelte가 --detail-width로 CSS에 넘긴다. */
+/**
+ * 책장 옆에 놓인 상세 패널의 바깥 폭. 여백과 테두리를 포함한다. Bookshelf.svelte가 --detail-width로 CSS에 넘기고
+ * 패널이 border-box로 이 폭을 지킨다.
+ */
 export const DETAIL_PANEL_WIDTH_PX = 280;
 
 /** side: 책장 오른쪽. below-shelf: 꺼낸 책이 놓인 선반 바로 아래. */

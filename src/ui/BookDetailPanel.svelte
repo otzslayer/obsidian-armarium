@@ -169,7 +169,12 @@
 </aside>
 
 <style>
+	/*
+	 * 바깥 폭이 detailPlacement가 쓰는 DETAIL_PANEL_WIDTH_PX와 같도록 여백과 테두리를 폭 안에 넣는다. Obsidian은
+	 * 모든 요소에 border-box를 쓰지만, 그 규칙이 없는 곳에서는 여백과 테두리만큼 패널이 넓어져 선반 영역이 좁아진다.
+	 */
 	.armarium-book-detail {
+		box-sizing: border-box;
 		flex: 0 0 var(--detail-width);
 		align-self: flex-start;
 		padding: var(--size-4-4);
