@@ -55,22 +55,22 @@ export function textColorOn({ r, g, b }: Rgb): "black" | "white" {
  */
 export const BOOK_BOX = {
 	/** 보통 책 높이(DEFAULT_HEIGHT_MM)인 책의 화면 높이. 화면 비율(px/mm)의 기준이다. */
-	heightPx: 180,
+	heightPx: 225,
 	/** 표지 폭. */
-	depthPx: 120,
+	depthPx: 150,
 	/** 합성 책등 위아래 여백. */
-	spinePaddingPx: 8,
+	spinePaddingPx: 10,
 	/** 저자를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자가 쓴다. */
 	titleShare: 0.6,
 	/** 이보다 작은 글자는 읽기 어려워 더 줄이지 않고 넘치는 부분은 말줄임표로 자른다. */
-	minFontPx: 8,
+	minFontPx: 10,
 } as const;
 
 /** 책 높이를 정하지 않은 책은 보통 책 높이로 그린다. */
 const DEFAULT_HEIGHT_MM = 225;
 /** 보통 책 높이를 BOOK_BOX.heightPx로 그리는 비율. 두께와 높이에 같은 비율을 쓴다. */
 const PX_PER_MM = BOOK_BOX.heightPx / DEFAULT_HEIGHT_MM;
-const MIN_SPINE_PX = 8;
+const MIN_SPINE_PX = 10;
 /** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭에서 멈춘다. */
 const MAX_SPINE_PX = BOOK_BOX.depthPx;
 
@@ -97,9 +97,9 @@ export const MAX_BOOK_HEIGHT_PX = bookHeightPx(MAX_HEIGHT_MM);
  * 단행본(18mm)에도 저자가 보이도록 그보다 얇게 잡았다.
  */
 const TITLE_ONLY_BELOW_MM = 15;
-const MAX_FONT_PX = 12;
+const MAX_FONT_PX = 15;
 /** 글자 양옆에 남길 여백의 합. */
-const SIDE_GAP_PX = 6;
+const SIDE_GAP_PX = 8;
 /** 세로쓰기에서 로마자와 숫자는 옆으로 누워 한글 한 글자 높이의 6할 정도만 차지한다. */
 const LATIN_EM = 0.6;
 
