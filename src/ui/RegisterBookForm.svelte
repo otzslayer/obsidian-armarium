@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { hasReadingDates, type ManualBookInput, type ReadingStatus } from "../core/armarium";
+	import { STATUS_LABELS } from "./status-labels";
 
 	interface Props {
 		onSubmit: (input: ManualBookInput) => Promise<void>;
@@ -8,11 +9,10 @@
 
 	let { onSubmit, onCancel }: Props = $props();
 
-	const STATUS_OPTIONS: { value: ReadingStatus; label: string }[] = [
-		{ value: "want-to-read", label: "읽고 싶음" },
-		{ value: "reading", label: "읽는 중" },
-		{ value: "finished", label: "다 읽음" },
-	];
+	const STATUS_OPTIONS = (["want-to-read", "reading", "finished"] as const).map((value) => ({
+		value,
+		label: STATUS_LABELS[value],
+	}));
 
 	let title = $state("");
 	let authors = $state("");

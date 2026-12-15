@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
-// 빌드한 main.js를 Obsidian 없이 불러와 명령 등록과 등록 창 마운트만 확인한다.
+// 빌드한 main.js를 Obsidian 없이 불러와 명령 등록, 등록 창 마운트, 책장 화면 마운트만 확인한다.
 // 화면 모양은 시험하지 않는다(스펙 #1: Svelte 화면은 눈으로 확인). jsdom을 쓰는 이유는
 // happy-dom이 <option>의 :checked를 지원하지 않아 Svelte의 select 바인딩이 동작하지 않기 때문이다.
 const BUNDLE = join(__dirname, "../../main.js");
@@ -14,6 +14,22 @@ interface Command {
 }
 
 const commands: Command[] = [];
+const viewCreators = new Map<string, (leaf: unknown) => FakeItemView>();
+const ribbonTitles: string[] = [];
+
+/** 책장 화면이 읽을 가짜 볼트. 파일 내용은 frontmatter를 JSON으로 적은 문자열이다. */
+const bookFiles = [
+	{ path: "armarium/소년이 온다.md", parent: { path: "armarium" }, content: '{"title":"소년이 온다","status":"reading"}' },
+];
+
+const fakeApp = {
+	vault: {
+		getMarkdownFiles: () => bookFiles,
+		cachedRead: async (file: { content: string }) => file.content,
+		on: () => ({}),
+	},
+	workspace: { onLayoutReady: (callback: () => void) => callback() },
+};
 
 class FakeModal {
 	contentEl: HTMLElement & { empty?: () => void };
@@ -31,18 +47,38 @@ class FakeModal {
 	}
 }
 
+class FakeItemView {
+	app: unknown;
+	contentEl = document.createElement("div");
+	icon = "";
+	constructor(leaf: { app: unknown }) {
+		this.app = leaf.app;
+		document.body.appendChild(this.contentEl);
+	}
+	registerEvent(): void {}
+}
+
 const fakeObsidian = {
 	Plugin: class {
+		constructor(public app: unknown) {}
 		addCommand(command: Command) {
 			commands.push(command);
 		}
+		registerView(type: string, creator: (leaf: unknown) => FakeItemView) {
+			viewCreators.set(type, creator);
+		}
+		addRibbonIcon(_icon: string, title: string) {
+			ribbonTitles.push(title);
+		}
 	},
 	Modal: FakeModal,
+	ItemView: FakeItemView,
 	Notice: class {},
+	debounce: (fn: () => void) => Object.assign(fn, { cancel() {}, run() {} }),
 	normalizePath: (path: string) => path,
 	stringifyYaml: () => "",
-	parseYaml: () => ({}),
-	getFrontMatterInfo: () => ({ exists: false }),
+	parseYaml: (text: string) => JSON.parse(text),
+	getFrontMatterInfo: (content: string) => ({ exists: true, frontmatter: content }),
 };
 
 /** Obsidian처럼 CommonJS 번들을 함수로 감싸 실행하고 obsidian 모듈만 가짜로 넘긴다. */
@@ -73,13 +109,28 @@ describe("빌드한 플러그인 번들", () => {
 	beforeAll(async () => {
 		if (!existsSync(BUNDLE)) throw new Error("main.js가 없습니다. npm run build를 먼저 실행하세요.");
 		const Plugin = loadBundle().default;
-		await new Plugin({}).onload();
+		await new Plugin(fakeApp).onload();
 	});
 
-	it("책 직접 등록 명령을 등록한다", () => {
+	it("책 직접 등록과 책장 열기 명령, 책장 열기 리본 아이콘을 등록한다", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "register-book-manually", name: "책 직접 등록" },
+			{ id: "open-bookshelf", name: "책장 열기" },
 		]);
+		expect(ribbonTitles).toEqual(["책장 열기"]);
+	});
+
+	it("책장 화면은 선반 네 개를 그리고 책등에 제목을 보여 준다", async () => {
+		const creator = viewCreators.get("armarium-bookshelf");
+		if (!creator) throw new Error("책장 화면이 등록되지 않았습니다.");
+		const view = creator({ app: fakeApp }) as FakeItemView & { onOpen(): Promise<void> };
+
+		await view.onOpen();
+		await settle();
+
+		const labels = [...view.contentEl.querySelectorAll("h3")].map((h) => h.firstChild?.textContent?.trim());
+		expect(labels).toEqual(["읽는 중", "읽고 싶음", "다 읽음", "중단"]);
+		expect(view.contentEl.querySelector(".spine")?.textContent).toBe("소년이 온다");
 	});
 
 	it("등록 창은 읽고 싶음으로 열리고 읽는 중을 고르면 날짜 입력란이 나타난다", async () => {
