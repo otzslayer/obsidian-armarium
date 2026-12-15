@@ -239,3 +239,40 @@ describe("출처 순서", () => {
 		},
 	);
 });
+
+describe("출처 책 정보의 공통 규칙", () => {
+	async function registerGoogle(overrides: Partial<SourceBook>) {
+		const vault = new MemoryVault();
+		const google = new MemorySource("google-books", [{ ...HOMBERGS_GOOGLE, ...overrides }]);
+		const armarium = new Armarium({ vault, sources: [google], today: () => "2026-12-15" });
+		await armarium.registerFromSource(HOMBERGS_GOOGLE, { status: "want-to-read" });
+		return vault.note("armarium/Get Your Hands Dirty on Clean Architecture.md")?.frontmatter;
+	}
+
+	it.each([0, -3, 12.5, Number.NaN])("양수 정수가 아닌 쪽수는 남기지 않는다: %s", async (pages) => {
+		expect(await registerGoogle({ pages })).not.toHaveProperty("pages");
+	});
+
+	it.each(["2023", "2023-07", "2023-07-14"])("출간일은 알려진 만큼 그대로 남긴다: %s", async (publishedDate) => {
+		expect((await registerGoogle({ publishedDate }))?.published_date).toBe(publishedDate);
+	});
+
+	it.each(["July 2023", "2023-7-14", "2023-07-14T00:00:00Z"])(
+		"YYYY, YYYY-MM, YYYY-MM-DD가 아닌 출간일은 남기지 않는다: %s",
+		async (publishedDate) => {
+			expect(await registerGoogle({ publishedDate })).not.toHaveProperty("published_date");
+		},
+	);
+
+	it.each([
+		["zh-CN", "zh"],
+		["EN", "en"],
+		["pt-BR", "pt"],
+	])("언어 코드를 두 글자로 줄인다: %s → %s", async (language, expected) => {
+		expect((await registerGoogle({ language }))?.language).toBe(expected);
+	});
+
+	it.each(["und", "eng", "x"])("두 글자로 줄일 수 없는 언어 코드는 남기지 않는다: %s", async (language) => {
+		expect(await registerGoogle({ language })).not.toHaveProperty("language");
+	});
+});

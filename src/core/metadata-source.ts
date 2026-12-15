@@ -8,7 +8,7 @@ export interface BookCandidate {
 	title: string;
 	authors: string[];
 	publisher: string;
-	/** YYYY-MM-DD. 출처가 날짜를 주지 않으면 빈 문자열이다. */
+	/** YYYY-MM-DD, 출처가 연도나 연월만 알면 YYYY나 YYYY-MM. 출처가 날짜를 주지 않으면 빈 문자열이다. */
 	publishedDate: string;
 	coverUrl?: string;
 }
@@ -28,7 +28,7 @@ export interface SourceBook {
 	originalTitle?: string;
 	description?: string;
 	toc?: string;
-	/** ISO 639-1 언어 코드. */
+	/** 출처가 준 언어 코드. 핵심 모듈이 ISO 639-1 두 글자로 줄이고 줄일 수 없으면 남기지 않는다. */
 	language?: string;
 	/** 출처의 분류가 카테고리 목록과 같은 이름 체계일 때만 채운다. YES24는 국내도서만 해당한다(ADR-0002). */
 	category?: string;

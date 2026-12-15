@@ -1,3 +1,4 @@
+import { normalizeIsbn } from "../core/armarium";
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
 import { type HttpGet, toPlainText } from "./yes24";
 
@@ -22,9 +23,9 @@ interface Volume {
 	volumeInfo: VolumeInfo;
 }
 
-/** 하이픈과 공백을 뺀 10자리나 13자리 ISBN이면 그 숫자를 돌려준다. */
+/** 검색어가 10자리나 13자리 ISBN이면 정리한 ISBN을 돌려준다. */
 function asIsbn(query: string): string | undefined {
-	const digits = query.replace(/[\s-]/g, "").toUpperCase();
+	const digits = normalizeIsbn(query);
 	return /^(\d{9}[\dX]|\d{13})$/.test(digits) ? digits : undefined;
 }
 
@@ -63,11 +64,11 @@ function candidateOf({ id, volumeInfo: info }: Volume): BookCandidate {
 function sourceBookOf({ id, volumeInfo: info }: Volume): SourceBook {
 	const isbn = (type: string) => info.industryIdentifiers?.find((i) => i.type === type)?.identifier;
 	// pageCount는 전자책 기준일 수 있어 인쇄본 쪽수를 먼저 쓴다.
-	const pages = info.printedPageCount || info.pageCount;
+	const pages = info.printedPageCount || info.pageCount || undefined;
 	const fields: Partial<SourceBook> = {
 		subtitle: nonEmpty(info.subtitle),
 		isbn: isbn("ISBN_13") ?? isbn("ISBN_10"),
-		pages: pages && pages > 0 ? pages : undefined,
+		pages,
 		language: nonEmpty(info.language),
 		description: toPlainText(info.description),
 		coverUrl: coverOf(info.imageLinks?.medium ?? info.imageLinks?.thumbnail),

@@ -81,8 +81,19 @@ function yes24Attribution(link: string): string {
 }
 
 /** 하이픈과 공백을 빼고 체크 숫자 x를 대문자로 바꾼다. 비어 있으면 빈 문자열을 돌려준다. */
-function normalizeIsbn(isbn: string | undefined): string {
+export function normalizeIsbn(isbn: string | undefined): string {
 	return (isbn ?? "").replace(/[\s-]/g, "").toUpperCase();
+}
+
+/** 출간일은 출처가 아는 만큼 YYYY, YYYY-MM, YYYY-MM-DD 가운데 하나로 남긴다. 다른 형식은 버린다. */
+function sourceDate(date: string): string {
+	return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(date.trim()) ? date.trim() : "";
+}
+
+/** 언어는 ISO 639-1 두 글자로 남긴다. zh-CN 같은 지역 표시는 떼고, 두 글자가 아니면 버린다. */
+function sourceLanguage(language: string | undefined): string | undefined {
+	const code = (language ?? "").trim().split("-")[0].toLowerCase();
+	return /^[a-z]{2}$/.test(code) ? code : undefined;
 }
 
 /** Obsidian 파일 이름과 링크에서 쓸 수 없는 문자를 공백으로 바꾸고 공백을 하나로 줄인다. */
@@ -149,7 +160,12 @@ export class Armarium {
 		// YES24 응답을 쓴 책 노트에만 YES24 상품 번호와 출처 표기를 남긴다(ADR-0001).
 		const fromYes24 = book.source === "yes24";
 		return this.createBookNote(
-			{ ...book, yes24Id: fromYes24 ? book.sourceId : undefined },
+			{
+				...book,
+				publishedDate: sourceDate(book.publishedDate),
+				language: sourceLanguage(book.language),
+				yes24Id: fromYes24 ? book.sourceId : undefined,
+			},
 			reading,
 			fromYes24 ? `${QUOTE_SECTION}\n${yes24Attribution(book.link)}` : QUOTE_SECTION,
 		);
@@ -177,7 +193,8 @@ export class Armarium {
 		if (translators.length > 0) frontmatter.translator = translators;
 		text("publisher", book.publisher);
 		text("published_date", book.publishedDate);
-		if (book.pages !== undefined) frontmatter.pages = book.pages;
+		// 출처가 0이나 소수를 주거나 직접 입력이 잘못돼도 쪽수는 양의 정수만 남긴다.
+		if (book.pages !== undefined && Number.isInteger(book.pages) && book.pages > 0) frontmatter.pages = book.pages;
 		if (isbn) frontmatter.isbn = isbn;
 		text("language", book.language);
 		text("original_title", book.originalTitle);

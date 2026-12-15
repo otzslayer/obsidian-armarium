@@ -79,9 +79,11 @@ function editionId(key: string): string {
 	return key.replace(/^\/books\//, "");
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
 /**
- * 출간일을 YYYY-MM-DD로 바꾼다. Open Library 판본은 연도만이나 "2004-11"처럼 연월까지만 아는 경우가 많아
- * 알려진 만큼 YYYY 또는 YYYY-MM으로 남긴다. 읽을 수 없으면 빈 문자열을 돌려준다.
+ * 출간일 문자열을 YYYY, YYYY-MM, YYYY-MM-DD 가운데 하나로 바꾼다. Open Library 판본은 연도만이나
+ * "2004-11"처럼 연월까지만 아는 경우가 많다. 영어 날짜는 숫자로 바꾸고 그 밖의 형식은 연도만 꺼낸다.
  */
 function toDate(value: string | undefined): string {
 	const text = (value ?? "").trim();
@@ -92,8 +94,6 @@ function toDate(value: string | undefined): string {
 	if (english && month > 0) return `${english[3]}-${String(month).padStart(2, "0")}-${english[2].padStart(2, "0")}`;
 	return /\b(\d{4})\b/.exec(text)?.[1] ?? "";
 }
-
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 function nonEmpty(value: string | undefined): string | undefined {
 	const text = (value ?? "").trim();
@@ -115,13 +115,12 @@ function candidateOf(edition: SearchEdition, authors: string[]): BookCandidate {
 
 function sourceBookOf(details: EditionDetails): SourceBook {
 	const id = editionId(details.key);
-	const pages = Number(details.number_of_pages);
 	const description = typeof details.description === "string" ? details.description : details.description?.value;
 	const language = ISO_639_1[(details.languages?.[0]?.key ?? "").replace(/^\/languages\//, "")];
 	const fields: Partial<SourceBook> = {
 		subtitle: nonEmpty(details.subtitle),
 		isbn: nonEmpty(details.isbn_13?.[0] ?? details.isbn_10?.[0]),
-		pages: Number.isInteger(pages) && pages > 0 ? pages : undefined,
+		pages: details.number_of_pages === undefined ? undefined : Number(details.number_of_pages),
 		language,
 		originalTitle: nonEmpty(details.translation_of),
 		description: nonEmpty(description),

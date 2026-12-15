@@ -176,7 +176,7 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 	const fields: Partial<SourceBook> = {
 		subtitle: nonEmpty(item.subTitle),
 		isbn: nonEmpty(item.isbn13),
-		pages: item.pages && item.pages > 0 ? item.pages : undefined,
+		pages: item.pages ?? undefined,
 		originalTitle: item.originalTranslation === "원제" ? nonEmpty(item.originalTitle) : undefined,
 		description: toPlainText(item.contentDetail?.bookIntroduction),
 		toc: toPlainText(item.contentDetail?.tableOfContents),
