@@ -48,7 +48,7 @@ export class MemoryVault implements VaultPort {
 		return [...new Set([...tags, ...this.otherTags])];
 	}
 
-	/** 휴지통으로 보낸 노트의 경로. 보낸 차례대로 쌓인다. */
+	/** trashNote로 지운 노트의 경로. 지운 차례대로 쌓인다. */
 	readonly trashed: string[] = [];
 
 	async trashNote(path: string): Promise<void> {

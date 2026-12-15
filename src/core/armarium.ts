@@ -750,7 +750,7 @@ export class Armarium {
 		return { ok: true };
 	}
 
-	/** 책 노트를 휴지통으로 보낸다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */
+	/** 책 노트를 Obsidian의 "삭제한 파일" 설정에 따라 지운다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */
 	async deleteBook(path: string): Promise<DeleteBookResult> {
 		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		await this.deps.vault.trashNote(path);
