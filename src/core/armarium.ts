@@ -98,6 +98,9 @@ export type ReadingActionResult =
 	| { ok: false; reason: "not-allowed"; status?: ReadingStatus }
 	| { ok: false; reason: "not-book-note" };
 
+/** 책 노트가 아니거나 볼트에 없는 경로에 명령을 쓰면 돌려주는 결과. */
+const NOT_BOOK_NOTE = { ok: false, reason: "not-book-note" } as const;
+
 export type DeleteBookResult = { ok: true } | { ok: false; reason: "not-book-note" };
 
 export type CurrentPageResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-reading" | "invalid-page" };
@@ -647,7 +650,7 @@ export class Armarium {
 	}
 
 	async applyReadingAction(path: string, action: ReadingAction): Promise<ReadingActionResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		const status = READING_ACTION_STATUS[action];
 		let result: ReadingActionResult = { ok: true, status };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
@@ -677,7 +680,7 @@ export class Armarium {
 
 	/** 읽는 중인 책의 현재 쪽수를 저장한다. 책의 쪽수를 알면 그보다 큰 값은 받지 않는다. */
 	async saveCurrentPage(path: string, page: number): Promise<CurrentPageResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		let result: CurrentPageResult = { ok: true };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
 			if (!canSaveCurrentPage(frontmatter.status)) {
@@ -693,7 +696,7 @@ export class Armarium {
 
 	/** 다 읽음이나 중단인 책에 평점을 저장한다. undefined를 주면 평점을 지워 아직 평가하지 않은 책으로 돌린다. */
 	async saveRating(path: string, rating: number | undefined): Promise<RatingResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		if (rating !== undefined && !isRating(rating)) return { ok: false, reason: "invalid-rating" };
 		let result: RatingResult = { ok: true };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
@@ -711,7 +714,7 @@ export class Armarium {
 
 	/** 책마다 하나인 리뷰를 review 속성에 저장한다. 비어 있으면 속성을 지운다. */
 	async saveReview(path: string, review: string): Promise<ReviewResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		const text = review.trim();
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
 			if (text) frontmatter.review = text;
@@ -726,7 +729,7 @@ export class Armarium {
 	 * 절 밖의 본문은 사용자의 자유 메모이므로 한 글자도 바꾸지 않는다.
 	 */
 	async addQuote(path: string, text: string, page: number | undefined): Promise<QuoteResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		if (!isPageCount(page)) return { ok: false, reason: "invalid-page" };
 		const quote = text.replace(/\r\n?/g, "\n").trim();
 		if (!quote) return { ok: false, reason: "empty-quote" };
@@ -744,9 +747,14 @@ export class Armarium {
 
 	/** 책 노트를 휴지통으로 보낸다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */
 	async deleteBook(path: string): Promise<DeleteBookResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		await this.deps.vault.trashNote(path);
 		return { ok: true };
+	}
+
+	/** 책 노트를 고치는 명령이 먼저 확인하는 조건. 책 노트 경로이고 그 노트가 볼트에 있어야 한다. */
+	private async isBookNote(path: string): Promise<boolean> {
+		return isBookNotePath(path) && (await this.deps.vault.exists(path));
 	}
 
 	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */
