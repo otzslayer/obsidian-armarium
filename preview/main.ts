@@ -1,8 +1,15 @@
 import { mount } from "svelte";
-import type { ReadingAction, ReadingStatus, Shelf, ShelfBook } from "../src/core/armarium";
+import {
+	isShelfBasis,
+	type ReadingAction,
+	type ReadingStatus,
+	type ShelfBasis,
+	type ShelfBook,
+	type StatusShelf,
+} from "../src/core/armarium";
 import Bookshelf from "../src/ui/Bookshelf.svelte";
 import { coverColorLoader } from "../src/ui/cover-color";
-import { PREVIEW_SHELVES } from "./fixtures";
+import { PREVIEW_CATEGORY_SHELVES, PREVIEW_SHELVES, PREVIEW_TAG_SHELVES } from "./fixtures";
 
 const app = document.getElementById("app");
 if (!app) throw new Error("#app 요소가 없습니다.");
@@ -21,7 +28,14 @@ const ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
 /** 플러그인의 책장은 책 노트 modify 이벤트를 300ms 모아 다시 그린다. 그 지연을 흉내 낸다. */
 const REFRESH_DELAY_MS = 300;
 
-let shelves: Shelf[] = PREVIEW_SHELVES;
+const params = new URLSearchParams(location.search);
+// ?basis=category나 ?basis=tag로 처음 그릴 선반 기준을 고른다.
+const requested = params.get("basis");
+let basis: ShelfBasis = isShelfBasis(requested) ? requested : "status";
+let shelves: StatusShelf[] = PREVIEW_SHELVES;
+/** 카테고리와 태그 선반은 고정 데이터라 독서 상태를 바꿔도 그대로다. */
+const shelvesOf = (basis: ShelfBasis) =>
+	basis === "status" ? shelves : basis === "category" ? PREVIEW_CATEGORY_SHELVES : PREVIEW_TAG_SHELVES;
 const bookshelf = mount(Bookshelf, {
 	target: app,
 	props: {
@@ -39,23 +53,27 @@ const bookshelf = mount(Bookshelf, {
 						...shelf.books.filter((b) => b.path !== path),
 					],
 				}));
-				bookshelf.setShelves(shelves);
+				bookshelf.setShelves(shelvesOf(basis), basis);
 			}, REFRESH_DELAY_MS);
 			return true;
+		},
+		onBasisChange: (next: ShelfBasis) => {
+			basis = next;
+			bookshelf.setShelves(shelvesOf(basis), basis);
 		},
 		// 플러그인은 확인 창을 거친 뒤 책 노트를 지운다. 미리보기에는 Obsidian 창이 없어 확인 없이 책장에서 빼기만 한다.
 		onDeleteBook: async (book: ShelfBook) => {
 			setTimeout(() => {
 				shelves = shelves.map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => b.path !== book.path) }));
-				bookshelf.setShelves(shelves);
+				bookshelf.setShelves(shelvesOf(basis), basis);
 			}, REFRESH_DELAY_MS);
 		},
 	},
 });
-bookshelf.setShelves(shelves);
+bookshelf.setShelves(shelvesOf(basis), basis);
 // 꺼낸 책과 상세 패널도 스크린숏에 담기도록 책 하나를 실제 클릭으로 꺼낸다. 선반은 다음 화면 갱신에 그려진다.
 // ?pull=<제목>으로 꺼낼 책을 고르고, 주지 않으면 첫 책을 꺼낸다. ?pull=로 비우면 아무 책도 꺼내지 않는다.
-const pull = new URLSearchParams(location.search).get("pull");
+const pull = params.get("pull");
 requestAnimationFrame(() => {
 	if (pull === "") return;
 	const books = [...document.querySelectorAll<HTMLElement>(".armarium-book")];

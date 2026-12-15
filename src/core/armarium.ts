@@ -154,10 +154,34 @@ export interface ShelfBook {
 	progress?: number;
 }
 
-export interface Shelf {
+/** 책장이 책을 선반으로 나누는 기준. */
+export type ShelfBasis = "status" | "category" | "tag";
+
+const SHELF_BASES: readonly ShelfBasis[] = ["status", "category", "tag"];
+
+/** 설정 파일에 남은 값이 선반 기준인지. 손으로 고친 설정 파일도 있어 다시 확인한다. */
+export function isShelfBasis(value: unknown): value is ShelfBasis {
+	return (SHELF_BASES as unknown[]).includes(value);
+}
+
+export interface StatusShelf {
 	status: ReadingStatus;
 	books: ShelfBook[];
 }
+
+/** 카테고리 선반. category가 null이면 카테고리가 빈 책을 모은 미분류 선반이다. */
+export interface CategoryShelf {
+	category: string | null;
+	books: ShelfBook[];
+}
+
+/** 태그 선반. tag가 null이면 태그가 하나도 없는 책을 모은 선반이다. */
+export interface TagShelf {
+	tag: string | null;
+	books: ShelfBook[];
+}
+
+export type Shelf = StatusShelf | CategoryShelf | TagShelf;
 
 export interface ArmariumDeps {
 	vault: VaultPort;
@@ -353,6 +377,30 @@ function compareRecentFirst(a: string | undefined, b: string | undefined): numbe
 	return b.localeCompare(a);
 }
 
+function compareTitle(a: ShelfBook, b: ShelfBook): number {
+	return a.title.localeCompare(b.title, "ko");
+}
+
+/**
+ * 책마다 놓일 선반 이름을 받아 이름별로 책을 모은다. 이름이 없는 책은 null 선반에 모은다.
+ * 책 하나가 같은 이름을 두 번 내도 그 선반에는 한 번만 놓는다.
+ */
+function booksByName(books: ShelfBook[], namesOf: (book: ShelfBook) => string[]): Map<string | null, ShelfBook[]> {
+	const byName = new Map<string | null, ShelfBook[]>();
+	for (const book of books) {
+		const names = [...new Set(namesOf(book))];
+		for (const name of names.length > 0 ? names : [null]) byName.set(name, [...(byName.get(name) ?? []), book]);
+	}
+	return byName;
+}
+
+/** 앞에 놓을 이름 순서를 따르고, 그 밖의 이름은 가나다순으로 뒤에 놓는다. 이름 없는 선반은 맨 끝이다. */
+function shelfNames(byName: Map<string | null, ShelfBook[]>, leading: readonly string[]): (string | null)[] {
+	const names = [...byName.keys()].filter((name): name is string => name !== null);
+	const rest = names.filter((name) => !leading.includes(name)).sort((a, b) => a.localeCompare(b, "ko"));
+	return [...leading.filter((name) => byName.has(name)), ...rest, ...(byName.has(null) ? [null] : [])];
+}
+
 export class Armarium {
 	constructor(private readonly deps: ArmariumDeps) {}
 
@@ -546,8 +594,34 @@ export class Armarium {
 		return { category, tags: autoTags(tags) };
 	}
 
-	async listShelves(): Promise<Shelf[]> {
+	/**
+	 * 책장의 선반 목록. 독서 상태 선반은 책이 없어도 네 개를 모두 돌려준다.
+	 * 카테고리와 태그 선반은 책이 있는 선반만 돌려주고 선반 안의 책은 제목 가나다순이다.
+	 */
+	listShelves(): Promise<StatusShelf[]>;
+	listShelves(basis: ShelfBasis): Promise<Shelf[]>;
+	async listShelves(basis: ShelfBasis = "status"): Promise<Shelf[]> {
 		const notes = await this.deps.vault.listNotes(BOOK_FOLDER);
+		if (basis === "status") return this.statusShelves(notes);
+		const books = notes
+			.flatMap((note) => {
+				const { status } = note.frontmatter;
+				return isReadingStatus(status) ? [shelfBookOf(note, status)] : [];
+			})
+			.sort(compareTitle);
+		if (basis === "category") {
+			const byName = booksByName(books, (book) => (book.category ? [book.category] : []));
+			// 설정의 카테고리 목록 순서를 따르고, 목록에 없는 카테고리는 그 뒤에 놓는다.
+			return shelfNames(byName, categoryList(this.deps.categories())).map((category) => ({
+				category,
+				books: byName.get(category) ?? [],
+			}));
+		}
+		const byName = booksByName(books, (book) => book.tags ?? []);
+		return shelfNames(byName, []).map((tag) => ({ tag, books: byName.get(tag) ?? [] }));
+	}
+
+	private statusShelves(notes: NoteFile[]): StatusShelf[] {
 		return SHELF_ORDER.map((status) => {
 			const dateKey = SHELF_SORT_DATE[status];
 			const books = notes
