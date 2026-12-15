@@ -11,10 +11,13 @@
 	import QuoteSection from "./QuoteSection.svelte";
 	import RatingStars from "./RatingStars.svelte";
 	import ReviewEditor from "./ReviewEditor.svelte";
+	import type { DetailPlacement } from "./bookshelf-layout";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
 	interface Props {
 		book: ShelfBook;
+		/** 책장 옆에 놓이는지, 꺼낸 책의 선반 아래에 놓이는지. */
+		placement?: DetailPlacement;
 		/** 독서 상태를 바꿨으면 true를 돌려준다. */
 		onReadingAction?: (action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: () => void;
@@ -26,7 +29,16 @@
 		onDeleteBook?: () => Promise<void>;
 	}
 
-	let { book, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote, onDeleteBook }: Props = $props();
+	let {
+		book,
+		placement = "side",
+		onReadingAction,
+		onOpenNote,
+		onSaveRating,
+		onSaveReview,
+		onAddQuote,
+		onDeleteBook,
+	}: Props = $props();
 
 	/** 지금 독서 상태에서 쓸 수 있는 명령만 버튼으로 보여 준다. 날짜는 핵심 모듈이 명령에 맞춰 바꾼다. */
 	const actions = $derived(
@@ -74,7 +86,7 @@
 	}
 </script>
 
-<aside class="armarium-book-detail" aria-label="책 상세">
+<aside class="armarium-book-detail" class:below-shelf={placement === "below-shelf"} aria-label="책 상세">
 	<h3 class="armarium-book-detail-title">{book.title}</h3>
 	<dl>
 		{#if book.authors}
@@ -135,10 +147,15 @@
 
 <style>
 	.armarium-book-detail {
-		flex: 0 0 280px;
+		flex: 0 0 var(--detail-width);
 		align-self: flex-start;
 		padding: var(--size-4-4);
 		border-left: 1px solid var(--background-modifier-border);
+	}
+	/* 선반 아래에서는 선반 판자 바로 밑에 이어 붙이고 화면 폭을 다 쓴다. */
+	.armarium-book-detail.below-shelf {
+		padding: var(--size-4-4) 0 0;
+		border-left: none;
 	}
 	.armarium-book-detail-title {
 		margin: 0 0 var(--size-4-3);
