@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { PAGE } from "../core/armarium";
+
 	interface Props {
 		/** 책 노트에 이미 적힌 현재 쪽수. */
 		currentPage?: number;
@@ -32,7 +34,7 @@
 		현재 쪽수
 		<span>
 			<!-- svelte-ignore a11y_autofocus -->
-			<input type="number" min="1" max={pages} bind:value={page} required autofocus />
+			<input type="number" min={PAGE.min} step={PAGE.step} max={pages} bind:value={page} required autofocus />
 			{#if pages}<span class="armarium-pages">/ {pages}</span>{/if}
 		</span>
 	</label>

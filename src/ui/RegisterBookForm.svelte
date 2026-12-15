@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ManualBookInput, ReadingStatus } from "../core/armarium";
+	import { type ManualBookInput, PAGE, type ReadingStatus } from "../core/armarium";
 	import ReadingFields from "./ReadingFields.svelte";
 
 	interface Props {
@@ -50,7 +50,7 @@
 	<label>저자 <input type="text" bind:value={authors} placeholder="여럿이면 쉼표로 구분" /></label>
 	<label>출판사 <input type="text" bind:value={publisher} /></label>
 	<label>출간일 <input type="text" bind:value={publishedDate} placeholder="YYYY-MM-DD" /></label>
-	<label>쪽수 <input type="number" min="1" bind:value={pages} /></label>
+	<label>쪽수 <input type="number" min={PAGE.min} step={PAGE.step} bind:value={pages} /></label>
 	<label>ISBN (선택) <input type="text" bind:value={isbn} /></label>
 	<ReadingFields bind:status bind:startDate bind:endDate />
 	<div class="armarium-register-buttons">
