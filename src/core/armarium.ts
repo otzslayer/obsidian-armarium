@@ -6,6 +6,7 @@ import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
 const BOOK_FOLDER = "armarium";
 const QUOTE_SECTION = "## 인용\n";
+const ATTRIBUTION_HEADING = "## 출처";
 
 /** 책장에 놓이는 책 노트인지. 책 노트는 armarium 폴더 바로 아래의 Markdown 파일이다. */
 export function isBookNotePath(path: string): boolean {
@@ -118,8 +119,7 @@ export function isRating(value: unknown): value is number {
 
 export type RatingResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-rateable" | "invalid-rating" };
 
-export type QuoteResult =
-	{ ok: true } | { ok: false; reason: "not-book-note" | "invalid-page" | "empty-quote" | "no-quote-section" };
+export type QuoteResult = { ok: true } | { ok: false; reason: "not-book-note" | "invalid-page" | "empty-quote" };
 
 export type ReviewResult = { ok: true } | { ok: false; reason: "not-book-note" };
 
@@ -232,7 +232,7 @@ export interface ArmariumDeps {
 
 /** YES24 약관은 데이터를 보여 주는 곳에 출처와 상품 상세 페이지 링크를 함께 요구한다. */
 function yes24Attribution(link: string): string {
-	return `## 출처\n\n도서 정보 제공: [예스24](${link})\n`;
+	return `${ATTRIBUTION_HEADING}\n\n도서 정보 제공: [예스24](${link})\n`;
 }
 
 /** 하이픈과 공백을 빼고 체크 숫자 x를 대문자로 바꾼다. 비어 있으면 빈 문자열을 돌려준다. */
@@ -413,20 +413,40 @@ const SECTION_END_PATTERN = /^#{1,2}\s/;
 const QUOTE_CALLOUT_PATTERN = /^>\s*\[!quote\][+-]?\s*(.*)$/i;
 const QUOTE_PAGE_PATTERN = /^p\.\s*(\d+)$/;
 
+/** 본문의 줄마다 줄바꿈을 뗀 글자와 그 줄의 시작 위치, 줄바꿈까지 센 길이를 차례로 낸다. */
+function* bodyLines(body: string): Generator<{ text: string; offset: number; length: number }> {
+	let offset = 0;
+	for (const line of body.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+		yield { text: line.replace(/\r?\n$/, ""), offset, length: line.length };
+		offset += line.length;
+	}
+}
+
 /** 본문에서 ## 인용 제목 줄 다음부터 절이 끝나는 곳까지의 위치. 절이 없으면 undefined를 돌려준다. */
 function quoteSectionRange(body: string): { start: number; end: number } | undefined {
 	let start: number | undefined;
-	let offset = 0;
-	for (const line of body.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
-		const text = line.replace(/\r?\n$/, "");
+	for (const { text, offset, length } of bodyLines(body)) {
 		if (start === undefined) {
-			if (text.trimEnd() === QUOTE_HEADING) start = offset + line.length;
+			if (text.trimEnd() === QUOTE_HEADING) start = offset + length;
 		} else if (SECTION_END_PATTERN.test(text)) {
 			return { start, end: offset };
 		}
-		offset += line.length;
 	}
 	return start === undefined ? undefined : { start, end: body.length };
+}
+
+/**
+ * 인용 절이 없는 본문에 빈 인용 절을 만든다. ## 출처 절이 있으면 그 앞에, 없으면 본문 끝에 둔다.
+ * 있던 본문은 고치지 않고 인용 절과 그 앞의 빈 줄만 더한다.
+ */
+function withQuoteSection(body: string): string {
+	if (quoteSectionRange(body)) return body;
+	for (const { text, offset } of bodyLines(body)) {
+		if (text.trimEnd() === ATTRIBUTION_HEADING)
+			return `${body.slice(0, offset)}${QUOTE_SECTION}\n${body.slice(offset)}`;
+	}
+	const gap = body === "" || body.endsWith("\n\n") ? "" : body.endsWith("\n") ? "\n" : "\n\n";
+	return `${body}${gap}${QUOTE_SECTION}`;
 }
 
 /** 인용 절 안의 quote callout을 읽는다. 절 밖의 callout과 다른 종류의 callout은 인용문이 아니다. */
@@ -698,6 +718,7 @@ export class Armarium {
 
 	/**
 	 * 인용문을 쪽수와 함께 ## 인용 절 끝에 callout으로 더한다. 쪽수가 없으면 추가하지 않는다.
+	 * 인용 절이 없으면 ## 출처 절 앞이나 본문 끝에 새로 만든다.
 	 * 절 밖의 본문은 사용자의 자유 메모이므로 한 글자도 바꾸지 않는다.
 	 */
 	async addQuote(path: string, text: string, page: number | undefined): Promise<QuoteResult> {
@@ -705,19 +726,16 @@ export class Armarium {
 		if (!isPageCount(page)) return { ok: false, reason: "invalid-page" };
 		const quote = text.replace(/\r\n?/g, "\n").trim();
 		if (!quote) return { ok: false, reason: "empty-quote" };
-		let result: QuoteResult = { ok: true };
-		await this.deps.vault.updateBody(path, (body) => {
-			const range = quoteSectionRange(body);
-			if (!range) {
-				result = { ok: false, reason: "no-quote-section" };
-				return body;
-			}
+		await this.deps.vault.updateBody(path, (current) => {
+			const body = withQuoteSection(current);
+			// withQuoteSection이 절을 만들어 두므로 범위가 늘 있다.
+			const range = quoteSectionRange(body) ?? { start: body.length, end: body.length };
 			// 절 끝의 빈 줄만 정리해 callout 사이와 다음 절 앞에 빈 줄 하나를 둔다.
 			const section = body.slice(0, range.end).trimEnd();
 			const rest = body.slice(range.end);
 			return `${section}\n\n${quoteCallout(quote, page)}\n${rest ? `\n${rest}` : ""}`;
 		});
-		return result;
+		return { ok: true };
 	}
 
 	/** 책 노트를 휴지통으로 보낸다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */

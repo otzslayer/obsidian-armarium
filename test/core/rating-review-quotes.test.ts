@@ -206,11 +206,30 @@ describe("인용문 추가", () => {
 		expect(bodyOf()).toBe("## 인용\n");
 	});
 
-	it("## 인용 절이 없는 책 노트는 바꾸지 않는다", async () => {
+	it("## 인용 절이 없는 책 노트는 본문 끝에 인용 절을 만들어 넣는다", async () => {
 		await bookNote({ status: "reading" }, "자유 메모\n");
 
-		expect(await armarium.addQuote(PATH, "문장", 14)).toEqual({ ok: false, reason: "no-quote-section" });
-		expect(bodyOf()).toBe("자유 메모\n");
+		expect(await armarium.addQuote(PATH, "문장", 14)).toEqual({ ok: true });
+		await armarium.addQuote(PATH, "둘째 문장", 15);
+
+		expect(bodyOf()).toBe("자유 메모\n\n## 인용\n\n> [!quote] p. 14\n> 문장\n\n> [!quote] p. 15\n> 둘째 문장\n");
+	});
+
+	it("## 인용 절이 없고 ## 출처 절이 있으면 그 앞에 인용 절을 만든다", async () => {
+		const attribution = "## 출처\n\n도서 정보 제공: [예스24](https://example.com)\n";
+		await bookNote({ status: "reading" }, `자유 메모\n\n## 출처 메모\n\n${attribution}`);
+
+		expect(await armarium.addQuote(PATH, "문장", 14)).toEqual({ ok: true });
+
+		expect(bodyOf()).toBe(`자유 메모\n\n## 출처 메모\n\n## 인용\n\n> [!quote] p. 14\n> 문장\n\n${attribution}`);
+	});
+
+	it("빈 책 노트에는 인용 절만 만든다", async () => {
+		await bookNote({ status: "reading" }, "");
+
+		await armarium.addQuote(PATH, "문장", 14);
+
+		expect(bodyOf()).toBe("## 인용\n\n> [!quote] p. 14\n> 문장\n");
 	});
 
 	it("책 노트가 아니면 추가하지 않는다", async () => {

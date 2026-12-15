@@ -40,6 +40,5 @@ export function addQuoteWithNotice(add: () => Promise<QuoteResult>): Promise<boo
 		"not-book-note": "책 노트에만 인용문을 추가할 수 있습니다.",
 		"invalid-page": "인용문의 쪽수는 1 이상인 정수여야 합니다.",
 		"empty-quote": "인용문이 비어 있습니다.",
-		"no-quote-section": "책 노트에 ## 인용 절이 없어 인용문을 추가하지 못했습니다.",
 	});
 }
