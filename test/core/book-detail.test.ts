@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Armarium, ShelfBook } from "../../src/core/armarium";
+import { type Armarium, formatReadingRecord, type ShelfBook } from "../../src/core/armarium";
 import type { Frontmatter } from "../../src/core/vault-port";
 import { testArmarium } from "../fakes/armarium";
 import { MemoryVault } from "../fakes/memory-vault";
@@ -89,5 +89,16 @@ describe("상세 패널에 보일 책 정보", () => {
 		const book = await bookOf({ status: "reading", past_readings: ["~"] });
 
 		expect(book.readings).toEqual([{}, {}]);
+	});
+});
+
+describe("독서 기록 한 줄 표기", () => {
+	it.each([
+		[{ startDate: "2023-01-01", endDate: "2023-02-10" }, "2023-01-01 ~ 2023-02-10"],
+		[{ endDate: "2023-02-10" }, "~ 2023-02-10"],
+		[{ startDate: "2023-01-01" }, "2023-01-01 ~"],
+		[{}, "~"],
+	])("%o → %s", (record, expected) => {
+		expect(formatReadingRecord(record)).toBe(expected);
 	});
 });

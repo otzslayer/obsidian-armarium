@@ -244,11 +244,17 @@ function toDateString(value: unknown): string | undefined {
 	return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
 }
 
-/** 지금 회차의 날짜를 지난 독서 기록 한 줄로 바꾼다. 비어 있는 날짜는 그쪽만 비워 `~ 2023-02-10`처럼 남긴다. */
+/**
+ * 독서 기록을 past_readings 한 줄과 같은 `2023-01-01 ~ 2023-02-10` 꼴로 적는다.
+ * 비어 있는 날짜는 그쪽만 비워 `~ 2023-02-10`처럼 남긴다. 상세 패널도 이 표기를 쓴다.
+ */
+export function formatReadingRecord(record: ReadingRecord): string {
+	return `${record.startDate ?? ""} ~ ${record.endDate ?? ""}`.trim();
+}
+
+/** 지금 회차의 날짜를 지난 독서 기록 한 줄로 바꾼다. */
 function pastReading(frontmatter: Frontmatter): string {
-	const start = toDateString(frontmatter.start_date) ?? "";
-	const end = toDateString(frontmatter.end_date) ?? "";
-	return `${start} ~ ${end}`.trim();
+	return formatReadingRecord(readingRecord(toDateString(frontmatter.start_date), toDateString(frontmatter.end_date)));
 }
 
 /** 날짜가 있는 쪽만 담은 독서 기록. */

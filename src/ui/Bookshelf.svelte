@@ -37,22 +37,26 @@
 		return (book.coverUrl && coverColors[book.coverUrl]) || DEFAULT_SPINE_COLOR;
 	}
 
-	function toggle(book: ShelfBook): void {
+	function togglePulled(book: ShelfBook): void {
 		pulledPath = pulledPath === book.path ? undefined : book.path;
 	}
 
 	function onBookKey(event: KeyboardEvent, book: ShelfBook): void {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
-			toggle(book);
+			togglePulled(book);
 		} else if (event.key === "Escape") {
 			pulledPath = undefined;
 		}
 	}
 
-	/** 책이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 키보드로는 책에서 Esc를 누른다. */
-	function onShelvesClick(event: MouseEvent): void {
-		if (!(event.target instanceof Element && event.target.closest(".armarium-book"))) pulledPath = undefined;
+	/**
+	 * 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다.
+	 * 키보드로는 책에서 Esc를 누른다.
+	 */
+	function onLayoutClick(event: MouseEvent): void {
+		const target = event.target instanceof Element ? event.target : null;
+		if (!target?.closest(".armarium-book, .armarium-book-detail")) pulledPath = undefined;
 	}
 
 	function bookStyle(book: ShelfBook): string {
@@ -87,9 +91,9 @@
 	}
 </script>
 
-<div class="armarium-bookshelf-layout">
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div class="armarium-bookshelf" style={boxStyle} onclick={onShelvesClick}>
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="armarium-bookshelf-layout" onclick={onLayoutClick}>
+	<div class="armarium-bookshelf" style={boxStyle}>
 		{#each shelves as shelf (shelf.status)}
 			<section class="armarium-shelf">
 				<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
@@ -105,7 +109,7 @@
 								tabindex="0"
 								aria-pressed={pulled}
 								title={book.title}
-								onclick={() => toggle(book)}
+								onclick={() => togglePulled(book)}
 								onkeydown={(event) => onBookKey(event, book)}
 							>
 								{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
@@ -143,6 +147,9 @@
 									{#if pulled && book.coverUrl && !failedCovers[book.coverUrl]}
 										{@const url = book.coverUrl}
 										<img class="cover-image" src={url} alt="" onerror={() => (failedCovers[url] = true)} />
+									{:else if pulled}
+										<!-- 표지 이미지가 없거나 불러오지 못하면 빈 색 면 대신 제목을 보여 준다. -->
+										<span class="cover-title">{book.title}</span>
 									{/if}
 								</div>
 								<div class="face back-cover"></div>
@@ -168,9 +175,11 @@
 
 <style>
 	/* 좁은 화면에서는 상세 패널이 책장 아래로 내려간다. */
+	/* 책장 아래 빈 곳을 눌러도 꺼낸 책이 돌아가도록 화면 높이를 채운다. */
 	.armarium-bookshelf-layout {
 		display: flex;
 		flex-wrap: wrap;
+		min-height: 100%;
 	}
 	.armarium-bookshelf {
 		flex: 1 1 360px;
@@ -231,17 +240,27 @@
 		height: var(--height);
 		transform-style: preserve-3d;
 		/* 음수 각도라야 오른쪽(x+)의 앞표지가 보인다. 양수로 돌리면 왼쪽의 뒤표지가 보인다. */
-		transform: perspective(800px) translateY(0) rotateX(-6deg) rotateY(-10deg);
+		transform: perspective(800px) translateY(0) translateZ(0) rotateX(-6deg) rotateY(-10deg);
 		/* 꺼낸 모습과 함수 목록을 맞춰야 회전이 중간 각도를 거쳐 자연스럽게 움직인다. */
 		transition: transform 0.4s ease;
 		cursor: pointer;
 	}
-	/* 앞표지(x+)가 화면 쪽을 보도록 돌리고 조금 들어 올린다. 책등이 살짝 보이도록 90도보다 덜 돌린다. */
+	/*
+	 * 앞표지(x+)가 화면 쪽을 보도록 돌리고 조금 들어 올려 앞으로 당긴다. 책등이 살짝 보이도록 90도보다 덜 돌린다.
+	 * 앞으로 당긴 만큼 원근으로 커지므로 선반 위아래 여백에 잘리지 않을 만큼만 당긴다.
+	 */
 	.armarium-book.pulled {
-		transform: perspective(800px) translateY(-8px) rotateX(-6deg) rotateY(-75deg);
+		transform: perspective(800px) translateY(-8px) translateZ(30px) rotateX(-6deg) rotateY(-75deg);
 	}
 	.armarium-book.pulled .front-cover {
 		filter: none;
+	}
+	.cover-title {
+		display: block;
+		padding: var(--size-4-3);
+		color: var(--spine-text, var(--text-on-accent));
+		font-weight: 600;
+		overflow-wrap: anywhere;
 	}
 	.cover-image {
 		display: block;

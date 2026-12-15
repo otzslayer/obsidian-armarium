@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { canApplyReadingAction, type ReadingAction, type ReadingRecord, type ShelfBook } from "../core/armarium";
+	import {
+		canApplyReadingAction,
+		formatReadingRecord,
+		type ReadingAction,
+		type ReadingRecord,
+		type ShelfBook,
+	} from "../core/armarium";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
 	interface Props {
@@ -19,8 +25,7 @@
 	let applying = $state(false);
 
 	function recordText(record: ReadingRecord): string {
-		if (!record.startDate && !record.endDate) return "날짜 없음";
-		return `${record.startDate ?? ""} ~ ${record.endDate ?? ""}`.trim();
+		return record.startDate || record.endDate ? formatReadingRecord(record) : "날짜 없음";
 	}
 
 	async function apply(action: ReadingAction) {
