@@ -16,6 +16,7 @@
 		bookHeightPx,
 		clothColor,
 		MAX_BOOK_HEIGHT_PX,
+		PENDING_SPINE_COLOR,
 		type Rgb,
 		spineLayout,
 		spineWidthPx,
@@ -81,11 +82,15 @@
 	}
 
 	/**
-	 * 책 상자의 색. 합성 책등의 배경이고 책머리 양옆의 표지 두께에도 쓴다. 표지가 없거나 대표색을 아직 뽑지 못한 책은
-	 * 제목으로 고른 천 장정 색을 쓴다.
+	 * 책 상자의 색. 합성 책등의 배경이고 책머리 양옆의 표지 두께에도 쓴다. 표지가 없거나 대표색을 뽑지 못한 책은
+	 * 제목으로 고른 천 장정 색을 쓰고, 대표색을 기다리는 합성 책등은 그동안 중립색으로 둔다. 실제 책등 이미지가 보이는
+	 * 책은 표지를 받지 않으므로 천 장정 색이 책머리 양옆의 얇은 띠에만 보인다.
 	 */
 	function spineColor(book: ShelfBook): Rgb {
-		return (book.coverUrl && coverColors[book.coverUrl]) || clothColor(book.title);
+		const url = book.coverUrl;
+		if (!url) return clothColor(book.title);
+		if (loadCoverColor && isSynthetic(book) && !(url in coverColors)) return PENDING_SPINE_COLOR;
+		return coverColors[url] ?? clothColor(book.title);
 	}
 
 	function isPulled(shelf: Shelf, book: ShelfBook): boolean {
@@ -411,6 +416,11 @@
 		position: absolute;
 		top: calc(var(--rail) * -1 + 5px);
 		left: var(--size-4-4);
+		/* 긴 태그 이름도 윗단 안에 머물도록 자른다. */
+		max-width: calc(100% - 2 * var(--size-4-4));
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 		margin: 0;
 		padding: 1px 10px;
 		border: 1px solid var(--brass-dark);
@@ -467,7 +477,9 @@
 		box-shadow: 0 6px 8px -4px rgb(20 10 0 / 0.55);
 	}
 	/* 책이 많으면 선반을 가로로 스크롤한다. 아래 여백에 선반 앞턱과 책 앞의 판 윗면이 비쳐 보인다. */
+	/* Obsidian은 모든 요소에 border-box를 써서 그대로 두면 min-height에 여백이 들어가 미리보기보다 선반이 낮아진다. */
 	.armarium-shelf-row {
+		box-sizing: content-box;
 		position: relative;
 		z-index: 0;
 		display: flex;
@@ -643,6 +655,8 @@
 		position: absolute;
 		left: 0;
 		right: 0;
+		/* border-box에서는 두 줄 사이 틈이 사라져 굵은 줄 하나가 되므로 content-box로 둔다. */
+		box-sizing: content-box;
 		height: 2px;
 		border-block: 1px solid currentColor;
 		opacity: 0.4;
