@@ -132,7 +132,13 @@
 		const book = pulledBook;
 		const moved = book && lastPulled?.path === book.path && lastPulled.status !== book.status;
 		lastPulled = book && { path: book.path, status: book.status };
-		if (moved) pulledSlot()?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+		if (!moved) return;
+		const slot = pulledSlot();
+		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+		// 선반 아래의 패널도 책을 따라 옮겨 가므로 책만 보이고 패널이 화면 밑에 남지 않도록 선반 전체를 가져온다.
+		if (placement === "below-shelf") {
+			slot?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+		}
 	});
 
 	/** 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다. */
