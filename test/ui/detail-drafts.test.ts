@@ -85,6 +85,29 @@ describe("상세 패널 초안", () => {
 		expect(drafts.review(SAPIENS, "인류의 역사.")).toBe("인류의 역사를 다시");
 	});
 
+	// 리뷰와 인용문 입력란은 평소 접혀 있다. 패널을 다시 그릴 때 초안이 남은 절은 입력란을 열어 쓰던 글을 보여 준다.
+	it("저장하지 않은 리뷰가 있는지 책 경로별로 알려 준다", () => {
+		const drafts = new DetailDrafts();
+		expect(drafts.hasReview(SAPIENS)).toBe(false);
+
+		drafts.keepReview(SAPIENS, "인류의 역사를 다시", "인류의 역사.");
+
+		expect(drafts.hasReview(SAPIENS)).toBe(true);
+		expect(drafts.hasReview(COSMOS)).toBe(false);
+	});
+
+	it("본문이나 쪽수를 적은 인용문 초안만 남은 초안으로 본다", () => {
+		const drafts = new DetailDrafts();
+		drafts.keepQuote(SAPIENS, { text: "", page: null });
+		expect(drafts.hasQuote(SAPIENS)).toBe(false);
+
+		drafts.keepQuote(SAPIENS, { text: "", page: 41 });
+		expect(drafts.hasQuote(SAPIENS)).toBe(true);
+
+		drafts.keepQuote(COSMOS, { text: "창백한 푸른 점", page: null });
+		expect(drafts.hasQuote(COSMOS)).toBe(true);
+	});
+
 	it("인용문을 추가하지 못하거나 추가가 던지면 초안을 남긴다", async () => {
 		const drafts = new DetailDrafts();
 		drafts.keepQuote(SAPIENS, { text: "인지 혁명", page: 41 });

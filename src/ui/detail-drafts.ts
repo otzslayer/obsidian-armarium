@@ -38,6 +38,17 @@ export class DetailDrafts {
 		return saved;
 	}
 
+	/** 저장하지 않은 리뷰가 남았는지. 패널을 다시 그릴 때 리뷰 입력란을 열지 정한다. */
+	hasReview(path: string): boolean {
+		return this.reviews.has(path);
+	}
+
+	/** 본문이나 쪽수를 적은 인용문 초안이 남았는지. 패널을 다시 그릴 때 인용문 입력란을 열지 정한다. */
+	hasQuote(path: string): boolean {
+		const draft = this.quotes.get(path);
+		return draft !== undefined && (draft.text !== "" || draft.page !== null);
+	}
+
 	/** 입력란에 채울 인용문. 기억한 초안이 없으면 빈 입력란이다. */
 	quote(path: string): QuoteDraft {
 		return { ...(this.quotes.get(path) ?? EMPTY_QUOTE) };
