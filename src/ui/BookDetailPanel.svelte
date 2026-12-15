@@ -296,8 +296,12 @@
 		flex-wrap: wrap;
 		gap: var(--size-4-2);
 	}
+	/* 독서 상태 버튼은 두 개씩 같은 폭으로 놓고, 혼자 남은 버튼과 책 노트 열기는 한 줄을 다 쓴다. */
 	.armarium-book-detail-actions button {
-		flex: 1 1 auto;
+		flex: 1 1 calc(50% - var(--size-4-1));
+	}
+	.armarium-book-detail-actions .mod-cta {
+		flex-basis: 100%;
 	}
 	/* 맨 아래의 삭제 버튼은 구분선 없이 오른쪽에 빨간 글자로만 둔다. */
 	.armarium-book-detail > .armarium-book-detail-delete {
@@ -312,5 +316,10 @@
 	}
 	.armarium-book-detail > .armarium-book-detail-delete:hover:not(:disabled) {
 		background: var(--background-modifier-error-hover);
+	}
+	/* 위에서 지운 그림자가 Obsidian 버튼의 초점 표시라서 키보드 초점은 테두리로 다시 그린다. */
+	.armarium-book-detail > .armarium-book-detail-delete:focus-visible {
+		outline: 2px solid var(--text-error);
+		outline-offset: 1px;
 	}
 </style>
