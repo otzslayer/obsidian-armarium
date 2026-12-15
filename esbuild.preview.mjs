@@ -8,13 +8,14 @@ import sveltePlugin from "esbuild-svelte";
 
 // Obsidian 없이 Svelte 화면을 브라우저에서 보려고 preview/main.ts를 묶어 내장 서버로 띄운다.
 // `--shot <out.png>`을 주면 한 번만 묶어 헤드리스 Chrome으로 스크린숏을 찍고 서버를 닫는다.
+// 배율을 주면 같은 화면을 그 배수의 픽셀로 찍어, 얇은 막대나 그림자처럼 작은 부분을 확대해 볼 수 있다.
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 /** 표지와 책등 이미지를 네트워크에서 불러오는 화면이라 3초로는 이미지가 다 그려지지 않는다. */
 const VIRTUAL_TIME_BUDGET_MS = 8000;
 
 const shotIndex = process.argv.indexOf("--shot");
 const shotPath = shotIndex === -1 ? undefined : process.argv[shotIndex + 1];
-if (shotIndex !== -1 && !shotPath) throw new Error("사용법: npm run preview:shot -- <out.png> [가로x세로]");
+if (shotIndex !== -1 && !shotPath) throw new Error("사용법: npm run preview:shot -- <out.png> [가로x세로] [배율]");
 
 const context = await esbuild.context({
 	entryPoints: ["preview/main.ts"],
@@ -31,6 +32,8 @@ const context = await esbuild.context({
 
 if (shotPath) {
 	const size = process.argv[shotIndex + 2] ?? "1200x1100";
+	const scale = Number(process.argv[shotIndex + 3] ?? 1);
+	if (!(scale > 0)) throw new Error(`배율은 0보다 큰 수여야 합니다: ${process.argv[shotIndex + 3]}`);
 	// 서버는 요청을 받을 때 다시 묶으므로 watch 없이 띄우고, 빈 포트를 골라 이미 떠 있는 미리보기와 겹치지 않게 한다.
 	const { port } = await context.serve({ servedir: "preview", host: "127.0.0.1", port: 0 });
 	const profile = await mkdtemp(join(tmpdir(), "armarium-preview-"));
@@ -40,6 +43,7 @@ if (shotPath) {
 			"--hide-scrollbars",
 			`--user-data-dir=${profile}`,
 			`--window-size=${size.replace("x", ",")}`,
+			`--force-device-scale-factor=${scale}`,
 			`--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`,
 			`--screenshot=${resolve(shotPath)}`,
 			`http://127.0.0.1:${port}/`,
