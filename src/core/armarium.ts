@@ -5,7 +5,9 @@ const QUOTE_SECTION = "## 인용\n";
 
 /** 책장에 놓이는 책 노트인지. 책 노트는 armarium 폴더 바로 아래의 Markdown 파일이다. */
 export function isBookNotePath(path: string): boolean {
-	return path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/");
+	return (
+		path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/")
+	);
 }
 
 export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";

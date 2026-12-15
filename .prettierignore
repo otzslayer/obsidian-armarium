@@ -1,0 +1,4 @@
+# 문서는 사람이 쓴 줄바꿈을 그대로 둔다.
+*.md
+package-lock.json
+main.js
