@@ -20,10 +20,10 @@
 				--background-modifier-hover: rgba(0, 0, 0, 0.067);
 				--text-normal: #222;
 				--text-muted: #5c5c5c;
-				--text-faint: #8a8a8a;
+				--text-faint: #ababab;
 				--text-error: #e93147;
 				--color-red-rgb: 233, 49, 71;
-				--tag-color: hsl(258, 88%, 60%);
+				--tag-color: hsl(258, 88%, 66%);
 				--tag-background: hsla(258, 88%, 66%, 0.1);
 				--radius-s: 4px;
 				--radius-m: 8px;
@@ -68,6 +68,11 @@
 				overflow-wrap: anywhere;
 				display: flex;
 				flex-direction: column;
+			}
+			.p.wide {
+				width: 600px;
+				padding: var(--size-4-4) var(--size-4-4) var(--size-4-6);
+				border-left: none;
 			}
 			.p * {
 				box-sizing: border-box;
@@ -168,7 +173,9 @@
 				border: 0;
 				border-radius: var(--radius-s);
 				background: none;
-				color: var(--interactive-accent);
+				color: var(--text-normal);
+				text-decoration: underline;
+				text-underline-offset: 2px;
 				font-size: var(--font-ui-small);
 				cursor: pointer;
 			}
@@ -196,11 +203,12 @@
 			}
 			.actions {
 				display: flex;
+				flex-wrap: wrap;
 				gap: var(--size-4-2);
 				margin-top: var(--size-4-1);
 			}
 			.actions > * {
-				flex: 1 1 0;
+				flex: 1 1 auto;
 			}
 			.btn {
 				padding: 6px 10px;
@@ -282,7 +290,7 @@
 				font-size: var(--font-ui-smaller);
 			}
 			.empty-val {
-				color: var(--text-faint);
+				color: var(--text-muted);
 			}
 
 			/* 절: 제목 줄에 개수와 동작을 둔다. */
@@ -305,7 +313,7 @@
 			.sec-head h4 .count {
 				margin-left: 6px;
 				font-weight: 400;
-				color: var(--text-faint);
+				color: var(--text-muted);
 			}
 			.review {
 				margin: 0;
@@ -320,7 +328,7 @@
 				border: 1px dashed var(--background-modifier-border);
 				border-radius: var(--radius-s);
 				background: none;
-				color: var(--text-faint);
+				color: var(--text-muted);
 				font-size: var(--font-ui-small);
 				cursor: text;
 			}
@@ -354,7 +362,7 @@
 			}
 			.edit-row .hint {
 				margin-right: auto;
-				color: var(--text-faint);
+				color: var(--text-muted);
 				font-size: var(--font-ui-smaller);
 			}
 			.page-in {
@@ -389,7 +397,7 @@
 				font-size: var(--font-ui-small);
 			}
 			.quotes .pg {
-				color: var(--text-faint);
+				color: var(--text-muted);
 				font-size: var(--font-ui-smaller);
 				font-variant-numeric: tabular-nums;
 			}
@@ -487,12 +495,13 @@
 						<p class="sub">원제 Sapiens: A Brief History of Humankind</p>
 					</header>
 					<section class="now">
-						<div class="now-line"><span class="status">읽는 중</span><span class="when">2026-11-01부터</span></div>
+						<div class="now-line"><span class="status">읽는 중</span><span class="when">2026-11-01 ~</span></div>
 						<div class="bar"><span style="width: 40%"></span></div>
 						<div class="prog-line"><span>40% 읽음</span><button class="link-btn">쪽수 기록</button></div>
 						<div class="actions">
-							<button class="btn cta">다 읽음으로 표시</button><button class="btn">중단으로 표시</button>
+							<button class="btn cta">다 읽음으로 표시</button>
 						</div>
+						<div class="actions" style="margin-top: 0"><button class="btn quiet">중단으로 표시</button></div>
 						<details class="past" open>
 							<summary>
 								<svg><use href="#i-chev" /></svg>지난 독서 기록 2
@@ -541,7 +550,9 @@
 						<p>한강 지음</p>
 					</header>
 					<section class="now">
-						<div class="now-line"><span class="status">다 읽음</span><span class="when">2024-03-01 ~ 04-10</span></div>
+						<div class="now-line">
+							<span class="status">다 읽음</span><span class="when">2024-03-01 ~ 2024-04-10</span>
+						</div>
 						<div class="stars">
 							<svg><use href="#i-star" /></svg><svg><use href="#i-star" /></svg><svg><use href="#i-star" /></svg
 							><svg><use href="#i-star" /></svg><svg><use href="#i-half" /></svg>
@@ -575,7 +586,7 @@
 								<span class="pg">p. 14</span>
 							</li>
 							<li>
-								<blockquote>그는 눈을 감았다. 그리고 오래 기다렸다.</blockquote>
+								<blockquote>그는 눈을 감았다.<br />그리고 오래 기다렸다.</blockquote>
 								<span class="pg">p. 102</span>
 							</li>
 						</ul>
@@ -596,7 +607,9 @@
 						<p>한강 지음</p>
 					</header>
 					<section class="now">
-						<div class="now-line"><span class="status">다 읽음</span><span class="when">2024-03-01 ~ 04-10</span></div>
+						<div class="now-line">
+							<span class="status">다 읽음</span><span class="when">2024-03-01 ~ 2024-04-10</span>
+						</div>
 						<div class="stars">
 							<svg><use href="#i-star" /></svg><svg><use href="#i-star" /></svg><svg><use href="#i-star" /></svg
 							><svg><use href="#i-star" /></svg><svg><use href="#i-half" /></svg>
@@ -678,5 +691,73 @@
 				</aside>
 			</div>
 		</div>
+		<div class="col" style="margin-top: 32px">
+			<div class="cap">선반 아래 배치 (화면이 좁을 때, 최대 40rem)</div>
+			<aside class="p wide">
+				<header class="head">
+					<h3 class="title">사피엔스</h3>
+					<button class="icon-btn" title="책 노트 열기">
+						<svg><use href="#i-note" /></svg>
+					</button>
+					<p>유발 하라리 지음</p>
+					<p class="sub">조현욱 옮김</p>
+					<p class="sub">원제 Sapiens: A Brief History of Humankind</p>
+				</header>
+				<section class="now">
+					<div class="now-line"><span class="status">읽는 중</span><span class="when">2026-11-01 ~</span></div>
+					<div class="bar"><span style="width: 40%"></span></div>
+					<div class="prog-line"><span>40% 읽음</span><button class="link-btn">쪽수 기록</button></div>
+					<div class="actions">
+						<button class="btn cta">다 읽음으로 표시</button>
+					</div>
+					<div class="actions" style="margin-top: 0"><button class="btn quiet">중단으로 표시</button></div>
+					<details class="past" open>
+						<summary>
+							<svg><use href="#i-chev" /></svg>지난 독서 기록 2
+						</summary>
+						<ol>
+							<li>2019-03-02 ~ 2019-04-20</li>
+							<li>~ 2022-01-05</li>
+						</ol>
+					</details>
+				</section>
+				<dl class="props">
+					<dt>카테고리</dt>
+					<dd>역사</dd>
+					<dt>태그</dt>
+					<dd class="tags">
+						<span class="tag">#human-evolution</span><span class="tag">#world-history</span
+						><span class="tag">#anthropology</span>
+					</dd>
+				</dl>
+				<section class="sec">
+					<div class="sec-head"><h4>리뷰</h4></div>
+					<button class="placeholder">리뷰 쓰기</button>
+				</section>
+				<section class="sec">
+					<div class="sec-head">
+						<h4>인용문</h4>
+						<button class="icon-btn" title="인용문 추가">
+							<svg><use href="#i-plus" /></svg>
+						</button>
+					</div>
+					<button class="placeholder">옮겨 적을 문장 추가</button>
+				</section>
+				<div class="foot"><button class="del">책 삭제</button></div>
+			</aside>
+		</div>
+		<script>
+			// 패널 안 요소가 묶음 밖으로 넘치는지 잰다. 결과는 --dump-dom으로 읽는다.
+			const out = [];
+			for (const box of document.querySelectorAll(".now, .actions, .edit-row")) {
+				const r = box.getBoundingClientRect();
+				for (const el of box.children) {
+					const c = el.getBoundingClientRect();
+					if (c.right > r.right + 0.5 || el.scrollWidth > el.clientWidth + 1)
+						out.push(el.textContent.trim().slice(0, 20));
+				}
+			}
+			document.body.dataset.overflow = out.join("|") || "none";
+		</script>
 	</body>
 </html>
