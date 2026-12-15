@@ -209,6 +209,17 @@ describe("출처 순서", () => {
 		expect(google.queries).toEqual(["Clean Architecture"]);
 	});
 
+	it("쓸 수 없는 출처는 건너뛰고 다음 출처를 검색한다", async () => {
+		const { armarium, google, openLibrary } = armariumWith([], [HOMBERGS_GOOGLE], [HOMBERGS_OPEN_LIBRARY]);
+		google.disable();
+
+		const results = await armarium.searchBooks("Clean Architecture");
+
+		expect(results.map((r) => [r.source, r.sourceId])).toEqual([["open-library", "OL51809608M"]]);
+		expect(google.queries).toEqual([]);
+		expect(openLibrary.queries).toEqual(["Clean Architecture"]);
+	});
+
 	it("앞 출처가 오류를 내면 다음 출처로 넘어가지 않고 오류를 알린다", async () => {
 		const { armarium, yes24, google } = armariumWith([], [HOMBERGS_GOOGLE], []);
 		yes24.failWith(new Error("YES24 호출 한도를 넘었습니다."));

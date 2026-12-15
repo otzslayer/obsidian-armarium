@@ -142,7 +142,7 @@ export class Armarium {
 	async searchBooks(query: string): Promise<BookCandidate[]> {
 		const trimmed = query.trim();
 		if (!trimmed) return [];
-		for (const source of this.deps.sources) {
+		for (const source of this.deps.sources.filter((s) => s.enabled())) {
 			const results = await source.search(trimmed);
 			if (results.length > 0) return results;
 		}

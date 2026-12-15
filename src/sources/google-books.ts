@@ -97,9 +97,12 @@ export class GoogleBooksSource implements MetadataSourcePort {
 		private readonly apiKey: () => string,
 	) {}
 
-	/** 키는 선택 사항이다. 키가 없으면 키 없는 요청이 호출 한도에 걸리므로 요청하지 않고 결과 없음으로 본다. */
+	/** 키는 선택 사항이다. 키 없는 요청은 호출 한도에 걸리므로 키가 없으면 검색 순서에서 빠진다(ADR-0001). */
+	enabled(): boolean {
+		return this.apiKey() !== "";
+	}
+
 	async search(query: string): Promise<BookCandidate[]> {
-		if (!this.apiKey()) return [];
 		const isbn = asIsbn(query);
 		const body = (await this.get("", { q: isbn ? `isbn:${isbn}` : query, printType: "books", maxResults: "20" })) as {
 			items?: Volume[];

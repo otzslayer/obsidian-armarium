@@ -66,11 +66,9 @@ describe("Google Books 검색", () => {
 		expect(await source.search("zxqvwkjh qqqq wxyz")).toEqual([]);
 	});
 
-	it("키가 없으면 요청하지 않고 빈 목록을 돌려준다", async () => {
-		const { source, requests } = sourceReturning("search-pragmatic", "");
-
-		expect(await source.search("the pragmatic programmer")).toEqual([]);
-		expect(requests).toEqual([]);
+	it("키가 있을 때만 쓸 수 있는 출처로 알린다", () => {
+		expect(sourceReturning("search-pragmatic", "test-key").source.enabled()).toBe(true);
+		expect(sourceReturning("search-pragmatic", "").source.enabled()).toBe(false);
 	});
 
 	it("요청이 실패하면 상태 코드와 함께 오류를 알린다", async () => {

@@ -144,6 +144,11 @@ function sourceBookOf(details: EditionDetails): SourceBook {
 export class OpenLibrarySource implements MetadataSourcePort {
 	readonly name = "open-library";
 
+	/** 키가 필요 없는 출처라 늘 쓸 수 있다. */
+	enabled(): boolean {
+		return true;
+	}
+
 	constructor(private readonly http: HttpGet) {}
 
 	async search(query: string): Promise<BookCandidate[]> {

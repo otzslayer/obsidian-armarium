@@ -40,6 +40,11 @@ export interface SourceBook {
 /** 핵심 모듈이 책 정보를 받는 통로. */
 export interface MetadataSourcePort {
 	readonly name: SourceName;
+	/**
+	 * false면 검색 순서에서 이 출처를 건너뛴다. 키가 선택 사항인 출처가 키 없이 쓰일 때 false다.
+	 * 키가 꼭 있어야 하는 출처는 늘 true이고 키 문제를 검색 오류로 알린다(ADR-0001).
+	 */
+	enabled(): boolean;
 	search(query: string): Promise<BookCandidate[]>;
 	detail(sourceId: string): Promise<SourceBook>;
 }

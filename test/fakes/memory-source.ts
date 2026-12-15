@@ -9,6 +9,16 @@ export class MemorySource implements MetadataSourcePort {
 
 	readonly queries: string[] = [];
 	private failure: Error | undefined;
+	private disabled = false;
+
+	/** 선택 출처의 키를 비운 상태처럼 이 출처를 쓸 수 없게 한다. */
+	disable(): void {
+		this.disabled = true;
+	}
+
+	enabled(): boolean {
+		return !this.disabled;
+	}
 
 	/** 이후 검색이 이 오류로 실패하게 한다. 호출 한도나 키 오류 같은 출처 오류를 흉내 낸다. */
 	failWith(error: Error): void {
