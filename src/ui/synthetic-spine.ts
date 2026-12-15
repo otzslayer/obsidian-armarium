@@ -59,7 +59,7 @@ export const BOOK_BOX = {
 	depthPx: 120,
 	/** 합성 책등 위아래 여백. */
 	spinePaddingPx: 8,
-	/** 저자와 출판사를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자와 출판사가 나눠 쓴다. */
+	/** 저자를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자가 쓴다. */
 	titleShare: 0.6,
 	/** 이보다 작은 글자는 읽기 어려워 더 줄이지 않고 넘치는 부분은 말줄임표로 자른다. */
 	minFontPx: 8,
@@ -79,7 +79,7 @@ export function spineWidthPx(thicknessMm: number): number {
 /** 책 높이에서 위아래 여백을 뺀 글자 영역의 높이. */
 const SPINE_TEXT_PX = BOOK_BOX.heightPx - 2 * BOOK_BOX.spinePaddingPx;
 /**
- * 이보다 얇은 책은 저자와 출판사를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 쪽수로 추정한 300쪽짜리
+ * 이보다 얇은 책은 저자를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 쪽수로 추정한 300쪽짜리
  * 단행본(18mm)에도 저자가 보이도록 그보다 얇게 잡았다.
  */
 const TITLE_ONLY_BELOW_MM = 15;
@@ -95,8 +95,8 @@ export interface SpineLayout {
 }
 
 /**
- * 합성 책등의 제목 글자 크기와 저자, 출판사를 넣을지를 제목 길이와 책등 폭으로 정한다.
- * hasDetails는 책에 얹을 저자나 출판사가 있는지이고, 없으면 책등 높이를 모두 제목에 쓴다.
+ * 합성 책등의 제목 글자 크기와 저자를 넣을지를 제목 길이와 책등 폭으로 정한다.
+ * hasDetails는 책에 얹을 저자가 있는지이고, 없으면 책등 높이를 모두 제목에 쓴다.
  */
 export function spineLayout({
 	title,

@@ -43,7 +43,6 @@ const SPINE_BOOKS: ShelfBook[] = [
 		...book("불러오지 못한 책등"),
 		...image("https://invalid.example/side.jpg"),
 		authors: ["한강"],
-		publisher: "창비",
 		coverUrl: "https://image.yes24.com/goods/13137546/L",
 		thickness: 15,
 	},
@@ -54,31 +53,27 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 	{
 		...book("어린 왕자"),
 		authors: ["생텍쥐페리"],
-		publisher: "비룡소",
 		coverUrl: "https://image.yes24.com/goods/1457563/L",
 	},
 	{
 		...book("현대사회학"),
 		authors: ["앤서니 기든스", "필립 서튼"],
-		publisher: "을유문화사",
 		coverUrl: "https://image.yes24.com/goods/58666318/L",
 		thickness: 60,
 	},
 	{
 		...book("Norwegian Wood"),
 		authors: ["Lars Mytting"],
-		publisher: "Quercus Publishing",
 		coverUrl: "https://image.yes24.com/goods/191884785/L",
 		thickness: 15.4,
 	},
 	{
 		...book("Get Your Hands Dirty on Clean Architecture"),
 		authors: ["Tom Hombergs"],
-		publisher: "Packt Publishing",
 		coverUrl: "https://image.yes24.com/goods/120413897/L",
 		thickness: 9,
 	},
-	{ ...book("표지 없는 책"), authors: ["저자 미상"], publisher: "독립출판", thickness: 30 },
+	{ ...book("표지 없는 책"), authors: ["저자 미상"], thickness: 30 },
 ];
 
 const shelves: Shelf[] = [
