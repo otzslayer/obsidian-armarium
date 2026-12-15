@@ -49,7 +49,7 @@
 	.armarium-shelf-row {
 		display: flex;
 		align-items: flex-end;
-		/* 상자를 rotateY로 돌리면 표지 면이 옆으로 튀어나오므로 그만큼 띄운다. */
+		/* 상자를 rotateY(10deg)로 돌리면 표지 면이 옆으로 약 21px(120px × sin 10°) 튀어나오므로 그보다 넓게 띄운다. */
 		gap: var(--size-4-6);
 		min-height: 200px;
 		padding: var(--size-4-4) var(--size-4-6) var(--size-4-2);
@@ -76,7 +76,7 @@
 		width: var(--thickness);
 		height: var(--height);
 		transform-style: preserve-3d;
-		transform: perspective(800px) rotateX(-6deg) rotateY(18deg);
+		transform: perspective(800px) rotateX(-6deg) rotateY(10deg);
 	}
 	.face {
 		position: absolute;
