@@ -116,7 +116,7 @@ function parseContributors(author: string | null): { authors: string[]; translat
 }
 
 /** 소개글과 목차의 HTML 줄바꿈을 줄바꿈으로, 나머지 태그는 지우고 문자 참조를 글자로 바꾼다. */
-function toPlainText(html: string | null | undefined): string | undefined {
+export function toPlainText(html: string | null | undefined): string | undefined {
 	const text = decodeEntities(
 		(html ?? "")
 			.replace(/\r\n?/g, "\n")

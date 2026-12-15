@@ -1,0 +1,63 @@
+{
+	"kind": "books#volume",
+	"id": "liRYAwAACAAJ",
+	"etag": "Rc3o42mNRmM",
+	"selfLink": "https://www.googleapis.com/books/v1/volumes/liRYAwAACAAJ",
+	"volumeInfo": {
+		"title": "Der kleine Hobbit",
+		"authors": ["J. R. R. Tolkien"],
+		"publisher": "Dressler",
+		"publishedDate": "1995",
+		"description": "A tale of the adventure of a company of dwarves in search of dragon-guarded gold. A reluctant partner in this perilous quest is Bilbo Baggins, a comfort-loving, unambitious hobbit, who surprises even himself by his resourcefulness and skill as a burglar.",
+		"industryIdentifiers": [
+			{
+				"type": "ISBN_10",
+				"identifier": "3791535544"
+			},
+			{
+				"type": "ISBN_13",
+				"identifier": "9783791535548"
+			}
+		],
+		"readingModes": {
+			"text": false,
+			"image": false
+		},
+		"pageCount": 397,
+		"printedPageCount": 397,
+		"dimensions": {
+			"height": "20.00 cm"
+		},
+		"printType": "BOOK",
+		"averageRating": 1,
+		"ratingsCount": 1,
+		"maturityRating": "NOT_MATURE",
+		"allowAnonLogging": false,
+		"contentVersion": "preview-1.0.0",
+		"language": "de",
+		"previewLink": "http://books.google.co.kr/books?id=liRYAwAACAAJ&hl=&source=gbs_api",
+		"infoLink": "https://play.google.com/store/books/details?id=liRYAwAACAAJ&source=gbs_api",
+		"canonicalVolumeLink": "https://play.google.com/store/books/details?id=liRYAwAACAAJ"
+	},
+	"saleInfo": {
+		"country": "KR",
+		"saleability": "NOT_FOR_SALE",
+		"isEbook": false
+	},
+	"accessInfo": {
+		"country": "KR",
+		"viewability": "NO_PAGES",
+		"embeddable": false,
+		"publicDomain": false,
+		"textToSpeechPermission": "ALLOWED",
+		"epub": {
+			"isAvailable": false
+		},
+		"pdf": {
+			"isAvailable": false
+		},
+		"webReaderLink": "http://play.google.com/books/reader?id=liRYAwAACAAJ&hl=&source=gbs_api",
+		"accessViewStatus": "NONE",
+		"quoteSharingAllowed": false
+	}
+}
