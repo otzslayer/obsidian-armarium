@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { RATING } from "../core/armarium";
+	import { whileBusy } from "./while-busy";
 
 	interface Props {
 		rating?: number;
@@ -22,13 +23,14 @@
 	}
 
 	async function save(value: number | undefined) {
-		saving = true;
-		try {
-			await onSave?.(value);
-		} finally {
-			saving = false;
-			hovered = undefined;
-		}
+		await whileBusy(
+			(busy) => {
+				saving = busy;
+				// 저장이 끝나면 성공하든 실패하든 별을 가리키던 자리 대신 저장된 평점을 보여 준다.
+				if (!busy) hovered = undefined;
+			},
+			async () => onSave?.(value),
+		);
 	}
 </script>
 

@@ -19,7 +19,7 @@ describe("책 삭제", () => {
 		return (await armarium.listShelves()).flatMap((shelf) => shelf.books.map((book) => book.title));
 	}
 
-	it("책 노트를 휴지통으로 보내 책장에서 뺀다", async () => {
+	it("책 노트를 지워 책장에서 뺀다", async () => {
 		expect(await armarium.deleteBook("armarium/사피엔스.md")).toEqual({ ok: true });
 
 		expect(vault.trashed).toEqual(["armarium/사피엔스.md"]);

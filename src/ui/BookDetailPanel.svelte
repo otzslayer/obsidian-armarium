@@ -27,17 +27,22 @@
 	import RatingStars from "./RatingStars.svelte";
 	import ReviewEditor from "./ReviewEditor.svelte";
 	import type { DetailPlacement } from "./bookshelf-layout";
+	import type { DetailDrafts } from "./detail-drafts";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
+	import { whileBusy } from "./while-busy";
 
 	interface Props extends BookDetailActions {
 		book: ShelfBook;
 		/** 책장 옆에 놓이는지, 꺼낸 책의 선반 아래에 놓이는지. */
 		placement?: DetailPlacement;
+		/** 저장하지 않은 리뷰와 인용문. 책장이 들고 있어 패널을 다시 그려도 남는다. */
+		drafts: DetailDrafts;
 	}
 
 	let {
 		book,
 		placement = "side",
+		drafts,
 		onReadingAction,
 		onOpenNote,
 		onSaveRating,
@@ -73,22 +78,19 @@
 	let deleting = $state(false);
 
 	async function deleteBook() {
-		deleting = true;
-		try {
-			await onDeleteBook?.(book);
-		} finally {
-			deleting = false;
-		}
+		await whileBusy(
+			(busy) => (deleting = busy),
+			async () => onDeleteBook?.(book),
+		);
 	}
 
 	async function apply(action: ReadingAction) {
 		const before = { path: book.path, status: book.status };
-		applying = true;
-		try {
-			if (await onReadingAction?.(before.path, action)) waiting = before;
-		} finally {
-			applying = false;
-		}
+		const applied = await whileBusy(
+			(busy) => (applying = busy),
+			async () => onReadingAction?.(before.path, action),
+		);
+		if (applied) waiting = before;
 	}
 </script>
 
@@ -140,11 +142,21 @@
 	{#key book.path}
 		<section class="armarium-book-detail-section">
 			<h4>리뷰</h4>
-			<ReviewEditor review={book.review} onSave={onSaveReview && ((review) => onSaveReview(book.path, review))} />
+			<ReviewEditor
+				path={book.path}
+				review={book.review}
+				{drafts}
+				onSave={onSaveReview && ((review) => onSaveReview(book.path, review))}
+			/>
 		</section>
 		<section class="armarium-book-detail-section">
 			<h4>인용문</h4>
-			<QuoteSection quotes={book.quotes} onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))} />
+			<QuoteSection
+				path={book.path}
+				quotes={book.quotes}
+				{drafts}
+				onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))}
+			/>
 		</section>
 	{/key}
 	<div class="armarium-book-detail-buttons">
@@ -157,7 +169,12 @@
 </aside>
 
 <style>
+	/*
+	 * 바깥 폭이 detailPlacement가 쓰는 DETAIL_PANEL_WIDTH_PX와 같도록 여백과 테두리를 폭 안에 넣는다. Obsidian은
+	 * 모든 요소에 border-box를 쓰지만, 그 규칙이 없는 곳에서는 여백과 테두리만큼 패널이 넓어져 선반 영역이 좁아진다.
+	 */
 	.armarium-book-detail {
+		box-sizing: border-box;
 		flex: 0 0 var(--detail-width);
 		align-self: flex-start;
 		padding: var(--size-4-4);
