@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GoogleBooksSource } from "../../src/sources/google-books";
-import type { HttpGet } from "../../src/sources/yes24";
+import type { HttpGet } from "../../src/sources/http";
 
 // 스펙 #1의 시험 경계 2: 실제로 받아 저장한 Google Books 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
 const FIXTURES = join(__dirname, "../fixtures/google-books");
@@ -66,11 +66,9 @@ describe("Google Books 검색", () => {
 		expect(await source.search("zxqvwkjh qqqq wxyz")).toEqual([]);
 	});
 
-	it("키가 없으면 요청하지 않고 빈 목록을 돌려준다", async () => {
-		const { source, requests } = sourceReturning("search-pragmatic", "");
-
-		expect(await source.search("the pragmatic programmer")).toEqual([]);
-		expect(requests).toEqual([]);
+	it("키가 있을 때만 쓸 수 있는 출처로 알린다", () => {
+		expect(sourceReturning("search-pragmatic", "test-key").source.enabled()).toBe(true);
+		expect(sourceReturning("search-pragmatic", "").source.enabled()).toBe(false);
 	});
 
 	it("요청이 실패하면 상태 코드와 함께 오류를 알린다", async () => {
@@ -114,7 +112,7 @@ describe("Google Books 상세 조회", () => {
 				"https://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=3&source=gbs_api",
 			link: "https://books.google.com/books?id=5wBQEp6ruIAC",
 		});
-		expect(book).not.toHaveProperty("category");
+		expect(book.category).toBeUndefined();
 	});
 
 	it("소개글의 HTML 태그를 지운다", async () => {
@@ -131,7 +129,7 @@ describe("Google Books 상세 조회", () => {
 
 		const book = await source.detail("liRYAwAACAAJ");
 
-		expect(book).not.toHaveProperty("coverUrl");
+		expect(book.coverUrl).toBeUndefined();
 		expect(book).toMatchObject({ language: "de", pages: 397, isbn: "9783791535548", publishedDate: "1995" });
 	});
 });

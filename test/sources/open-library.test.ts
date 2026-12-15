@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OpenLibrarySource } from "../../src/sources/open-library";
-import type { HttpGet } from "../../src/sources/yes24";
+import type { HttpGet } from "../../src/sources/http";
 
 // 스펙 #1의 시험 경계 2: 실제로 받아 저장한 Open Library 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
 const FIXTURES = join(__dirname, "../fixtures/open-library");
@@ -109,7 +109,7 @@ describe("Open Library 상세 조회", () => {
 			link: "https://openlibrary.org/books/OL7408140M",
 		});
 		expect(book.description).toMatch(/^Ward Cunningham Straight from the programming trenches/);
-		expect(book).not.toHaveProperty("category");
+		expect(book.category).toBeUndefined();
 	});
 
 	it("글 객체로 온 소개글도 문자열로 꺼낸다", async () => {
@@ -134,8 +134,8 @@ describe("Open Library 상세 조회", () => {
 
 		const book = await source.detail("OL51809608M");
 
-		expect(book).not.toHaveProperty("coverUrl");
-		expect(book).not.toHaveProperty("pages");
+		expect(book.coverUrl).toBeUndefined();
+		expect(book.pages).toBeUndefined();
 		expect(book.authors).toEqual(["Tom Hombergs", "Gernot Starke"]);
 	});
 

@@ -209,6 +209,17 @@ describe("출처 순서", () => {
 		expect(google.queries).toEqual(["Clean Architecture"]);
 	});
 
+	it("쓸 수 없는 출처는 건너뛰고 다음 출처를 검색한다", async () => {
+		const { armarium, google, openLibrary } = armariumWith([], [HOMBERGS_GOOGLE], [HOMBERGS_OPEN_LIBRARY]);
+		google.disable();
+
+		const results = await armarium.searchBooks("Clean Architecture");
+
+		expect(results.map((r) => [r.source, r.sourceId])).toEqual([["open-library", "OL51809608M"]]);
+		expect(google.queries).toEqual([]);
+		expect(openLibrary.queries).toEqual(["Clean Architecture"]);
+	});
+
 	it("앞 출처가 오류를 내면 다음 출처로 넘어가지 않고 오류를 알린다", async () => {
 		const { armarium, yes24, google } = armariumWith([], [HOMBERGS_GOOGLE], []);
 		yes24.failWith(new Error("YES24 호출 한도를 넘었습니다."));
@@ -248,6 +259,19 @@ describe("출처 책 정보의 공통 규칙", () => {
 		await armarium.registerFromSource(HOMBERGS_GOOGLE, { status: "want-to-read" });
 		return vault.note("armarium/Get Your Hands Dirty on Clean Architecture.md")?.frontmatter;
 	}
+
+	it("출처가 준 제목, 저자, 출판사의 앞뒤 공백과 빈 값은 남기지 않는다", async () => {
+		const fm = await registerGoogle({
+			title: "  Get Your Hands Dirty on Clean Architecture ",
+			authors: [" Tom Hombergs ", ""],
+			publisher: "  ",
+			subtitle: "",
+			coverUrl: " ",
+		});
+
+		expect(fm).toMatchObject({ title: "Get Your Hands Dirty on Clean Architecture", author: ["Tom Hombergs"] });
+		for (const key of ["publisher", "subtitle", "cover"]) expect(fm).not.toHaveProperty(key);
+	});
 
 	it.each([0, -3, 12.5, Number.NaN])("양수 정수가 아닌 쪽수는 남기지 않는다: %s", async (pages) => {
 		expect(await registerGoogle({ pages })).not.toHaveProperty("pages");

@@ -1,10 +1,6 @@
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
-
-/** 응답을 받는 HTTP 함수. Obsidian에서는 requestUrl로, 시험에서는 저장한 응답으로 채운다. */
-export type HttpGet = (request: { url: string; headers: Record<string, string> }) => Promise<{
-	status: number;
-	json: unknown;
-}>;
+import type { HttpGet } from "./http";
+import { decodeEntities, toPlainText } from "./plain-text";
 
 const BASE_URL = "https://apis.yes24.com/v1/goods";
 
@@ -115,28 +111,6 @@ function parseContributors(author: string | null): { authors: string[]; translat
 	return { authors, translators };
 }
 
-/** 소개글과 목차의 HTML 줄바꿈을 줄바꿈으로, 나머지 태그는 지우고 문자 참조를 글자로 바꾼다. */
-export function toPlainText(html: string | null | undefined): string | undefined {
-	const text = decodeEntities(
-		(html ?? "")
-			.replace(/\r\n?/g, "\n")
-			.replace(/<\/?br\s*\/?>/gi, "\n")
-			.replace(/<[^>]*>/g, ""),
-	).trim();
-	return text || undefined;
-}
-
-const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-
-function decodeEntities(text: string): string {
-	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
-		if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
-		const point = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-		// &#160;은 줄바꿈 없는 공백이라 일반 공백으로 바꾼다.
-		return point === 160 ? " " : String.fromCodePoint(point);
-	});
-}
-
 /**
  * 분류 문자열 "국내도서-인문"을 나눈다. 국내도서의 두 번째 단계만 카테고리 목록에 있는 이름이다(ADR-0002).
  * 외국도서 분류에는 언어 필드가 없어서 일본도서와 중국어 분류만 언어를 알 수 있고 나머지는 영어로 본다.
@@ -173,33 +147,34 @@ function productLink(item: Yes24DetailItem): string {
 function sourceBookOf(item: Yes24DetailItem): SourceBook {
 	const { authors, translators } = parseContributors(item.author);
 	const { category, language } = classify(item.goodsSortNm);
-	const fields: Partial<SourceBook> = {
+	return {
+		source: "yes24",
+		sourceId: String(item.itemId),
+		title: nonEmpty(item.title) ?? "",
 		subtitle: nonEmpty(item.subTitle),
+		authors,
+		translators,
+		publisher: nonEmpty(item.publisher) ?? "",
+		publishedDate: toDate(item.publishDate),
 		isbn: nonEmpty(item.isbn13),
 		pages: item.pages ?? undefined,
+		language,
 		originalTitle: item.originalTranslation === "원제" ? nonEmpty(item.originalTitle) : undefined,
 		description: toPlainText(item.contentDetail?.bookIntroduction),
 		toc: toPlainText(item.contentDetail?.tableOfContents),
 		category,
 		coverUrl: nonEmpty(item.cover),
-	};
-	return {
-		source: "yes24",
-		sourceId: String(item.itemId),
-		title: nonEmpty(item.title) ?? "",
-		authors,
-		translators,
-		publisher: nonEmpty(item.publisher) ?? "",
-		publishedDate: toDate(item.publishDate),
-		language,
 		link: productLink(item),
-		// 값이 없는 선택 필드는 키를 만들지 않는다.
-		...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
 	};
 }
 
 export class Yes24Source implements MetadataSourcePort {
 	readonly name = "yes24";
+
+	/** 키가 없어도 건너뛰지 않는다. 키 오류를 결과 없음으로 넘기지 않고 알린다(ADR-0001). */
+	enabled(): boolean {
+		return true;
+	}
 
 	constructor(
 		private readonly http: HttpGet,
