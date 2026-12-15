@@ -1,4 +1,5 @@
 import { mount } from "svelte";
+import type { ReadingAction, ReadingStatus, Shelf } from "../src/core/armarium";
 import Bookshelf from "../src/ui/Bookshelf.svelte";
 import { coverColorLoader } from "../src/ui/cover-color";
 import { PREVIEW_SHELVES } from "./fixtures";
@@ -10,7 +11,41 @@ const loadCoverColor = coverColorLoader(async (url) => {
 	const response = await fetch(url);
 	return { status: response.status, bytes: await response.arrayBuffer() };
 });
-mount(Bookshelf, { target: app, props: { loadCoverColor } }).setShelves(PREVIEW_SHELVES);
+/** 명령을 쓴 뒤의 독서 상태. 날짜 규칙은 핵심 모듈 시험이 확인하므로 미리보기는 책을 선반 사이로 옮기기만 한다. */
+const ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
+	"start-reading": "reading",
+	finish: "finished",
+	abandon: "abandoned",
+	"start-rereading": "reading",
+};
+/** 플러그인의 책장은 책 노트 modify 이벤트를 300ms 모아 다시 그린다. 그 지연을 흉내 낸다. */
+const REFRESH_DELAY_MS = 300;
+
+let shelves: Shelf[] = PREVIEW_SHELVES;
+const bookshelf = mount(Bookshelf, {
+	target: app,
+	props: {
+		loadCoverColor,
+		onReadingAction: async (path: string, action: ReadingAction) => {
+			const status = ACTION_STATUS[action];
+			const book = shelves.flatMap((shelf) => shelf.books).find((b) => b.path === path);
+			if (!book) return false;
+			setTimeout(() => {
+				// 옮긴 책은 새 선반 맨 앞에 놓는다. 오늘 날짜가 들어가 최근 책이 되기 때문이다.
+				shelves = shelves.map((shelf) => ({
+					...shelf,
+					books: [
+						...(shelf.status === status ? [{ ...book, status }] : []),
+						...shelf.books.filter((b) => b.path !== path),
+					],
+				}));
+				bookshelf.setShelves(shelves);
+			}, REFRESH_DELAY_MS);
+			return true;
+		},
+	},
+});
+bookshelf.setShelves(shelves);
 // 꺼낸 책과 상세 패널도 스크린숏에 담기도록 책 하나를 실제 클릭으로 꺼낸다. 선반은 다음 화면 갱신에 그려진다.
 // ?pull=<제목>으로 꺼낼 책을 고르고, 주지 않으면 첫 책을 꺼낸다. ?pull=로 비우면 아무 책도 꺼내지 않는다.
 const pull = new URLSearchParams(location.search).get("pull");

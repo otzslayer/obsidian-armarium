@@ -8,22 +8,22 @@ import {
 import { errorMessage } from "../core/error-message";
 import { STATUS_LABELS } from "./status-labels";
 
-/** 독서 상태 명령을 실행하고 결과를 알림으로 보여 준다. */
+/** 독서 상태 명령을 실행하고 결과를 알림으로 보여 준다. 독서 상태를 바꿨으면 true를 돌려준다. */
 export async function readingActionWithNotice(
 	action: ReadingAction,
 	apply: () => Promise<ReadingActionResult>,
-): Promise<void> {
+): Promise<boolean> {
 	let result: ReadingActionResult;
 	try {
 		result = await apply();
 	} catch (error) {
 		console.error("Armarium: 독서 상태 바꾸기 실패", error);
 		new Notice(`독서 상태를 바꾸지 못했습니다: ${errorMessage(error)}`);
-		return;
+		return false;
 	}
 	if (result.ok) {
 		new Notice(`독서 상태를 바꿨습니다: ${STATUS_LABELS[result.status]}`);
-		return;
+		return true;
 	}
 	if (result.reason === "not-book-note") {
 		new Notice("책 노트에서만 독서 상태를 바꿀 수 있습니다.");
@@ -35,6 +35,7 @@ export async function readingActionWithNotice(
 	} else {
 		new Notice("책 노트의 status 속성이 독서 상태 값이 아닙니다.");
 	}
+	return false;
 }
 
 /** 현재 쪽수를 저장하고 결과를 알림으로 보여 준다. 저장했으면 true를 돌려준다. */
