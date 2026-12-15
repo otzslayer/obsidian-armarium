@@ -168,6 +168,7 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 		toc: toPlainText(item.contentDetail?.tableOfContents),
 		category,
 		coverUrl: nonEmpty(item.cover),
+		// YES24의 height는 책 높이가 아니라 두께(mm)다.
 		thickness: item.height ?? undefined,
 		link: productLink(item),
 	};
