@@ -18,7 +18,7 @@ interface VolumeInfo {
 	printedPageCount?: number;
 	language?: string;
 	imageLinks?: { thumbnail?: string; medium?: string };
-	/** 판형 크기. 저장소의 응답 표본은 높이만 "24.00 cm" 꼴로 준다. */
+	/** 책 크기. 저장소의 응답 표본은 책 높이만 "24.00 cm" 꼴로 준다. */
 	dimensions?: { height?: string };
 }
 
@@ -60,7 +60,7 @@ function candidateOf({ id, volumeInfo: info }: Volume): BookCandidate {
 	return candidate;
 }
 
-/** "24.00 cm" 꼴의 판형 높이를 mm로 바꾼다. 다른 단위나 형식은 잘못 읽지 않도록 버린다. */
+/** "24.00 cm" 꼴의 책 높이를 mm로 바꾼다. 다른 단위나 형식은 잘못 읽지 않도록 버린다. */
 function heightMm(text: string | undefined): number | undefined {
 	const match = /^(\d+(?:\.\d+)?) cm$/.exec(text?.trim() ?? "");
 	return match ? Math.round(Number(match[1]) * 10) : undefined;
