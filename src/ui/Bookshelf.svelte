@@ -343,10 +343,13 @@
 	 * 선반과 상세 패널이 나란히 들어가지 않는 좁은 화면에서는 패널을 꺼낸 책의 선반 아래에 둔다(detailPlacement).
 	 * 줄바꿈으로 패널을 내리면 패널의 여백만큼 경계가 detailPlacement와 어긋나므로 줄바꿈하지 않는다.
 	 */
-	/* 책장 아래 빈 곳을 눌러도 꺼낸 책이 돌아가도록 화면 높이를 채운다. */
+	/*
+	 * 책장 아래 빈 곳을 눌러도 꺼낸 책이 돌아가도록 화면 높이를 채운다. 화면 전체가 아니라 선반과 상세 패널이 따로
+	 * 스크롤해야 아래 선반의 책을 꺼내도 옆의 패널이 화면 위쪽 밖에 남지 않는다.
+	 */
 	.armarium-bookshelf-layout {
 		display: flex;
-		min-height: 100%;
+		height: 100%;
 	}
 	/*
 	 * 뉴욕 공립 도서관 로즈 열람실의 화이트 오크 책장을 본뜬 색이다(docs/research/2026-12-15-bookshelf-design.md).
@@ -382,6 +385,7 @@
 		--upright: 12px;
 		flex: 1 1 var(--shelves-min-width);
 		min-width: 0;
+		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
 		padding: var(--size-4-4);

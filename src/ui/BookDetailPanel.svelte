@@ -185,11 +185,16 @@
 		box-sizing: border-box;
 		flex: 0 0 var(--detail-width);
 		align-self: flex-start;
+		/* 책장 옆에서는 화면 높이를 넘는 내용을 패널 안에서 스크롤한다. */
+		max-height: 100%;
+		overflow-y: auto;
 		padding: var(--size-4-4);
 		border-left: 1px solid var(--background-modifier-border);
 	}
-	/* 선반 아래에서는 선반 판자 바로 밑에 이어 붙이고 화면 폭을 다 쓴다. */
+	/* 선반 아래에서는 선반 판자 바로 밑에 이어 붙이고 화면 폭을 다 쓴다. 선반과 함께 스크롤한다. */
 	.armarium-book-detail.below-shelf {
+		max-height: none;
+		overflow-y: visible;
 		padding: var(--size-4-4) 0 0;
 		border-left: none;
 	}
