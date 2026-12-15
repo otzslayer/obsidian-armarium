@@ -1,7 +1,8 @@
 // 응답 형식과 시험 자료를 다시 받는 요청: docs/research/2026-12-15-google-books-open-library.md
 import { normalizeIsbn } from "../core/armarium";
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
-import { type HttpGet, toPlainText } from "./yes24";
+import type { HttpGet } from "./http";
+import { toPlainText } from "./plain-text";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 

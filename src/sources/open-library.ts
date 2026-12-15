@@ -1,6 +1,6 @@
 // 응답 형식과 시험 자료를 다시 받는 요청: docs/research/2026-12-15-google-books-open-library.md
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
-import type { HttpGet } from "./yes24";
+import type { HttpGet } from "./http";
 
 const BASE_URL = "https://openlibrary.org";
 const COVER_URL = "https://covers.openlibrary.org/b/id";

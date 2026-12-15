@@ -1,10 +1,6 @@
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
-
-/** 응답을 받는 HTTP 함수. Obsidian에서는 requestUrl로, 시험에서는 저장한 응답으로 채운다. */
-export type HttpGet = (request: { url: string; headers: Record<string, string> }) => Promise<{
-	status: number;
-	json: unknown;
-}>;
+import type { HttpGet } from "./http";
+import { decodeEntities, toPlainText } from "./plain-text";
 
 const BASE_URL = "https://apis.yes24.com/v1/goods";
 
@@ -113,28 +109,6 @@ function parseContributors(author: string | null): { authors: string[]; translat
 		(TRANSLATOR_ROLES.has(role) ? translators : authors).push(...people);
 	}
 	return { authors, translators };
-}
-
-/** 소개글과 목차의 HTML 줄바꿈을 줄바꿈으로, 나머지 태그는 지우고 문자 참조를 글자로 바꾼다. */
-export function toPlainText(html: string | null | undefined): string | undefined {
-	const text = decodeEntities(
-		(html ?? "")
-			.replace(/\r\n?/g, "\n")
-			.replace(/<\/?br\s*\/?>/gi, "\n")
-			.replace(/<[^>]*>/g, ""),
-	).trim();
-	return text || undefined;
-}
-
-const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-
-function decodeEntities(text: string): string {
-	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
-		if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
-		const point = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-		// &#160;은 줄바꿈 없는 공백이라 일반 공백으로 바꾼다.
-		return point === 160 ? " " : String.fromCodePoint(point);
-	});
 }
 
 /**

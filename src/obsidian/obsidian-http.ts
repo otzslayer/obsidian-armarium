@@ -1,5 +1,5 @@
 import { requestUrl } from "obsidian";
-import type { HttpGet } from "../sources/yes24";
+import type { HttpGet } from "../sources/http";
 
 /**
  * requestUrl로 보내는 HTTP 함수. 한국 도서 API는 브라우저 교차 출처 요청을 막으므로 fetch를 쓰지 않는다.
