@@ -1,6 +1,7 @@
 # TODO
 
-- [ ] BRAT 설치용 첫 GitHub 릴리스 만들기
+- [x] BRAT 설치용 첫 GitHub 릴리스 만들기
+  - 2026-12-16 `0.1.0` 릴리스를 만듦. 저장소가 비공개라 BRAT에 GitHub 토큰을 넣어야 설치됨
   - `manifest.json`의 버전과 같은 이름의 태그(예: `0.1.0`)를 push하면 CI가 `main.js`, `manifest.json`을 첨부한 릴리스를 만듦
 - [x] 실제 Claude Messages API 응답을 `test/fixtures/claude/`에 저장하고 `test/claude/anthropic-claude.test.ts`가 그 파일을 읽게 하기
   - 카테고리 응답과 태그 응답을 하나씩 저장함. 키나 계정 정보가 응답에 없는지 확인하고 넣음
