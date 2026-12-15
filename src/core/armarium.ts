@@ -1,9 +1,14 @@
-import type { Frontmatter, VaultPort } from "./vault-port";
+import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
 const BOOK_FOLDER = "armarium";
 const QUOTE_SECTION = "## 인용\n";
 
-export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
+/** 책장에 놓이는 책 노트인지. 책 노트는 armarium 폴더 바로 아래의 Markdown 파일이다. */
+export function isBookNotePath(path: string): boolean {
+	return path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/");
+}
+
+export type ReadingStatus ="want-to-read" | "reading" | "finished" | "abandoned";
 
 /** 지금 회차의 시작일과 종료일을 남기는 독서 상태인지. 읽고 싶음은 아직 회차가 없다. */
 export function hasReadingDates(status: ReadingStatus): boolean {
@@ -27,6 +32,27 @@ export type RegisterResult =
 	| { ok: false; reason: "duplicate-isbn"; existingPath: string }
 	| { ok: false; reason: "invalid-title" };
 
+/** 책장 첫 선반부터 놓이는 순서. 지금 읽는 책을 가장 먼저 보여 준다. */
+const SHELF_ORDER: readonly ReadingStatus[] = ["reading", "want-to-read", "finished", "abandoned"];
+
+/** 선반 안에서 최근인 책부터 놓을 때 비교하는 날짜 속성. */
+const SHELF_SORT_DATE: Record<ReadingStatus, string> = {
+	reading: "start_date",
+	"want-to-read": "created",
+	finished: "end_date",
+	abandoned: "end_date",
+};
+
+export interface ShelfBook {
+	path: string;
+	title: string;
+}
+
+export interface Shelf {
+	status: ReadingStatus;
+	books: ShelfBook[];
+}
+
 export interface ArmariumDeps {
 	vault: VaultPort;
 	/** 오늘 날짜를 로컬 기준 YYYY-MM-DD로 돌려준다. */
@@ -44,6 +70,30 @@ function toFileName(text: string): string {
 		.replace(/[\\/:*?"<>|#^[\]]/g, " ")
 		.replace(/\s+/g, " ")
 		.trim();
+}
+
+/** 책 노트의 날짜 속성 값을 YYYY-MM-DD로 바꾼다. 비었거나 날짜가 아니면 undefined를 돌려준다. */
+function toDateString(value: unknown): string | undefined {
+	// YAML 날짜는 UTC 자정으로 읽히므로 ISO 문자열의 앞 열 자리가 적힌 날짜와 같다.
+	if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value.toISOString().slice(0, 10);
+	if (typeof value !== "string") return undefined;
+	const date = value.trim();
+	return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+}
+
+/** title 속성이 비어 있으면 확장자를 뺀 파일 이름을 제목으로 쓴다. YAML이 숫자로 읽은 제목은 문자열로 바꾼다. */
+function bookTitle(note: NoteFile): string {
+	const title = note.frontmatter.title;
+	if ((typeof title === "string" && title.trim()) || typeof title === "number") return String(title);
+	return note.path.slice(note.path.lastIndexOf("/") + 1).replace(/\.md$/, "");
+}
+
+/** 최근 날짜가 앞에 오고 날짜가 없는 쪽은 뒤로 간다. */
+function compareRecentFirst(a: string | undefined, b: string | undefined): number {
+	if (a === b) return 0;
+	if (a === undefined) return 1;
+	if (b === undefined) return -1;
+	return b.localeCompare(a);
 }
 
 export class Armarium {
@@ -76,6 +126,22 @@ export class Armarium {
 		frontmatter.created = this.deps.today();
 		await this.deps.vault.createNote(path, frontmatter, QUOTE_SECTION);
 		return { ok: true, path };
+	}
+
+	async listShelves(): Promise<Shelf[]> {
+		const notes = await this.deps.vault.listNotes(BOOK_FOLDER);
+		return SHELF_ORDER.map((status) => {
+			const dateKey = SHELF_SORT_DATE[status];
+			const books = notes
+				.filter((note) => note.frontmatter.status === status)
+				.map((note) => ({
+					book: { path: note.path, title: bookTitle(note) },
+					date: toDateString(note.frontmatter[dateKey]),
+				}))
+				// 날짜가 같으면 볼트 파일 순서에 따라 순서가 바뀌지 않도록 제목순으로 놓는다.
+				.sort((a, b) => compareRecentFirst(a.date, b.date) || a.book.title.localeCompare(b.book.title, "ko"));
+			return { status, books: books.map(({ book }) => book) };
+		});
 	}
 
 	/** 제목, 제목 (저자), 제목 (저자) 2, 3 … 순서로 비어 있는 첫 경로를 고른다. */
