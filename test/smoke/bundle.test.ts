@@ -19,7 +19,11 @@ const ribbonTitles: string[] = [];
 
 /** 책장 화면이 읽을 가짜 볼트. 파일 내용은 frontmatter를 JSON으로 적은 문자열이다. */
 const bookFiles = [
-	{ path: "armarium/소년이 온다.md", parent: { path: "armarium" }, content: '{"title":"소년이 온다","status":"reading"}' },
+	{
+		path: "armarium/소년이 온다.md",
+		parent: { path: "armarium" },
+		content: '{"title":"소년이 온다","status":"reading"}',
+	},
 ];
 
 const fakeApp = {

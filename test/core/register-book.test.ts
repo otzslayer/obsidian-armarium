@@ -49,9 +49,7 @@ describe("책 직접 등록", () => {
 	});
 
 	it("다 읽음으로 등록하면 입력한 시작일과 종료일이 남는다", async () => {
-		await armarium.registerBook(
-			book({ status: "finished", startDate: "2024-10-11", endDate: "2024-10-20" }),
-		);
+		await armarium.registerBook(book({ status: "finished", startDate: "2024-10-11", endDate: "2024-10-20" }));
 
 		const fm = vault.note("armarium/소년이 온다.md")?.frontmatter;
 		expect(fm?.status).toBe("finished");
@@ -94,9 +92,7 @@ describe("책 직접 등록", () => {
 	it("ISBN이 같은 책을 다시 등록하면 막히고 새 책 노트가 생기지 않는다", async () => {
 		await armarium.registerBook(book());
 
-		const result = await armarium.registerBook(
-			book({ title: "소년이 온다 리커버", isbn: "978-89-364-3412-0" }),
-		);
+		const result = await armarium.registerBook(book({ title: "소년이 온다 리커버", isbn: "978-89-364-3412-0" }));
 
 		expect(result).toEqual({
 			ok: false,
@@ -126,9 +122,7 @@ describe("책 직접 등록", () => {
 	it("같은 제목의 책 노트가 있으면 제목 뒤 괄호에 저자를 붙인다", async () => {
 		await armarium.registerBook(book({ title: "변신", authors: ["프란츠 카프카"], isbn: undefined }));
 
-		const result = await armarium.registerBook(
-			book({ title: "변신", authors: ["히가시노 게이고"], isbn: undefined }),
-		);
+		const result = await armarium.registerBook(book({ title: "변신", authors: ["히가시노 게이고"], isbn: undefined }));
 
 		expect(result).toEqual({ ok: true, path: "armarium/변신 (히가시노 게이고).md" });
 	});

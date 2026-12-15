@@ -5,7 +5,9 @@ const QUOTE_SECTION = "## 인용\n";
 
 /** 책장에 놓이는 책 노트인지. 책 노트는 armarium 폴더 바로 아래의 Markdown 파일이다. */
 export function isBookNotePath(path: string): boolean {
-	return path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/");
+	return (
+		path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/")
+	);
 }
 
 export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
@@ -32,16 +34,17 @@ export type RegisterResult =
 	| { ok: false; reason: "duplicate-isbn"; existingPath: string }
 	| { ok: false; reason: "invalid-title" };
 
-/** 책장 첫 선반부터 놓이는 순서. 지금 읽는 책을 가장 먼저 보여 준다. */
-const SHELF_ORDER: readonly ReadingStatus[] = ["reading", "want-to-read", "finished", "abandoned"];
-
-/** 선반 안에서 최근인 책부터 놓을 때 비교하는 날짜 속성. */
+/**
+ * 선반마다 최근인 책부터 놓을 때 비교하는 날짜 속성. 키 순서가 책장 첫 선반부터의 순서이고
+ * 지금 읽는 책을 가장 먼저 보여 준다. Record라서 독서 상태가 늘면 선반을 빠뜨린 채로 컴파일되지 않는다.
+ */
 const SHELF_SORT_DATE: Record<ReadingStatus, string> = {
 	reading: "start_date",
 	"want-to-read": "created",
 	finished: "end_date",
 	abandoned: "end_date",
 };
+const SHELF_ORDER = Object.keys(SHELF_SORT_DATE) as ReadingStatus[];
 
 export interface ShelfBook {
 	path: string;

@@ -8,7 +8,9 @@ const FILES = ["main.js", "manifest.json", "styles.css"];
 
 if (!VAULT || !existsSync(VAULT)) {
 	console.error(`볼트 경로를 찾을 수 없습니다: ${VAULT ?? "(지정 안 됨)"}`);
-	console.error('.env에 ARMARIUM_VAULT=/path/to/DevVault를 적거나 ARMARIUM_VAULT="/path/to/DevVault" npm run deploy:dev로 실행하세요.');
+	console.error(
+		'.env에 ARMARIUM_VAULT=/path/to/DevVault를 적거나 ARMARIUM_VAULT="/path/to/DevVault" npm run deploy:dev로 실행하세요.',
+	);
 	process.exit(1);
 }
 

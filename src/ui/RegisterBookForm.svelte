@@ -33,7 +33,10 @@
 		try {
 			await onSubmit({
 				title: title.trim(),
-				authors: authors.split(",").map((a) => a.trim()).filter(Boolean),
+				authors: authors
+					.split(",")
+					.map((a) => a.trim())
+					.filter(Boolean),
 				publisher: publisher.trim(),
 				publishedDate: publishedDate.trim(),
 				pages: pages ?? undefined,

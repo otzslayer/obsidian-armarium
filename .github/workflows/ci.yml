@@ -16,11 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # build가 svelte-check 타입 검사까지 돌린다.
-      - run: npm run build
-      - run: npm test
-      # 스모크 시험은 방금 빌드한 main.js를 불러온다.
-      - run: npm run test:smoke
+      # 로컬과 같은 검사를 돌리도록 package.json의 check 하나만 부른다.
+      - run: npm run check
       - uses: actions/upload-artifact@v4
         with:
           name: plugin

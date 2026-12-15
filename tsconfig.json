@@ -11,5 +11,5 @@
 		"skipLibCheck": true,
 		"types": ["node"]
 	},
-	"include": ["src/**/*.ts", "src/**/*.svelte", "test/**/*.ts"]
+	"include": ["src/**/*.ts", "src/**/*.svelte", "test/**/*.ts", "preview/**/*.ts"]
 }
