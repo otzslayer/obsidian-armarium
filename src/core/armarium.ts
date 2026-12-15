@@ -683,7 +683,7 @@ export class Armarium {
 			if (!yes24Id || isSizeMm(note.frontmatter.height)) continue;
 			let height: number | undefined;
 			try {
-				height = (await source.detail(yes24Id)).height;
+				height = (await source.detail(yes24Id, { spine: false })).height;
 			} catch (error) {
 				result.failed++;
 				result.firstError ??= errorMessage(error);

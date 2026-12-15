@@ -43,6 +43,12 @@ export interface SourceBook {
 	link: string;
 }
 
+/** 상세 조회에서 일부 정보를 건너뛰는 선택 사항. */
+export interface DetailOptions {
+	/** false면 책등 이미지를 확인하지 않고 spineUrl을 비운다. 책등 이미지를 확인하는 출처만 이 값을 본다. */
+	spine?: boolean;
+}
+
 /** 핵심 모듈이 책 정보를 받는 통로. */
 export interface MetadataSourcePort {
 	readonly name: SourceName;
@@ -52,5 +58,5 @@ export interface MetadataSourcePort {
 	 */
 	enabled(): boolean;
 	search(query: string): Promise<BookCandidate[]>;
-	detail(sourceId: string): Promise<SourceBook>;
+	detail(sourceId: string, options?: DetailOptions): Promise<SourceBook>;
 }

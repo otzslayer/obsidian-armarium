@@ -51,6 +51,14 @@ describe("이미 등록한 책의 책 높이 채우기", () => {
 		});
 	});
 
+	it("책 높이만 쓰므로 책등 이미지를 확인하지 않게 상세 조회한다", async () => {
+		await addNote("가", { yes24_id: "1" });
+
+		await armarium.fillBookHeights();
+
+		expect(source.detailOptions).toEqual([{ spine: false }]);
+	});
+
 	it("책 높이가 이미 있거나 YES24 상품 번호가 없는 책은 조회하지 않고 그대로 둔다", async () => {
 		await addNote("가", { yes24_id: "1", height: 200 });
 		await addNote("나", { isbn: "9788934972464" });

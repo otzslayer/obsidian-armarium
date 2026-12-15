@@ -1,4 +1,4 @@
-import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
+import type { BookCandidate, DetailOptions, MetadataSourcePort, SourceBook } from "../core/metadata-source";
 import type { HttpGet, HttpGetBytes } from "./http";
 import { decodeEntities, toPlainText } from "./plain-text";
 
@@ -225,11 +225,13 @@ export class Yes24Source implements MetadataSourcePort {
 		return response.items.filter(isPrintBook).map(candidateOf);
 	}
 
-	async detail(sourceId: string): Promise<SourceBook> {
+	async detail(sourceId: string, options?: DetailOptions): Promise<SourceBook> {
 		const response = await this.get("itemDetail", { searchType: "ItemId", query: sourceId, detail: "Y" });
 		const item = response?.items[0] as Yes24DetailItem | undefined;
 		if (!item) throw new Error(`YES24에서 상품을 찾지 못했습니다: ${sourceId}`);
-		return { ...sourceBookOf(item), spineUrl: await this.realSpine(nonEmpty(item.sideCover)) };
+		// 책등 확인은 이미지를 한 번 더 받으므로 책등 주소가 필요 없는 호출에서는 건너뛴다.
+		const spineUrl = options?.spine === false ? undefined : await this.realSpine(nonEmpty(item.sideCover));
+		return { ...sourceBookOf(item), spineUrl };
 	}
 
 	/**
