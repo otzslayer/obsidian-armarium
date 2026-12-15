@@ -124,11 +124,25 @@ export type SpineChoice = { kind: "image"; url: string } | { kind: "synthetic" }
 export type RegenerateResult =
 	{ ok: true; category?: string; addedTags: string[] } | { ok: false; reason: "not-book-note" };
 
+/** 독서 기록 한 회차. 모르는 날짜는 속성을 두지 않는다. */
+export interface ReadingRecord {
+	startDate?: string;
+	endDate?: string;
+}
+
 export interface ShelfBook {
 	path: string;
 	title: string;
-	/** 합성 책등에 얹는 저자. 저자가 없으면 속성을 두지 않는다. */
+	status: ReadingStatus;
+	/** 합성 책등과 상세 패널에 보이는 저자. 저자가 없으면 속성을 두지 않는다. */
 	authors?: string[];
+	/** 아래 상세 패널 값도 비어 있으면 속성을 두지 않는다. */
+	translators?: string[];
+	originalTitle?: string;
+	category?: string;
+	tags?: string[];
+	/** 독서 기록. 지난 회차부터 지금 회차 순서이고 읽고 싶음인 책에는 지금 회차가 없다. */
+	readings: ReadingRecord[];
 	/** 합성 책등의 배경색을 뽑을 표지 이미지 주소. */
 	coverUrl?: string;
 	spine: SpineChoice;
@@ -237,6 +251,31 @@ function pastReading(frontmatter: Frontmatter): string {
 	return `${start} ~ ${end}`.trim();
 }
 
+/** 날짜가 있는 쪽만 담은 독서 기록. */
+function readingRecord(startDate: string | undefined, endDate: string | undefined): ReadingRecord {
+	const record: ReadingRecord = {};
+	if (startDate) record.startDate = startDate;
+	if (endDate) record.endDate = endDate;
+	return record;
+}
+
+const PAST_READING_PATTERN = /^(\d{4}-\d{2}-\d{2})?\s*~\s*(\d{4}-\d{2}-\d{2})?$/;
+
+/** pastReading이 남긴 한 줄을 독서 기록으로 읽는다. 손으로 고쳐 형식이 깨진 줄은 undefined를 돌려준다. */
+function parsePastReading(line: string): ReadingRecord | undefined {
+	const match = PAST_READING_PATTERN.exec(line);
+	return match ? readingRecord(match[1], match[2]) : undefined;
+}
+
+/** 지난 회차 다음에 지금 회차를 놓는다. 읽고 싶음은 아직 지금 회차가 없다. */
+function readingsOf(frontmatter: Frontmatter, status: ReadingStatus): ReadingRecord[] {
+	const past = textList(frontmatter.past_readings)
+		.map(parsePastReading)
+		.filter((record): record is ReadingRecord => record !== undefined);
+	if (!hasReadingDates(status)) return past;
+	return [...past, readingRecord(toDateString(frontmatter.start_date), toDateString(frontmatter.end_date))];
+}
+
 /** title 속성이 비어 있으면 확장자를 뺀 파일 이름을 제목으로 쓴다. YAML이 숫자로 읽은 제목은 문자열로 바꾼다. */
 function bookTitle(note: NoteFile): string {
 	const title = note.frontmatter.title;
@@ -267,20 +306,30 @@ function summaryOf(note: NoteFile): BookSummary {
 }
 
 /** 책 노트 속성을 책장에 놓을 책으로 바꾼다. 손으로 고친 속성도 있어 값의 형식을 다시 확인한다. */
-function shelfBookOf(note: NoteFile): ShelfBook {
-	const { spine, author, cover } = note.frontmatter;
+function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
+	const { spine, author, cover, translator, original_title, category, tags } = note.frontmatter;
 	const spineUrl = textOf(spine);
 	const book: ShelfBook = {
 		path: note.path,
 		title: bookTitle(note),
+		status,
 		spine: spineUrl ? { kind: "image", url: spineUrl } : { kind: "synthetic" },
 		thickness: shelfThickness(note.frontmatter),
+		readings: readingsOf(note.frontmatter, status),
 	};
 	const authors = textList(author);
 	if (authors.length > 0) book.authors = authors;
+	const translators = textList(translator);
+	if (translators.length > 0) book.translators = translators;
+	const originalTitle = textOf(original_title);
+	if (originalTitle) book.originalTitle = originalTitle;
+	const categoryName = textOf(category);
+	if (categoryName) book.category = categoryName;
+	const tagList = textList(tags);
+	if (tagList.length > 0) book.tags = tagList;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
-	const { status, pages, current_page } = note.frontmatter;
+	const { pages, current_page } = note.frontmatter;
 	// 현재 쪽수는 읽는 중인 책에만 쓴다. 손으로 쪽수보다 크게 적었으면 다 읽은 만큼으로 본다.
 	if (status === "reading" && isPageCount(pages) && isPageCount(current_page)) {
 		book.progress = Math.min(1, current_page / pages);
@@ -489,7 +538,7 @@ export class Armarium {
 			const books = notes
 				.filter((note) => note.frontmatter.status === status)
 				.map((note) => ({
-					book: shelfBookOf(note),
+					book: shelfBookOf(note, status),
 					date: toDateString(note.frontmatter[dateKey]),
 				}))
 				// 날짜가 같으면 볼트 파일 순서에 따라 순서가 바뀌지 않도록 제목순으로 놓는다.

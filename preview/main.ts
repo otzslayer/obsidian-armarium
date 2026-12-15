@@ -1,5 +1,5 @@
 import { mount } from "svelte";
-import type { Shelf, ShelfBook } from "../src/core/armarium";
+import type { ReadingStatus, Shelf, ShelfBook } from "../src/core/armarium";
 import Bookshelf from "../src/ui/Bookshelf.svelte";
 import { coverColorLoader } from "../src/ui/cover-color";
 
@@ -12,7 +12,7 @@ const WANT_TO_READ_TITLES = [
 	"세이노의 가르침",
 	"아주 희미한 빛으로도",
 	"모순",
-	"사피엔스",
+	"호모 데우스",
 	"총, 균, 쇠",
 	"코스모스",
 	"이기적 유전자",
@@ -30,14 +30,38 @@ const WANT_TO_READ_TITLES = [
 const book = (title: string): ShelfBook => ({
 	path: `armarium/${title}.md`,
 	title,
+	status: "reading",
 	spine: { kind: "synthetic" },
 	thickness: 20,
+	readings: [],
+});
+/** 선반에 놓은 책의 독서 상태를 그 선반의 상태로 맞춘다. */
+const onShelf = (status: ReadingStatus, books: ShelfBook[]): Shelf => ({
+	status,
+	books: books.map((b) => ({ ...b, status })),
 });
 const image = (url: string) => ({ spine: { kind: "image", url } }) as const;
 
 /** 실제 책등 이미지와 두께(mm)가 있는 책. 이미지는 YES24 주소에서 불러온다. */
 const SPINE_BOOKS: ShelfBook[] = [
-	{ ...book("사피엔스"), ...image("https://image.yes24.com/goods/23030284/SIDE/L"), thickness: 35, progress: 0.4 },
+	{
+		...book("사피엔스"),
+		...image("https://image.yes24.com/goods/23030284/SIDE/L"),
+		thickness: 35,
+		progress: 0.4,
+		// 상세 패널에 보일 값을 모두 채운 책. 미리보기를 열면 이 책을 꺼낸다.
+		authors: ["유발 하라리"],
+		translators: ["조현욱"],
+		originalTitle: "Sapiens: A Brief History of Humankind",
+		category: "역사",
+		tags: ["human-evolution", "world-history", "anthropology"],
+		coverUrl: "https://image.yes24.com/goods/23030284/L",
+		readings: [
+			{ startDate: "2019-03-02", endDate: "2019-04-20" },
+			{ endDate: "2022-01-05" },
+			{ startDate: "2026-11-01" },
+		],
+	},
 	{ ...book("소년이 온다"), ...image("https://image.yes24.com/goods/13137546/SIDE/L"), thickness: 20, progress: 1 },
 	{
 		...book("불러오지 못한 책등"),
@@ -79,10 +103,10 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 ];
 
 const shelves: Shelf[] = [
-	{ status: "reading", books: [...SPINE_BOOKS, ...SYNTHETIC_BOOKS] },
-	{ status: "want-to-read", books: WANT_TO_READ_TITLES.map(book) },
-	{ status: "finished", books: ["희랍어 시간", "바람이 분다, 가라", "1984"].map(book) },
-	{ status: "abandoned", books: [] },
+	onShelf("reading", [...SPINE_BOOKS, ...SYNTHETIC_BOOKS]),
+	onShelf("want-to-read", WANT_TO_READ_TITLES.map(book)),
+	onShelf("finished", ["희랍어 시간", "바람이 분다, 가라", "1984"].map(book)),
+	onShelf("abandoned", []),
 ];
 
 const app = document.getElementById("app");
@@ -93,3 +117,5 @@ const loadCoverColor = coverColorLoader(async (url) => {
 	return { status: response.status, bytes: await response.arrayBuffer() };
 });
 mount(Bookshelf, { target: app, props: { loadCoverColor } }).setShelves(shelves);
+// 꺼낸 책과 상세 패널도 스크린숏에 담기도록 첫 책을 실제 클릭으로 꺼낸다. 선반은 다음 화면 갱신에 그려진다.
+requestAnimationFrame(() => document.querySelector<HTMLElement>(".armarium-book")?.click());

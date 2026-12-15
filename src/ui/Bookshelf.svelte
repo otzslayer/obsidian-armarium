@@ -1,12 +1,27 @@
 <script lang="ts">
-	import type { Shelf, ShelfBook } from "../core/armarium";
+	import type { ReadingAction, Shelf, ShelfBook } from "../core/armarium";
+	import BookDetailPanel from "./BookDetailPanel.svelte";
 	import type { CoverColorLoader } from "./cover-color";
 	import { STATUS_LABELS } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
-	let { loadCoverColor }: { loadCoverColor?: CoverColorLoader } = $props();
+	interface Props {
+		loadCoverColor?: CoverColorLoader;
+		onReadingAction?: (path: string, action: ReadingAction) => Promise<void>;
+		onOpenNote?: (path: string) => void;
+	}
+
+	let { loadCoverColor, onReadingAction, onOpenNote }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
+	/**
+	 * 꺼낸 책의 경로. 책 객체 대신 경로를 두어, 독서 상태를 바꿔 선반이 다시 그려져도 같은 책을 꺼낸 채로 두고
+	 * 책 노트가 사라지면 꺼낸 책도 없어진다.
+	 */
+	let pulledPath = $state<string | undefined>();
+	const pulledBook = $derived(shelves.flatMap((shelf) => shelf.books).find((book) => book.path === pulledPath));
+	/** 불러오지 못한 표지 이미지 주소. 꺼낸 책의 표지 면을 색으로 칠한다. */
+	let failedCovers = $state<Record<string, true>>({});
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
 	let failedSpines = $state<Record<string, true>>({});
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
@@ -20,6 +35,24 @@
 	/** 합성 책등의 배경색. 표지가 없거나 대표색을 아직 뽑지 못한 책은 기본색을 쓴다. */
 	function spineColor(book: ShelfBook): Rgb {
 		return (book.coverUrl && coverColors[book.coverUrl]) || DEFAULT_SPINE_COLOR;
+	}
+
+	function toggle(book: ShelfBook): void {
+		pulledPath = pulledPath === book.path ? undefined : book.path;
+	}
+
+	function onBookKey(event: KeyboardEvent, book: ShelfBook): void {
+		if (event.key === "Enter" || event.key === " ") {
+			event.preventDefault();
+			toggle(book);
+		} else if (event.key === "Escape") {
+			pulledPath = undefined;
+		}
+	}
+
+	/** 책이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 키보드로는 책에서 Esc를 누른다. */
+	function onShelvesClick(event: MouseEvent): void {
+		if (!(event.target instanceof Element && event.target.closest(".armarium-book"))) pulledPath = undefined;
 	}
 
 	function bookStyle(book: ShelfBook): string {
@@ -54,57 +87,94 @@
 	}
 </script>
 
-<div class="armarium-bookshelf" style={boxStyle}>
-	{#each shelves as shelf (shelf.status)}
-		<section class="armarium-shelf">
-			<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
-			<div class="armarium-shelf-row">
-				{#each shelf.books as book (book.path)}
-					<div class="armarium-book" title={book.title} style={bookStyle(book)}>
-						{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
-							{@const url = book.spine.url}
-							<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
-						{:else}
-							{@const layout = spineLayout({
-								title: book.title,
-								widthPx: spineWidthPx(book.thickness),
-								hasDetails: Boolean(book.authors),
-							})}
+<div class="armarium-bookshelf-layout">
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+	<div class="armarium-bookshelf" style={boxStyle} onclick={onShelvesClick}>
+		{#each shelves as shelf (shelf.status)}
+			<section class="armarium-shelf">
+				<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
+				<div class="armarium-shelf-row">
+					{#each shelf.books as book (book.path)}
+						{@const pulled = book.path === pulledPath}
+						<!-- 두께와 책등 색 변수를 자리에 두어 자리 폭과 책 상자가 같은 값을 읽는다. -->
+						<div class="armarium-book-slot" class:pulled style={bookStyle(book)}>
 							<div
-								class="face spine synthetic-spine"
-								class:with-details={!layout.titleOnly}
-								style={`font-size: ${layout.fontSizePx}px`}
+								class="armarium-book"
+								class:pulled
+								role="button"
+								tabindex="0"
+								aria-pressed={pulled}
+								title={book.title}
+								onclick={() => toggle(book)}
+								onkeydown={(event) => onBookKey(event, book)}
 							>
-								<span class="spine-title">{book.title}</span>
-								{#if !layout.titleOnly && book.authors}
-									<span class="spine-author">{book.authors.join(", ")}</span>
+								{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
+									{@const url = book.spine.url}
+									<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
+								{:else}
+									{@const layout = spineLayout({
+										title: book.title,
+										widthPx: spineWidthPx(book.thickness),
+										hasDetails: Boolean(book.authors),
+									})}
+									<div
+										class="face spine synthetic-spine"
+										class:with-details={!layout.titleOnly}
+										style={`font-size: ${layout.fontSizePx}px`}
+									>
+										<span class="spine-title">{book.title}</span>
+										{#if !layout.titleOnly && book.authors}
+											<span class="spine-author">{book.authors.join(", ")}</span>
+										{/if}
+									</div>
 								{/if}
+								{#if book.progress !== undefined}
+									<div
+										class="face reading-progress"
+										style={`--progress: ${book.progress * 100}%`}
+										title={`${Math.round(book.progress * 100)}% 읽음`}
+									>
+										<div class="reading-progress-fill"></div>
+									</div>
+								{/if}
+								<div class="face fore-edge"></div>
+								<!-- 표지는 꺼낸 책에서만 받는다. 책등 이미지가 보이는 책은 꽂혀 있는 동안 표지를 받지 않는다. -->
+								<div class="face front-cover">
+									{#if pulled && book.coverUrl && !failedCovers[book.coverUrl]}
+										{@const url = book.coverUrl}
+										<img class="cover-image" src={url} alt="" onerror={() => (failedCovers[url] = true)} />
+									{/if}
+								</div>
+								<div class="face back-cover"></div>
+								<div class="face top"></div>
 							</div>
-						{/if}
-						{#if book.progress !== undefined}
-							<div
-								class="face reading-progress"
-								style={`--progress: ${book.progress * 100}%`}
-								title={`${Math.round(book.progress * 100)}% 읽음`}
-							>
-								<div class="reading-progress-fill"></div>
-							</div>
-						{/if}
-						<div class="face fore-edge"></div>
-						<div class="face front-cover"></div>
-						<div class="face back-cover"></div>
-						<div class="face top"></div>
-					</div>
-				{:else}
-					<p class="armarium-shelf-empty">책이 없습니다</p>
-				{/each}
-			</div>
-		</section>
-	{/each}
+						</div>
+					{:else}
+						<p class="armarium-shelf-empty">책이 없습니다</p>
+					{/each}
+				</div>
+			</section>
+		{/each}
+	</div>
+	{#if pulledBook}
+		{@const path = pulledBook.path}
+		<BookDetailPanel
+			book={pulledBook}
+			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
+			onOpenNote={onOpenNote && (() => onOpenNote(path))}
+		/>
+	{/if}
 </div>
 
 <style>
+	/* 좁은 화면에서는 상세 패널이 책장 아래로 내려간다. */
+	.armarium-bookshelf-layout {
+		display: flex;
+		flex-wrap: wrap;
+	}
 	.armarium-bookshelf {
+		flex: 1 1 360px;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--size-4-6);
@@ -135,18 +205,49 @@
 	}
 
 	/*
+	 * 꺼낸 책이 표지를 정면으로 돌리면 표지 폭만큼 자리를 차지한다. 자리를 넓혀 이웃한 책을 옆으로 밀어내므로
+	 * 꺼낸 책이 이웃 책과 겹치거나 앞뒤 순서를 따질 일이 없다.
+	 */
+	.armarium-book-slot {
+		--book-color: var(--color-accent);
+		flex: none;
+		display: flex;
+		justify-content: center;
+		width: var(--thickness);
+		transition: width 0.4s ease;
+	}
+	.armarium-book-slot.pulled {
+		width: max(var(--thickness), var(--depth));
+	}
+
+	/*
 	 * 면 다섯 개짜리 상자. x축이 두께, y축이 높이, z축이 표지 폭이고 책등이 화면 쪽(z+)을 본다.
 	 * 각 책이 자기 perspective를 가져서 스크롤 위치와 관계없이 같은 모습으로 보인다.
 	 */
 	.armarium-book {
-		--book-color: var(--color-accent);
 		flex: none;
 		position: relative;
 		width: var(--thickness);
 		height: var(--height);
 		transform-style: preserve-3d;
 		/* 음수 각도라야 오른쪽(x+)의 앞표지가 보인다. 양수로 돌리면 왼쪽의 뒤표지가 보인다. */
-		transform: perspective(800px) rotateX(-6deg) rotateY(-10deg);
+		transform: perspective(800px) translateY(0) rotateX(-6deg) rotateY(-10deg);
+		/* 꺼낸 모습과 함수 목록을 맞춰야 회전이 중간 각도를 거쳐 자연스럽게 움직인다. */
+		transition: transform 0.4s ease;
+		cursor: pointer;
+	}
+	/* 앞표지(x+)가 화면 쪽을 보도록 돌리고 조금 들어 올린다. 책등이 살짝 보이도록 90도보다 덜 돌린다. */
+	.armarium-book.pulled {
+		transform: perspective(800px) translateY(-8px) rotateX(-6deg) rotateY(-75deg);
+	}
+	.armarium-book.pulled .front-cover {
+		filter: none;
+	}
+	.cover-image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.face {
 		position: absolute;

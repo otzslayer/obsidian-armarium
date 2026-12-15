@@ -1,8 +1,9 @@
-import { debounce, ItemView, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
+import { debounce, ItemView, Notice, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import { type Armarium, isBookNotePath, type Shelf } from "../core/armarium";
 import Bookshelf from "./Bookshelf.svelte";
 import type { CoverColorLoader } from "./cover-color";
+import { readingActionWithNotice } from "./reading-notice";
 
 export const BOOKSHELF_VIEW_TYPE = "armarium-bookshelf";
 
@@ -32,7 +33,16 @@ export class BookshelfView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.bookshelf = mount(Bookshelf, { target: this.contentEl, props: { loadCoverColor: this.loadCoverColor } });
+		this.bookshelf = mount(Bookshelf, {
+			target: this.contentEl,
+			props: {
+				loadCoverColor: this.loadCoverColor,
+				// 책 노트가 바뀌면 modify 이벤트로 책장을 다시 그리므로 상세 패널도 바뀐 독서 상태를 보여 준다.
+				onReadingAction: (path, action) =>
+					readingActionWithNotice(action, () => this.armarium.applyReadingAction(path, action)),
+				onOpenNote: (path) => void this.openNote(path),
+			},
+		});
 		// 볼트를 불러올 때는 기존 파일마다 create 이벤트가 나므로 레이아웃이 준비된 뒤에 구독한다.
 		this.app.workspace.onLayoutReady(() => {
 			const onChange = (file: TAbstractFile, oldPath?: string) => {
@@ -50,6 +60,16 @@ export class BookshelfView extends ItemView {
 		this.scheduleRefresh.cancel();
 		if (this.bookshelf) await unmount(this.bookshelf);
 		this.bookshelf = undefined;
+	}
+
+	/** 책장을 그대로 두고 새 탭에서 책 노트를 연다. openLinkText는 없는 노트를 새로 만들어서 쓰지 않는다. */
+	private async openNote(path: string): Promise<void> {
+		const file = this.app.vault.getFileByPath(path);
+		if (!file) {
+			new Notice("책 노트를 찾지 못했습니다.");
+			return;
+		}
+		await this.app.workspace.getLeaf("tab").openFile(file);
 	}
 
 	private async refresh(): Promise<void> {

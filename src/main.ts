@@ -22,6 +22,7 @@ import { readingActionWithNotice } from "./ui/reading-notice";
 import { RegisterBookModal } from "./ui/register-book-modal";
 import { regenerateWithNotice } from "./ui/register-notice";
 import { SearchBookModal } from "./ui/search-book-modal";
+import { READING_ACTION_LABELS } from "./ui/status-labels";
 
 export default class ArmariumPlugin extends Plugin {
 	settings: ArmariumSettings = { ...DEFAULT_SETTINGS };
@@ -76,16 +77,16 @@ export default class ArmariumPlugin extends Plugin {
 				return true;
 			},
 		});
-		const readingCommands: { id: string; name: string; action: ReadingAction }[] = [
-			{ id: "start-reading", name: "읽기 시작", action: "start-reading" },
-			{ id: "mark-finished", name: "다 읽음으로 표시", action: "finish" },
-			{ id: "mark-abandoned", name: "중단으로 표시", action: "abandon" },
-			{ id: "start-rereading", name: "다시 읽기 시작", action: "start-rereading" },
+		const readingCommands: { id: string; action: ReadingAction }[] = [
+			{ id: "start-reading", action: "start-reading" },
+			{ id: "mark-finished", action: "finish" },
+			{ id: "mark-abandoned", action: "abandon" },
+			{ id: "start-rereading", action: "start-rereading" },
 		];
-		for (const { id, name, action } of readingCommands) {
+		for (const { id, action } of readingCommands) {
 			this.addCommand({
 				id,
-				name,
+				name: READING_ACTION_LABELS[action],
 				checkCallback: (checking) => {
 					const book = this.activeBookNote();
 					if (!book || !canApplyReadingAction(book.frontmatter.status, action)) return false;
