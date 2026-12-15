@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { PAGE, type Quote } from "../core/armarium";
+	import { whileBusy } from "./while-busy";
 
 	interface Props {
 		quotes?: Quote[];
@@ -17,14 +18,14 @@
 		event.preventDefault();
 		// 쪽수가 없는 인용문은 추가하지 않는다. 쪽수 규칙은 핵심 모듈이 다시 확인한다.
 		if (page === null || !text.trim()) return;
-		adding = true;
-		try {
-			if (await onAdd?.(text, page)) {
-				text = "";
-				page = null;
-			}
-		} finally {
-			adding = false;
+		const quote = { text, page };
+		const added = await whileBusy(
+			(busy) => (adding = busy),
+			async () => onAdd?.(quote.text, quote.page),
+		);
+		if (added) {
+			text = "";
+			page = null;
 		}
 	}
 </script>

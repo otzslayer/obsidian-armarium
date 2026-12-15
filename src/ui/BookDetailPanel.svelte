@@ -28,6 +28,7 @@
 	import ReviewEditor from "./ReviewEditor.svelte";
 	import type { DetailPlacement } from "./bookshelf-layout";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
+	import { whileBusy } from "./while-busy";
 
 	interface Props extends BookDetailActions {
 		book: ShelfBook;
@@ -73,22 +74,19 @@
 	let deleting = $state(false);
 
 	async function deleteBook() {
-		deleting = true;
-		try {
-			await onDeleteBook?.(book);
-		} finally {
-			deleting = false;
-		}
+		await whileBusy(
+			(busy) => (deleting = busy),
+			async () => onDeleteBook?.(book),
+		);
 	}
 
 	async function apply(action: ReadingAction) {
 		const before = { path: book.path, status: book.status };
-		applying = true;
-		try {
-			if (await onReadingAction?.(before.path, action)) waiting = before;
-		} finally {
-			applying = false;
-		}
+		const applied = await whileBusy(
+			(busy) => (applying = busy),
+			async () => onReadingAction?.(before.path, action),
+		);
+		if (applied) waiting = before;
 	}
 </script>
 

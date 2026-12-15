@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { whileBusy } from "./while-busy";
+
 	interface Props {
 		review?: string;
 		/** 저장했으면 true를 돌려준다. */
@@ -14,12 +16,10 @@
 	const changed = $derived(draft.trim() !== (review ?? ""));
 
 	async function save() {
-		saving = true;
-		try {
-			await onSave?.(draft);
-		} finally {
-			saving = false;
-		}
+		await whileBusy(
+			(busy) => (saving = busy),
+			async () => onSave?.(draft),
+		);
 	}
 </script>
 
