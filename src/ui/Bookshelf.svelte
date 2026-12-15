@@ -16,6 +16,7 @@
 		BOOK_BOX,
 		bookHeightPx,
 		clothColor,
+		coverWidthPx,
 		MAX_BOOK_HEIGHT_PX,
 		PENDING_SPINE_COLOR,
 		type Rgb,
@@ -68,6 +69,8 @@
 	const drafts = new DetailDrafts();
 	/** 불러오지 못한 표지 이미지 주소. 꺼낸 책의 표지 면을 색으로 칠한다. */
 	let failedCovers = $state<Record<string, true>>({});
+	/** 불러온 표지 이미지의 원래 크기. 표지 면의 폭을 이미지 비율에 맞춰 표지가 잘리지 않게 한다. */
+	let coverSizes = $state<Record<string, { width: number; height: number }>>({});
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
 	let failedSpines = $state<Record<string, true>>({});
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
@@ -183,9 +186,12 @@
 
 	function bookStyle(book: ShelfBook): string {
 		const color = spineColor(book);
+		const height = bookHeightPx(book.height);
+		const cover = book.coverUrl && !failedCovers[book.coverUrl] ? coverSizes[book.coverUrl] : undefined;
 		return [
 			`--thickness: ${spineWidthPx(book.thickness)}px`,
-			`--height: ${bookHeightPx(book.height)}px`,
+			`--height: ${height}px`,
+			`--depth: ${coverWidthPx(height, cover)}px`,
 			`--book-color: rgb(${color.r} ${color.g} ${color.b})`,
 			`--spine-text: ${textColorOn(color)}`,
 		].join("; ");
@@ -212,7 +218,6 @@
 	/** 글자 배치 계산과 같은 치수를 CSS가 쓰도록 BOOK_BOX를 CSS 변수로 넘긴다. */
 	const boxStyle = [
 		`--max-height: ${MAX_BOOK_HEIGHT_PX}px`,
-		`--depth: ${BOOK_BOX.depthPx}px`,
 		`--spine-padding: ${BOOK_BOX.spinePaddingPx}px`,
 		`--title-share: ${BOOK_BOX.titleShare * 100}%`,
 		`--min-font: ${BOOK_BOX.minFontPx}px`,
@@ -357,6 +362,11 @@
 												src={url}
 												alt=""
 												loading="lazy"
+												onload={(event) => {
+													const image = event.currentTarget as HTMLImageElement;
+													const { naturalWidth: width, naturalHeight: height } = image;
+													coverSizes[url] = { width, height };
+												}}
 												onerror={() => (failedCovers[url] = true)}
 											/>
 										{:else if pulled}
@@ -476,10 +486,11 @@
 		/* 책을 앞턱 끝에서 이만큼 안쪽에 세워 책 앞으로 판 윗면이 조금 보이게 한다. */
 		--setback: 6px;
 		/*
-		 * 눈이 책보다 높아 책 뒤쪽 아래 모서리가 원근으로 약 46px(--eye-height 350px × (1 − 1000 / (1000 + --depth 150px)))
-		 * 올라가 보인다. 그 모서리가 판 윗면 위에 놓이도록 판 윗면을 --setback과 이 값을 더한 것보다 높게 그린다.
+		 * 눈이 책보다 높아 책 뒤쪽 아래 모서리가 원근으로 올라가 보인다. 가장 넓은 표지(200px)에서 약 58px
+		 * (--eye-height 350px × (1 − 1000 / (1000 + --depth 200px)))이다. 그 모서리가 판 윗면 위에 놓이도록 판 윗면을
+		 * --setback과 이 값을 더한 것보다 높게 그린다.
 		 */
-		--board-depth: 54px;
+		--board-depth: 66px;
 		--rail: 38px;
 		--upright: 12px;
 		flex: 1 1 var(--shelves-min-width);

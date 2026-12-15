@@ -89,6 +89,23 @@ export function bookHeightPx(heightMm: number | undefined): number {
 	return Math.round(mm * PX_PER_MM);
 }
 
+/**
+ * 표지 폭의 범위. 넓은 표지일수록 꽂힌 책의 뒤쪽 아래 모서리가 원근으로 더 올라가 보이므로, 최대값을 바꾸면
+ * Bookshelf.svelte의 --board-depth도 다시 계산해야 한다.
+ */
+const MIN_COVER_PX = 100;
+const MAX_COVER_PX = 200;
+
+/**
+ * 표지 면의 폭(px). 책 높이에 표지 이미지의 가로세로 비율을 곱해 표지가 잘리지도 늘어나지도 않게 한다.
+ * 이미지를 아직 불러오지 않았거나 불러오지 못하면 보통 표지 폭으로 그린다.
+ */
+export function coverWidthPx(heightPx: number, image: { width: number; height: number } | undefined): number {
+	if (!image || image.width <= 0 || image.height <= 0) return BOOK_BOX.depthPx;
+	const width = Math.round((heightPx * image.width) / image.height);
+	return Math.min(MAX_COVER_PX, Math.max(MIN_COVER_PX, width));
+}
+
 /** 가장 큰 책의 높이. 선반은 이 높이의 책이 잘리지 않을 만큼 높아야 한다. */
 export const MAX_BOOK_HEIGHT_PX = bookHeightPx(MAX_HEIGHT_MM);
 

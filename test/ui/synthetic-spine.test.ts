@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bookHeightPx, clothColor, representativeColor, spineLayout, textColorOn } from "../../src/ui/synthetic-spine";
+import {
+	bookHeightPx,
+	clothColor,
+	coverWidthPx,
+	representativeColor,
+	spineLayout,
+	textColorOn,
+} from "../../src/ui/synthetic-spine";
 
 /** [r, g, b, a] 픽셀 목록을 canvas getImageData와 같은 RGBA 바이트 배열로 바꾼다. */
 function pixels(...rgba: [number, number, number, number][]): Uint8ClampedArray {
@@ -102,6 +109,23 @@ describe("책 높이", () => {
 	it("아주 작은 책과 아주 큰 책은 선반 높이 안에 들도록 자른다", () => {
 		expect(bookHeightPx(100)).toBe(150);
 		expect(bookHeightPx(400)).toBe(280);
+	});
+});
+
+describe("표지 폭", () => {
+	it("표지 이미지 크기를 모르면 보통 표지 폭 150px로 그린다", () => {
+		expect(coverWidthPx(225, undefined)).toBe(150);
+	});
+
+	it("표지가 잘리지 않도록 책 높이에 표지 이미지의 가로세로 비율을 곱한다", () => {
+		// 신국판(152×225mm) 표지를 두 배 크기로 받은 이미지
+		expect(coverWidthPx(225, { width: 304, height: 450 })).toBe(152);
+		expect(coverWidthPx(188, { width: 128, height: 188 })).toBe(128);
+	});
+
+	it("아주 좁거나 넓은 표지는 선반 안에서 책으로 보이도록 자른다", () => {
+		expect(coverWidthPx(225, { width: 50, height: 450 })).toBe(100);
+		expect(coverWidthPx(225, { width: 450, height: 450 })).toBe(200);
 	});
 });
 
