@@ -69,7 +69,8 @@ export interface Shelf {
 
 export interface ArmariumDeps {
 	vault: VaultPort;
-	source: MetadataSourcePort;
+	/** 검색할 순서대로 놓은 출처. */
+	sources: MetadataSourcePort[];
 	/** 오늘 날짜를 로컬 기준 YYYY-MM-DD로 돌려준다. */
 	today: () => string;
 }
@@ -123,14 +124,28 @@ export class Armarium {
 		return this.createBookNote(input, input, QUOTE_SECTION);
 	}
 
+	/**
+	 * 출처를 차례로 검색해 처음으로 결과를 낸 출처의 결과만 돌려준다(ADR-0001).
+	 * 오류는 결과 없음과 다르게 보고 다음 출처로 넘어가지 않는다. 키 오류나 호출 한도를 사용자가 알아야 한다.
+	 */
 	async searchBooks(query: string): Promise<BookCandidate[]> {
 		const trimmed = query.trim();
-		return trimmed ? this.deps.source.search(trimmed) : [];
+		if (!trimmed) return [];
+		for (const source of this.deps.sources) {
+			const results = await source.search(trimmed);
+			if (results.length > 0) return results;
+		}
+		return [];
 	}
 
-	/** 검색 결과에서 고른 판본을 상세 조회해 책 노트로 만든다. */
-	async registerFromSource(sourceId: string, reading: ReadingInput): Promise<RegisterResult> {
-		const book = await this.deps.source.detail(sourceId);
+	/** 검색 결과에서 고른 판본을 그 판본을 찾은 출처에서 상세 조회해 책 노트로 만든다. */
+	async registerFromSource(
+		candidate: Pick<BookCandidate, "source" | "sourceId">,
+		reading: ReadingInput,
+	): Promise<RegisterResult> {
+		const source = this.deps.sources.find((s) => s.name === candidate.source);
+		if (!source) throw new Error(`설정되지 않은 출처입니다: ${candidate.source}`);
+		const book = await source.detail(candidate.sourceId);
 		// YES24 응답을 쓴 책 노트에만 YES24 상품 번호와 출처 표기를 남긴다(ADR-0001).
 		const fromYes24 = book.source === "yes24";
 		return this.createBookNote(

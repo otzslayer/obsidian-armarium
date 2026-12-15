@@ -24,7 +24,7 @@ describe("책 직접 등록", () => {
 
 	beforeEach(() => {
 		vault = new MemoryVault();
-		armarium = new Armarium({ vault, source: new MemorySource([]), today: () => TODAY });
+		armarium = new Armarium({ vault, sources: [new MemorySource("yes24", [])], today: () => TODAY });
 	});
 
 	it("읽고 싶음 책을 등록하면 armarium 폴더에 제목 이름의 책 노트가 생긴다", async () => {

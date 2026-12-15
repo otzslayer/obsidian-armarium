@@ -1,16 +1,27 @@
-import type { BookCandidate, MetadataSourcePort, SourceBook } from "../../src/core/metadata-source";
+import type { BookCandidate, MetadataSourcePort, SourceBook, SourceName } from "../../src/core/metadata-source";
 
 /** 메타데이터 출처 포트의 메모리 가짜 구현. 넣어 둔 책을 제목이나 ISBN으로 찾아 준다. */
 export class MemorySource implements MetadataSourcePort {
-	constructor(private readonly books: SourceBook[]) {}
+	constructor(
+		readonly name: SourceName,
+		private readonly books: SourceBook[],
+	) {}
 
 	readonly queries: string[] = [];
+	private failure: Error | undefined;
+
+	/** 이후 검색이 이 오류로 실패하게 한다. 호출 한도나 키 오류 같은 출처 오류를 흉내 낸다. */
+	failWith(error: Error): void {
+		this.failure = error;
+	}
 
 	async search(query: string): Promise<BookCandidate[]> {
 		this.queries.push(query);
+		if (this.failure) throw this.failure;
 		return this.books
 			.filter((book) => book.title.includes(query) || book.isbn === query)
-			.map(({ sourceId, title, authors, publisher, publishedDate, coverUrl }) => ({
+			.map(({ source, sourceId, title, authors, publisher, publishedDate, coverUrl }) => ({
+				source,
 				sourceId,
 				title,
 				authors,

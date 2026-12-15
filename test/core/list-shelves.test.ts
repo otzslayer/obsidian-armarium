@@ -10,7 +10,7 @@ describe("선반 목록 계산", () => {
 
 	beforeEach(() => {
 		vault = new MemoryVault();
-		armarium = new Armarium({ vault, source: new MemorySource([]), today: () => "2026-12-15" });
+		armarium = new Armarium({ vault, sources: [new MemorySource("yes24", [])], today: () => "2026-12-15" });
 	});
 
 	async function addNote(name: string, frontmatter: Frontmatter): Promise<void> {

@@ -18,7 +18,7 @@ export default class ArmariumPlugin extends Plugin {
 
 		const armarium = new Armarium({
 			vault: new ObsidianVault(this.app),
-			source: new Yes24Source(obsidianHttp, () => this.yes24Key() ?? ""),
+			sources: [new Yes24Source(obsidianHttp, () => this.yes24Key() ?? "")],
 			today: () => localToday(),
 		});
 

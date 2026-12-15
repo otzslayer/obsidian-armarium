@@ -50,6 +50,7 @@ function toDate(value: string | null): string {
 
 function candidateOf(item: Yes24Item): BookCandidate {
 	const candidate: BookCandidate = {
+		source: "yes24",
 		sourceId: String(item.itemId),
 		title: nonEmpty(item.title) ?? "",
 		authors: parseContributors(item.author).authors,
@@ -198,6 +199,8 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 }
 
 export class Yes24Source implements MetadataSourcePort {
+	readonly name = "yes24";
+
 	constructor(
 		private readonly http: HttpGet,
 		/** 설정에서 키를 바꿔도 플러그인을 다시 불러오지 않도록 요청할 때마다 읽는다. */
