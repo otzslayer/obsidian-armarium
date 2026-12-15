@@ -776,7 +776,9 @@
 	.armarium-book:focus-visible {
 		outline: none;
 	}
-	.armarium-book:focus-visible .spine-shade {
+	.armarium-book:focus-visible .spine-shade,
+	/* 꺼낸 책은 책등이 몇 px 폭으로만 보여 정면을 보는 앞표지에도 그린다. 표지 이미지 위에 놓인 ::after 면에 그려야 가려지지 않는다. */
+	.armarium-book.pulled:focus-visible .front-cover::after {
 		box-shadow:
 			inset 0 0 0 2px var(--interactive-accent),
 			0 0 0 1px var(--interactive-accent);
