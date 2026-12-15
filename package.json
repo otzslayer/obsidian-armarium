@@ -10,15 +10,18 @@
 		"build": "npm run typecheck && node esbuild.config.mjs production",
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "vitest run",
+		"test:smoke": "vitest run --config vitest.smoke.config.ts",
 		"test:watch": "vitest",
 		"deploy:dev": "npm run build && node --env-file-if-exists=.env deploy.mjs"
 	},
 	"author": "Jay Han",
 	"license": "MIT",
 	"devDependencies": {
+		"@types/jsdom": "^30.0.0",
 		"@types/node": "^26.6.12",
 		"esbuild": "^0.28.2",
 		"esbuild-svelte": "^0.9.5",
+		"jsdom": "^29.1.1",
 		"obsidian": "^1.16.0",
 		"svelte": "^5.61.0",
 		"svelte-check": "^4.8.0",
