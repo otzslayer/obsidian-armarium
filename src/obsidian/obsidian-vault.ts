@@ -13,7 +13,13 @@ export class ObsidianVault implements VaultPort {
 		return Promise.all(
 			files.map(async (file) => {
 				const info = getFrontMatterInfo(await this.app.vault.cachedRead(file));
-				const frontmatter: unknown = info.exists ? parseYaml(info.frontmatter) : null;
+				let frontmatter: unknown = null;
+				try {
+					frontmatter = info.exists ? parseYaml(info.frontmatter) : null;
+				} catch (error) {
+					// 깨진 노트 하나 때문에 모든 등록이 막히지 않도록 그 노트만 건너뛴다.
+					console.warn(`Armarium: frontmatter를 읽지 못함: ${file.path}`, error);
+				}
 				return {
 					path: file.path,
 					frontmatter: typeof frontmatter === "object" && frontmatter !== null ? (frontmatter as Frontmatter) : {},
