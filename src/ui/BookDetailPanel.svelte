@@ -1,12 +1,27 @@
+<script lang="ts" module>
+	import type { ReadingAction, ShelfBook } from "../core/armarium";
+
+	/** 상세 패널의 조작. 책장이 받은 그대로 패널에 넘기고, 패널이 꺼낸 책의 경로나 책을 붙여 부른다. */
+	export interface BookDetailActions {
+		/** 독서 상태를 바꿨으면 true를 돌려준다. */
+		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
+		onOpenNote?: (path: string) => void;
+		/** 아래 셋은 저장했으면 true를 돌려준다. */
+		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
+		onSaveReview?: (path: string, review: string) => Promise<boolean>;
+		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
+		/** 확인을 받은 뒤 Obsidian의 삭제한 파일 설정에 따라 책 노트를 지운다. 책 노트가 사라지면 책장이 패널을 닫는다. */
+		onDeleteBook?: (book: ShelfBook) => Promise<void>;
+	}
+</script>
+
 <script lang="ts">
 	import {
 		canApplyReadingAction,
 		canRate,
 		formatReadingRecord,
-		type ReadingAction,
 		type ReadingRecord,
 		type ReadingStatus,
-		type ShelfBook,
 	} from "../core/armarium";
 	import QuoteSection from "./QuoteSection.svelte";
 	import RatingStars from "./RatingStars.svelte";
@@ -14,19 +29,10 @@
 	import type { DetailPlacement } from "./bookshelf-layout";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
-	interface Props {
+	interface Props extends BookDetailActions {
 		book: ShelfBook;
 		/** 책장 옆에 놓이는지, 꺼낸 책의 선반 아래에 놓이는지. */
 		placement?: DetailPlacement;
-		/** 독서 상태를 바꿨으면 true를 돌려준다. */
-		onReadingAction?: (action: ReadingAction) => Promise<boolean>;
-		onOpenNote?: () => void;
-		/** 아래 셋은 저장했으면 true를 돌려준다. */
-		onSaveRating?: (rating: number | undefined) => Promise<boolean>;
-		onSaveReview?: (review: string) => Promise<boolean>;
-		onAddQuote?: (text: string, page: number) => Promise<boolean>;
-		/** 확인을 받은 뒤 Obsidian의 삭제한 파일 설정에 따라 책 노트를 지운다. 책 노트가 사라지면 책장이 패널을 닫는다. */
-		onDeleteBook?: () => Promise<void>;
 	}
 
 	let {
@@ -69,7 +75,7 @@
 	async function deleteBook() {
 		deleting = true;
 		try {
-			await onDeleteBook?.();
+			await onDeleteBook?.(book);
 		} finally {
 			deleting = false;
 		}
@@ -79,7 +85,7 @@
 		const before = { path: book.path, status: book.status };
 		applying = true;
 		try {
-			if (await onReadingAction?.(action)) waiting = before;
+			if (await onReadingAction?.(before.path, action)) waiting = before;
 		} finally {
 			applying = false;
 		}
@@ -122,25 +128,30 @@
 		<!-- 평점은 다 읽음이나 중단인 책에만 매긴다. 다시 읽는 중인 책의 이전 평점은 보여 주기만 한다. -->
 		{#if canRate(book.status) || book.rating !== undefined}
 			<dt>평점</dt>
-			<dd><RatingStars rating={book.rating} onSave={canRate(book.status) ? onSaveRating : undefined} /></dd>
+			<dd>
+				<RatingStars
+					rating={book.rating}
+					onSave={canRate(book.status) && onSaveRating ? (rating) => onSaveRating(book.path, rating) : undefined}
+				/>
+			</dd>
 		{/if}
 	</dl>
 	<!-- 다른 책을 꺼내면 쓰던 리뷰와 인용문이 그 책으로 넘어가지 않도록 입력란을 새로 만든다. -->
 	{#key book.path}
 		<section class="armarium-book-detail-section">
 			<h4>리뷰</h4>
-			<ReviewEditor review={book.review} onSave={onSaveReview} />
+			<ReviewEditor review={book.review} onSave={onSaveReview && ((review) => onSaveReview(book.path, review))} />
 		</section>
 		<section class="armarium-book-detail-section">
 			<h4>인용문</h4>
-			<QuoteSection quotes={book.quotes} onAdd={onAddQuote} />
+			<QuoteSection quotes={book.quotes} onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))} />
 		</section>
 	{/key}
 	<div class="armarium-book-detail-buttons">
 		{#each actions as action (action)}
 			<button type="button" {disabled} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
 		{/each}
-		<button type="button" class="mod-cta" onclick={() => onOpenNote?.()}>책 노트 열기</button>
+		<button type="button" class="mod-cta" onclick={() => onOpenNote?.(book.path)}>책 노트 열기</button>
 		<button type="button" class="mod-warning" disabled={deleting} onclick={deleteBook}>책 삭제</button>
 	</div>
 </aside>

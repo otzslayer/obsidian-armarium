@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ReadingAction, Shelf, ShelfBasis, ShelfBook } from "../core/armarium";
+	import type { Shelf, ShelfBasis, ShelfBook } from "../core/armarium";
 	import { tick } from "svelte";
-	import BookDetailPanel from "./BookDetailPanel.svelte";
+	import BookDetailPanel, { type BookDetailActions } from "./BookDetailPanel.svelte";
 	import {
 		DETAIL_PANEL_WIDTH_PX,
 		type DetailPlacement,
@@ -12,28 +12,14 @@
 	import { SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
-	interface Props {
+	interface Props extends BookDetailActions {
 		loadCoverColor?: CoverColorLoader;
-		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
-		onOpenNote?: (path: string) => void;
-		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
-		onSaveReview?: (path: string, review: string) => Promise<boolean>;
-		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
 		/** 선반 기준을 고르면 부른다. 새 기준의 선반은 setShelves로 받는다. */
 		onBasisChange?: (basis: ShelfBasis) => void;
-		onDeleteBook?: (book: ShelfBook) => Promise<void>;
 	}
 
-	let {
-		loadCoverColor,
-		onReadingAction,
-		onOpenNote,
-		onSaveRating,
-		onSaveReview,
-		onAddQuote,
-		onBasisChange,
-		onDeleteBook,
-	}: Props = $props();
+	/** 상세 패널의 조작은 받은 그대로 패널에 넘긴다. */
+	let { loadCoverColor, onBasisChange, ...detailActions }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	let basis = $state<ShelfBasis>("status");
@@ -299,17 +285,7 @@
 </div>
 
 {#snippet detail(book: ShelfBook, placement: DetailPlacement)}
-	{@const path = book.path}
-	<BookDetailPanel
-		{book}
-		{placement}
-		onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
-		onOpenNote={onOpenNote && (() => onOpenNote(path))}
-		onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
-		onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
-		onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
-		onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
-	/>
+	<BookDetailPanel {book} {placement} {...detailActions} />
 {/snippet}
 
 <style>
