@@ -1,6 +1,6 @@
 import type { Frontmatter, VaultPort } from "./vault-port";
 
-export const BOOK_FOLDER = "armarium";
+const BOOK_FOLDER = "armarium";
 const QUOTE_SECTION = "## 인용\n";
 
 export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
@@ -53,7 +53,7 @@ export class Armarium {
 			if (existing) return { ok: false, reason: "duplicate-isbn", existingPath: existing };
 		}
 
-		const path = await this.freeNotePath(input.title, input.authors);
+		const path = await this.availableNotePath(input.title, input.authors);
 		const frontmatter: Frontmatter = {
 			title: input.title,
 			author: input.authors,
@@ -74,7 +74,7 @@ export class Armarium {
 	}
 
 	/** 제목, 제목 (저자), 제목 (저자) 2, 3 … 순서로 비어 있는 첫 경로를 고른다. */
-	private async freeNotePath(title: string, authors: string[]): Promise<string> {
+	private async availableNotePath(title: string, authors: string[]): Promise<string> {
 		const base = toFileName(title);
 		const byline = authors.map((a) => a.trim()).filter(Boolean).join(", ");
 		const withAuthor = byline ? `${base} (${toFileName(byline)})` : base;

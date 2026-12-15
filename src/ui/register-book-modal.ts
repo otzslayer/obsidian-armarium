@@ -1,6 +1,6 @@
 import { type App, Modal, Notice } from "obsidian";
 import { mount, unmount } from "svelte";
-import type { Armarium, ManualBookInput } from "../core/armarium";
+import type { Armarium, ManualBookInput, RegisterResult } from "../core/armarium";
 import RegisterBookForm from "./RegisterBookForm.svelte";
 
 export class RegisterBookModal extends Modal {
@@ -31,7 +31,14 @@ export class RegisterBookModal extends Modal {
 	}
 
 	private async register(input: ManualBookInput): Promise<void> {
-		const result = await this.armarium.registerBook(input);
+		let result: RegisterResult;
+		try {
+			result = await this.armarium.registerBook(input);
+		} catch (error) {
+			console.error("Armarium: 책 등록 실패", error);
+			new Notice(`책을 등록하지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+			return;
+		}
 		if (result.ok) {
 			new Notice(`책을 등록했습니다: ${result.path}`);
 			this.close();
