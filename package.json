@@ -11,7 +11,7 @@
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"deploy:dev": "node deploy.mjs"
+		"deploy:dev": "npm run build && node --env-file-if-exists=.env deploy.mjs"
 	},
 	"author": "Jay Han",
 	"license": "MIT",
