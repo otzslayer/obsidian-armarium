@@ -1,4 +1,4 @@
-import type { ReadingStatus, Shelf, ShelfBook } from "../src/core/armarium";
+import type { CategoryShelf, ReadingStatus, ShelfBook, StatusShelf, TagShelf } from "../src/core/armarium";
 
 // 선반 계산은 핵심 모듈 시험이 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
 const WANT_TO_READ_TITLES = [
@@ -33,7 +33,7 @@ const book = (title: string): ShelfBook => ({
 	readings: [],
 });
 /** 선반에 놓은 책의 독서 상태를 그 선반의 상태로 맞춘다. */
-const onShelf = (status: ReadingStatus, books: ShelfBook[]): Shelf => ({
+const onShelf = (status: ReadingStatus, books: ShelfBook[]): StatusShelf => ({
 	status,
 	books: books.map((b) => ({ ...b, status })),
 });
@@ -100,7 +100,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 ];
 
 /** 미리보기 책장에 꽂는 선반. 꺼낸 책을 경로로 고르므로 책 노트 경로가 겹치면 안 된다. */
-export const PREVIEW_SHELVES: Shelf[] = [
+export const PREVIEW_SHELVES: StatusShelf[] = [
 	onShelf("reading", [...SPINE_BOOKS, ...SYNTHETIC_BOOKS]),
 	onShelf("want-to-read", WANT_TO_READ_TITLES.map(book)),
 	onShelf("finished", [
@@ -118,4 +118,29 @@ export const PREVIEW_SHELVES: Shelf[] = [
 		...["바람이 분다, 가라", "1984"].map(book),
 	]),
 	onShelf("abandoned", []),
+];
+
+const [SAPIENS, BOY] = SPINE_BOOKS;
+const [LITTLE_PRINCE, SOCIOLOGY] = SYNTHETIC_BOOKS;
+const GUNS: ShelfBook = {
+	...book("총, 균, 쇠"),
+	status: "want-to-read",
+	category: "역사",
+	tags: ["world-history", "geography"],
+};
+
+/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 시험이 확인하므로 손으로 맞춰 둔다. */
+export const PREVIEW_CATEGORY_SHELVES: CategoryShelf[] = [
+	{ category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
+	{ category: "역사", books: [SAPIENS, GUNS] },
+	{ category: null, books: [BOY, LITTLE_PRINCE] },
+];
+
+/** 태그 기준 책장. 태그가 여러 개인 책은 선반마다 놓여 같은 경로가 여러 번 나온다. ?pull=사피엔스로 한 권만 꺼내지는지 본다. */
+export const PREVIEW_TAG_SHELVES: TagShelf[] = [
+	{ tag: "anthropology", books: [SAPIENS] },
+	{ tag: "geography", books: [GUNS] },
+	{ tag: "human-evolution", books: [SAPIENS] },
+	{ tag: "world-history", books: [SAPIENS, GUNS] },
+	{ tag: null, books: [BOY, LITTLE_PRINCE, SOCIOLOGY] },
 ];
