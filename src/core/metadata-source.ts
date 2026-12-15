@@ -33,6 +33,10 @@ export interface SourceBook {
 	/** 출처의 분류가 카테고리 목록과 같은 이름 체계일 때만 채운다. YES24는 국내도서만 해당한다(ADR-0002). */
 	category?: string;
 	coverUrl?: string;
+	/** 실제 책등 이미지 주소. 출처가 책등 이미지가 없다고 알려 준 책은 비워 둔다. */
+	spineUrl?: string;
+	/** 책 두께(mm). 핵심 모듈이 0보다 큰 수만 책 노트에 남긴다. */
+	thickness?: number;
 	/** 출처의 상품이나 판본 상세 페이지. YES24는 출처 표기의 링크로 쓴다. */
 	link: string;
 }

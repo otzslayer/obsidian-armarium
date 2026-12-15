@@ -21,6 +21,8 @@ const SAPIENS: SourceBook = {
 	language: "ko",
 	category: "인문",
 	coverUrl: "https://image.yes24.com/goods/23030284/L",
+	spineUrl: "https://image.yes24.com/goods/23030284/SIDE/L",
+	thickness: 35,
 	link: "https://www.yes24.com/product/goods/23030284",
 };
 
@@ -82,6 +84,8 @@ describe("출처에서 책 검색과 등록", () => {
 			category: "인문",
 			yes24_id: "23030284",
 			cover: "https://image.yes24.com/goods/23030284/L",
+			spine: "https://image.yes24.com/goods/23030284/SIDE/L",
+			thickness: 35,
 			status: "want-to-read",
 			created: "2026-12-15",
 		});
@@ -109,6 +113,8 @@ describe("출처에서 책 검색과 등록", () => {
 			"toc",
 			"category",
 			"cover",
+			"spine",
+			"thickness",
 		]) {
 			expect(fm).not.toHaveProperty(key);
 		}
@@ -276,6 +282,13 @@ describe("출처 책 정보의 공통 규칙", () => {
 	it.each([0, -3, 12.5, Number.NaN])("양수 정수가 아닌 쪽수는 남기지 않는다: %s", async (pages) => {
 		expect(await registerGoogle({ pages })).not.toHaveProperty("pages");
 	});
+
+	it.each([0, -3, Number.NaN, Number.POSITIVE_INFINITY])(
+		"0보다 큰 수가 아닌 두께는 남기지 않는다: %s",
+		async (thickness) => {
+			expect(await registerGoogle({ thickness })).not.toHaveProperty("thickness");
+		},
+	);
 
 	it.each(["2023", "2023-07", "2023-07-14"])("출간일은 알려진 만큼 그대로 남긴다: %s", async (publishedDate) => {
 		expect((await registerGoogle({ publishedDate }))?.published_date).toBe(publishedDate);

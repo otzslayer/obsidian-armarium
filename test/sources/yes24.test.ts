@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { HttpGet } from "../../src/sources/http";
+import type { HttpGet, HttpGetBytes } from "../../src/sources/http";
 import { Yes24Source } from "../../src/sources/yes24";
 
 // 스펙 #1의 시험 경계 2: 실제로 받아 저장한 YES24 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
@@ -24,9 +24,30 @@ function fakeHttp(respond: (url: URL) => { status: number; json: unknown }) {
 	return { http, requests };
 }
 
-function sourceReturning(name: string) {
+/** 책등 주소에 저장한 이미지를 돌려주는 가짜 HTTP. 받은 주소는 urls에 남는다. */
+function fakeImages(respond: (url: string) => Promise<{ status: number; bytes: ArrayBuffer }>) {
+	const urls: string[] = [];
+	const httpBytes: HttpGetBytes = async (url) => {
+		urls.push(url);
+		return respond(url);
+	};
+	return { httpBytes, urls };
+}
+
+function image(name: string): Promise<{ status: number; bytes: ArrayBuffer }> {
+	const file = readFileSync(join(FIXTURES, name));
+	return Promise.resolve({ status: 200, bytes: file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) });
+}
+
+/** 실제 책등 이미지가 있는 사피엔스의 책등을 돌려준다. */
+const REAL_SPINE = () => image("side-sapiens.jpg");
+/** 책등 이미지가 없는 책에 YES24가 돌려주는 280×400 회색 대체 이미지. */
+const PLACEHOLDER_SPINE = () => image("side-placeholder.jpg");
+
+function sourceReturning(name: string, spine = REAL_SPINE) {
 	const { http, requests } = fakeHttp(() => fixture(name));
-	return { source: new Yes24Source(http, () => "test-key"), requests };
+	const images = fakeImages(spine);
+	return { source: new Yes24Source(http, () => "test-key", images.httpBytes), requests, imageUrls: images.urls };
 }
 
 describe("YES24 검색", () => {
@@ -54,6 +75,14 @@ describe("YES24 검색", () => {
 		expect(requests[0].url.pathname).toBe("/v1/goods/itemList");
 		expect(requests[0].url.searchParams.get("query")).toBe("사피엔스");
 		expect(requests[0].headers["X-Api-Key"]).toBe("test-key");
+	});
+
+	it("검색에서는 책등 이미지를 요청하지 않는다", async () => {
+		const { source, imageUrls } = sourceReturning("search-sapiens");
+
+		await source.search("사피엔스");
+
+		expect(imageUrls).toEqual([]);
 	});
 
 	it("ISBN으로 검색하면 그 판본 하나를 돌려준다", async () => {
@@ -89,7 +118,9 @@ describe("YES24 검색", () => {
 			json: { success: false, message: "유효하지 않은 API Key입니다.", data: null, errorCode: "AUTH_002" },
 		}));
 
-		await expect(new Yes24Source(http, () => "bad").search("x")).rejects.toThrow("YES24 키");
+		await expect(new Yes24Source(http, () => "bad", fakeImages(REAL_SPINE).httpBytes).search("x")).rejects.toThrow(
+			"YES24 키",
+		);
 	});
 });
 
@@ -201,9 +232,42 @@ describe("YES24 상세 조회", () => {
 		sapiens.json.data.items[0].link = link;
 		const { http } = fakeHttp(() => sapiens);
 
-		const book = await new Yes24Source(http, () => "test-key").detail("23030284");
+		const book = await new Yes24Source(http, () => "test-key", fakeImages(REAL_SPINE).httpBytes).detail("23030284");
 
 		expect(book.link).toBe("https://www.yes24.com/product/goods/23030284");
+	});
+
+	it("실제 책등 이미지가 있으면 sideCover 주소를 책등 주소로, height를 두께로 남긴다", async () => {
+		const { source, imageUrls } = sourceReturning("detail-sapiens", REAL_SPINE);
+
+		const book = await source.detail("23030284");
+
+		expect(imageUrls).toEqual(["https://image.yes24.com/goods/23030284/SIDE/L"]);
+		expect(book.spineUrl).toBe("https://image.yes24.com/goods/23030284/SIDE/L");
+		expect(book.thickness).toBe(35);
+	});
+
+	it("sideCover 주소가 회색 대체 이미지를 돌려주면 책등 주소를 남기지 않는다", async () => {
+		const { source, imageUrls } = sourceReturning("detail-clean-architecture", PLACEHOLDER_SPINE);
+
+		const book = await source.detail("120413897");
+
+		expect(imageUrls).toEqual(["https://image.yes24.com/goods/120413897/SIDE/L"]);
+		expect(book.spineUrl).toBeUndefined();
+		expect(book.thickness).toBe(9);
+	});
+
+	it.each([
+		["요청이 예외를 내면", () => Promise.reject(new Error("net::ERR_INTERNET_DISCONNECTED"))],
+		["500 응답을 받으면", () => Promise.resolve({ status: 500, bytes: new ArrayBuffer(0) })],
+	])("책등 이미지 %s 책등 주소 없이 책 정보를 돌려준다", async (_, spine) => {
+		const { source } = sourceReturning("detail-sapiens", spine);
+
+		const book = await source.detail("23030284");
+
+		expect(book.title).toBe("사피엔스");
+		expect(book.spineUrl).toBeUndefined();
+		expect(book.thickness).toBe(35);
 	});
 
 	it("상세 조회 결과가 없으면 오류로 알린다", async () => {

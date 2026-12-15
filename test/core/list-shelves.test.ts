@@ -45,6 +45,38 @@ describe("선반 목록 계산", () => {
 		expect(shelves[2].books).toEqual([]);
 	});
 
+	it("책등 주소와 두께(mm)가 있는 책은 그 값을 함께 돌려준다", async () => {
+		await addNote("사피엔스", {
+			title: "사피엔스",
+			status: "reading",
+			spine: "https://image.yes24.com/goods/23030284/SIDE/L",
+			thickness: 35,
+		});
+
+		const [reading] = await armarium.listShelves();
+
+		expect(reading.books).toEqual([
+			{
+				path: "armarium/사피엔스.md",
+				title: "사피엔스",
+				spineUrl: "https://image.yes24.com/goods/23030284/SIDE/L",
+				thickness: 35,
+			},
+		]);
+	});
+
+	it("비어 있는 책등 주소와 0보다 큰 수가 아닌 두께는 돌려주지 않는다", async () => {
+		await addNote("가", { title: "가", status: "reading", spine: " ", thickness: 0 });
+		await addNote("나", { title: "나", status: "reading", spine: null, thickness: "35" });
+
+		const [reading] = await armarium.listShelves();
+
+		expect(reading.books).toEqual([
+			{ path: "armarium/가.md", title: "가" },
+			{ path: "armarium/나.md", title: "나" },
+		]);
+	});
+
 	it("읽는 중 선반은 시작일이 최근인 책부터 놓는다", async () => {
 		await addNote("가", { title: "가", status: "reading", start_date: "2026-03-01" });
 		await addNote("나", { title: "나", status: "reading", start_date: "2026-11-20" });
