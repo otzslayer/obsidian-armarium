@@ -20,4 +20,4 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 ## Checks
 
 - `npm run check` runs what CI runs: format check, typecheck and build, unit tests, then the smoke test against the built `main.js`. `npm test` alone skips the smoke test.
-- To see a Svelte screen without Obsidian, run `npm run preview` (serves `preview/` on http://localhost:8123 with fixed sample data) and screenshot it: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --user-data-dir=<scratch dir> --window-size=1200,1100 --virtual-time-budget=3000 --screenshot=<out.png> http://localhost:8123/`. `preview/index.html` only imitates the Obsidian theme variables the components use, so final colors and spacing still need the dev vault.
+- To see a Svelte screen without Obsidian, run `npm run preview:shot -- <out.png> [WIDTHxHEIGHT]`: it renders `preview/` (fixed sample data) once in headless Chrome and exits. `npm run preview` keeps a live server on http://localhost:8123 instead. `preview/index.html` only imitates the Obsidian theme variables the components use, so final colors and spacing still need the dev vault.

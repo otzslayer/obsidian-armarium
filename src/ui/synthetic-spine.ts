@@ -49,29 +49,41 @@ export function textColorOn({ r, g, b }: Rgb): "black" | "white" {
 	return luminance > 0.179 ? "black" : "white";
 }
 
-/** 책 높이 180px을 보통 책 높이 225mm로 보고 두께에 같은 비율을 쓴다. */
-const PX_PER_MM = 0.8;
+/**
+ * 3D 책 상자의 치수. 글자 배치 계산과 Bookshelf.svelte의 CSS가 같은 값을 써야 해서 여기에만 적고,
+ * 컴포넌트가 CSS 변수로 넘긴다.
+ */
+export const BOOK_BOX = {
+	heightPx: 180,
+	/** 표지 폭. */
+	depthPx: 120,
+	/** 합성 책등 위아래 여백. */
+	spinePaddingPx: 8,
+	/** 저자와 출판사를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자와 출판사가 나눠 쓴다. */
+	titleShare: 0.6,
+	/** 이보다 작은 글자는 읽기 어려워 더 줄이지 않고 넘치는 부분은 말줄임표로 자른다. */
+	minFontPx: 8,
+} as const;
+
+/** 책 높이를 보통 책 높이 225mm로 보고 두께에 같은 비율을 쓴다. */
+const PX_PER_MM = BOOK_BOX.heightPx / 225;
 const MIN_SPINE_PX = 8;
-/** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭(Bookshelf.svelte의 --depth)에서 멈춘다. */
-const MAX_SPINE_PX = 120;
+/** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭에서 멈춘다. */
+const MAX_SPINE_PX = BOOK_BOX.depthPx;
 
 /** 책 두께(mm)를 화면의 책등 폭(px)으로 바꾼다. */
 export function spineWidthPx(thicknessMm: number): number {
 	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, Math.round(thicknessMm * PX_PER_MM)));
 }
 
-/** 책 높이(Bookshelf.svelte의 --height 180px)에서 위아래 여백(.synthetic-spine의 padding 8px)을 뺀 글자 영역의 높이. */
-const SPINE_TEXT_PX = 164;
-/** 저자와 출판사를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자와 출판사가 나눠 쓴다. */
-const TITLE_SHARE = 0.6;
+/** 책 높이에서 위아래 여백을 뺀 글자 영역의 높이. */
+const SPINE_TEXT_PX = BOOK_BOX.heightPx - 2 * BOOK_BOX.spinePaddingPx;
 /**
  * 이보다 얇은 책은 저자와 출판사를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 쪽수로 추정한 300쪽짜리
  * 단행본(18mm)에도 저자가 보이도록 그보다 얇게 잡았다.
  */
 const TITLE_ONLY_BELOW_MM = 15;
 const MAX_FONT_PX = 12;
-/** 이보다 작은 글자는 읽기 어려워 더 줄이지 않고 넘치는 부분은 말줄임표로 자른다. */
-const MIN_FONT_PX = 8;
 /** 글자 양옆에 남길 여백의 합. */
 const SIDE_GAP_PX = 6;
 /** 세로쓰기에서 로마자와 숫자는 옆으로 누워 한글 한 글자 높이의 6할 정도만 차지한다. */
@@ -97,9 +109,9 @@ export function spineLayout({
 }): SpineLayout {
 	const titleOnly = !hasDetails || widthPx < TITLE_ONLY_BELOW_MM * PX_PER_MM;
 	const length = [...title].reduce((sum, char) => sum + (/[\x20-\x7e]/.test(char) ? LATIN_EM : 1), 0);
-	const height = titleOnly ? SPINE_TEXT_PX : SPINE_TEXT_PX * TITLE_SHARE;
+	const height = titleOnly ? SPINE_TEXT_PX : SPINE_TEXT_PX * BOOK_BOX.titleShare;
 	const widthLimit = Math.min(MAX_FONT_PX, widthPx - SIDE_GAP_PX);
-	const fontSizePx = Math.max(MIN_FONT_PX, Math.min(widthLimit, Math.floor(height / Math.max(length, 1))));
+	const fontSizePx = Math.max(BOOK_BOX.minFontPx, Math.min(widthLimit, Math.floor(height / Math.max(length, 1))));
 	return { titleOnly, fontSizePx };
 }
 

@@ -2,7 +2,7 @@
 	import type { Shelf, ShelfBook } from "../core/armarium";
 	import type { CoverColorLoader } from "./cover-color";
 	import { STATUS_LABELS } from "./status-labels";
-	import { DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
+	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
 	let { loadCoverColor }: { loadCoverColor?: CoverColorLoader } = $props();
 
@@ -39,13 +39,22 @@
 		}
 	});
 
+	/** 글자 배치 계산과 같은 치수를 CSS가 쓰도록 BOOK_BOX를 CSS 변수로 넘긴다. */
+	const boxStyle = [
+		`--height: ${BOOK_BOX.heightPx}px`,
+		`--depth: ${BOOK_BOX.depthPx}px`,
+		`--spine-padding: ${BOOK_BOX.spinePaddingPx}px`,
+		`--title-share: ${BOOK_BOX.titleShare * 100}%`,
+		`--min-font: ${BOOK_BOX.minFontPx}px`,
+	].join("; ");
+
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[]): void {
 		shelves = next;
 	}
 </script>
 
-<div class="armarium-bookshelf">
+<div class="armarium-bookshelf" style={boxStyle}>
 	{#each shelves as shelf (shelf.status)}
 		<section class="armarium-shelf">
 			<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
@@ -106,7 +115,7 @@
 	.armarium-shelf-row {
 		display: flex;
 		align-items: flex-end;
-		/* 상자를 rotateY(-10deg)로 돌리면 표지 면이 옆으로 약 21px(120px × sin 10°) 튀어나오므로 그보다 넓게 띄운다. */
+		/* 상자를 rotateY(-10deg)로 돌리면 표지 면이 옆으로 약 21px(--depth 120px × sin 10°) 튀어나오므로 그보다 넓게 띄운다. */
 		gap: var(--size-4-6);
 		min-height: 200px;
 		padding: var(--size-4-4) var(--size-4-6) var(--size-4-2);
@@ -124,9 +133,6 @@
 	 * 각 책이 자기 perspective를 가져서 스크롤 위치와 관계없이 같은 모습으로 보인다.
 	 */
 	.armarium-book {
-		/* --height와 .synthetic-spine의 padding을 바꾸면 synthetic-spine.ts의 SPINE_TEXT_PX도, --depth를 바꾸면 MAX_SPINE_PX도 맞춘다. */
-		--height: 180px;
-		--depth: 120px;
 		--book-color: var(--color-accent);
 		flex: none;
 		position: relative;
@@ -155,8 +161,8 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 6px;
-		padding: 8px 0;
-		/* 아주 얇은 책등에서는 최소 글자 크기 8px이 폭보다 넓을 수 있어 옆으로 넘친 글자를 자른다. */
+		padding: var(--spine-padding) 0;
+		/* 아주 얇은 책등에서는 최소 글자 크기가 폭보다 넓을 수 있어 옆으로 넘친 글자를 자른다. */
 		overflow: hidden;
 		color: var(--spine-text);
 		line-height: 1;
@@ -177,18 +183,18 @@
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
-	/* 제목은 저자와 함께 줄어들지 않고 먼저 자리를 차지한다. 저자를 넣는 책등에서는 synthetic-spine.ts의 TITLE_SHARE만큼만 쓴다. */
+	/* 제목은 저자와 함께 줄어들지 않고 먼저 자리를 차지한다. 저자를 넣는 책등에서는 BOOK_BOX.titleShare만큼만 쓴다. */
 	.spine-title {
 		flex-shrink: 0;
 		max-height: 100%;
 		font-weight: 600;
 	}
 	.with-details .spine-title {
-		max-height: 60%;
+		max-height: var(--title-share);
 	}
 	.spine-author,
 	.spine-publisher {
-		font-size: max(8px, calc(1em - 2px));
+		font-size: max(var(--min-font), calc(1em - 2px));
 	}
 	/* 저자와 출판사는 제목이 쓰고 남은 자리를 함께 나눠 쓴다. */
 	.spine-publisher {
