@@ -4,13 +4,15 @@
 - [ ] YES24 외국도서에도 책등 이미지가 얼마나 있는지 확인하기
 - [ ] YES24 이용 약관이 책등 이미지 주소의 사용을 허용하는지 확인하기
 - [ ] 국내도서 두 번째 단계를 바탕으로 기본 카테고리 목록 초안 만들기
-- [ ] BRAT 설치용 GitHub 릴리스 만들기 (`main.js`, `manifest.json`을 첨부하고 태그는 `manifest.json`의 버전과 같게)
+- [ ] BRAT 설치용 첫 GitHub 릴리스 만들기
+  - `manifest.json`의 버전과 같은 이름의 태그(예: `0.1.0`)를 push하면 CI가 `main.js`, `manifest.json`을 첨부한 릴리스를 만듦
 - [x] 개발용 볼트에서 "책 직접 등록" 명령과 등록 창을 눈으로 확인하기
   - 개발용 볼트는 실제 볼트와 따로 두는 시험용 볼트임 (`~/workspaces/armarium-dev-vault`)
     - 빈 폴더를 Obsidian에서 "폴더를 볼트로 열기"로 열면 만들어짐
     - 설정 → 커뮤니티 플러그인에서 제한 모드를 꺼야 함
-  - 배포 명령: `npm run build && ARMARIUM_VAULT=~/workspaces/armarium-dev-vault npm run deploy:dev`
-    - 환경변수는 `deploy:dev` 앞에 붙여야 함. `ARMARIUM_VAULT=... npm run build && ...`처럼 쓰면 `build`에만 넘어감
+  - 배포 명령: `npm run deploy:dev` (빌드까지 함께 함)
+    - 볼트 경로는 `.env`의 `ARMARIUM_VAULT`에 절대 경로로 적어 둠. `.env`에서는 `~`가 홈 경로로 바뀌지 않음
+    - 한 번만 다른 볼트에 넣을 때는 `ARMARIUM_VAULT=... npm run deploy:dev`
   - 배포한 뒤 커뮤니티 플러그인 목록에서 Armarium을 켬
   - 확인할 것
     - 명령 팔레트에 "책 직접 등록"이 보이는지

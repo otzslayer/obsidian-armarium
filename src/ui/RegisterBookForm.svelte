@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ManualBookInput, ReadingStatus } from "../core/armarium";
+	import { hasReadingDates, type ManualBookInput, type ReadingStatus } from "../core/armarium";
 
 	interface Props {
 		onSubmit: (input: ManualBookInput) => Promise<void>;
@@ -25,7 +25,7 @@
 	let endDate = $state("");
 	let submitting = $state(false);
 
-	const showDates = $derived(status === "reading" || status === "finished");
+	const showDates = $derived(hasReadingDates(status));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();

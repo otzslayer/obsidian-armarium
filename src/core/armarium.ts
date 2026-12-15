@@ -5,6 +5,11 @@ const QUOTE_SECTION = "## 인용\n";
 
 export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
 
+/** 지금 회차의 시작일과 종료일을 남기는 독서 상태인지. 읽고 싶음은 아직 회차가 없다. */
+export function hasReadingDates(status: ReadingStatus): boolean {
+	return status !== "want-to-read";
+}
+
 export interface ManualBookInput {
 	title: string;
 	authors: string[];
@@ -63,8 +68,8 @@ export class Armarium {
 		if (input.pages !== undefined) frontmatter.pages = input.pages;
 		if (isbn) frontmatter.isbn = isbn;
 		frontmatter.status = input.status;
-		// 날짜는 지금 회차를 뜻하므로 읽기 시작한 상태에서만 남긴다. 빈 값은 비워 둔 날짜로 본다.
-		if (input.status !== "want-to-read") {
+		// 빈 날짜는 기억나지 않는 날짜로 보고 속성을 만들지 않는다.
+		if (hasReadingDates(input.status)) {
 			if (input.startDate) frontmatter.start_date = input.startDate;
 			if (input.endDate) frontmatter.end_date = input.endDate;
 		}
