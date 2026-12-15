@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Quote } from "../core/armarium";
+	import { PAGE, type Quote } from "../core/armarium";
 
 	interface Props {
 		quotes?: Quote[];
@@ -46,7 +46,7 @@
 			<div class="armarium-quote-add">
 				<label>
 					쪽
-					<input type="number" min="1" step="1" bind:value={page} required />
+					<input type="number" min={PAGE.min} step={PAGE.step} bind:value={page} required />
 				</label>
 				<button type="submit" disabled={adding || page === null || !text.trim()}>인용문 추가</button>
 			</div>

@@ -256,9 +256,12 @@ function isThickness(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
+/** 쪽수의 최솟값과 단위. 쪽수를 받는 입력란과 알림 문구도 이 값을 쓴다. */
+export const PAGE = { min: 1, step: 1 } as const;
+
 /** 쪽수는 양의 정수만 쓴다. 출처가 0이나 소수를 주기도 하고 직접 입력이 잘못될 수도 있다. */
 export function isPageCount(value: unknown): value is number {
-	return typeof value === "number" && Number.isInteger(value) && value > 0;
+	return typeof value === "number" && Number.isInteger(value / PAGE.step) && value >= PAGE.min;
 }
 
 /**
