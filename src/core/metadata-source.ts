@@ -1,17 +1,21 @@
-/** 검색 결과 목록에 보여 줄 판본 하나. 판본을 고르면 sourceId로 상세 정보를 다시 받는다. */
+/** 책 정보를 받는 출처. 검색은 이 순서로 하고 앞 출처에 결과가 없을 때만 다음 출처로 간다(ADR-0001). */
+export type SourceName = "yes24" | "google-books" | "open-library";
+
+/** 검색 결과 목록에 보여 줄 판본 하나. 판본을 고르면 source의 sourceId로 상세 정보를 다시 받는다. */
 export interface BookCandidate {
+	source: SourceName;
 	sourceId: string;
 	title: string;
 	authors: string[];
 	publisher: string;
-	/** YYYY-MM-DD. 출처가 날짜를 주지 않으면 빈 문자열이다. */
+	/** YYYY-MM-DD, 출처가 연도나 연월만 알면 YYYY나 YYYY-MM. 출처가 날짜를 주지 않으면 빈 문자열이다. */
 	publishedDate: string;
 	coverUrl?: string;
 }
 
 /** 상세 조회로 받은 책 정보. 출처가 주지 않은 값은 비워 둔다. */
 export interface SourceBook {
-	source: "yes24";
+	source: SourceName;
 	sourceId: string;
 	title: string;
 	subtitle?: string;
@@ -24,17 +28,18 @@ export interface SourceBook {
 	originalTitle?: string;
 	description?: string;
 	toc?: string;
-	/** ISO 639-1 언어 코드. */
+	/** 출처가 준 언어 코드. 핵심 모듈이 ISO 639-1 두 글자로 줄이고 줄일 수 없으면 남기지 않는다. */
 	language?: string;
 	/** 출처의 분류가 카테고리 목록과 같은 이름 체계일 때만 채운다. YES24는 국내도서만 해당한다(ADR-0002). */
 	category?: string;
 	coverUrl?: string;
-	/** 출처의 상품 상세 페이지. 출처 표기의 링크로 쓴다. */
+	/** 출처의 상품이나 판본 상세 페이지. YES24는 출처 표기의 링크로 쓴다. */
 	link: string;
 }
 
 /** 핵심 모듈이 책 정보를 받는 통로. */
 export interface MetadataSourcePort {
+	readonly name: SourceName;
 	search(query: string): Promise<BookCandidate[]>;
 	detail(sourceId: string): Promise<SourceBook>;
 }

@@ -5,7 +5,7 @@
 
 	interface Props {
 		onSearch: (query: string) => Promise<BookCandidate[]>;
-		onRegister: (sourceId: string, reading: ReadingInput) => Promise<void>;
+		onRegister: (candidate: BookCandidate, reading: ReadingInput) => Promise<void>;
 		onCancel: () => void;
 	}
 
@@ -35,7 +35,7 @@
 		if (!selected) return;
 		busy = true;
 		try {
-			await onRegister(selected.sourceId, { status, startDate, endDate });
+			await onRegister(selected, { status, startDate, endDate });
 		} finally {
 			busy = false;
 		}
@@ -62,7 +62,7 @@
 				<p class="armarium-search-empty">검색 결과가 없습니다.</p>
 			{:else}
 				<ul class="armarium-search-results">
-					{#each results as result (result.sourceId)}
+					{#each results as result (`${result.source}:${result.sourceId}`)}
 						<li>
 							<button type="button" onclick={() => (selected = result)}>{@render candidate(result)}</button>
 						</li>

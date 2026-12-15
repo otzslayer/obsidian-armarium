@@ -50,6 +50,7 @@ function toDate(value: string | null): string {
 
 function candidateOf(item: Yes24Item): BookCandidate {
 	const candidate: BookCandidate = {
+		source: "yes24",
 		sourceId: String(item.itemId),
 		title: nonEmpty(item.title) ?? "",
 		authors: parseContributors(item.author).authors,
@@ -115,7 +116,7 @@ function parseContributors(author: string | null): { authors: string[]; translat
 }
 
 /** 소개글과 목차의 HTML 줄바꿈을 줄바꿈으로, 나머지 태그는 지우고 문자 참조를 글자로 바꾼다. */
-function toPlainText(html: string | null | undefined): string | undefined {
+export function toPlainText(html: string | null | undefined): string | undefined {
 	const text = decodeEntities(
 		(html ?? "")
 			.replace(/\r\n?/g, "\n")
@@ -175,7 +176,7 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 	const fields: Partial<SourceBook> = {
 		subtitle: nonEmpty(item.subTitle),
 		isbn: nonEmpty(item.isbn13),
-		pages: item.pages && item.pages > 0 ? item.pages : undefined,
+		pages: item.pages ?? undefined,
 		originalTitle: item.originalTranslation === "원제" ? nonEmpty(item.originalTitle) : undefined,
 		description: toPlainText(item.contentDetail?.bookIntroduction),
 		toc: toPlainText(item.contentDetail?.tableOfContents),
@@ -198,6 +199,8 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 }
 
 export class Yes24Source implements MetadataSourcePort {
+	readonly name = "yes24";
+
 	constructor(
 		private readonly http: HttpGet,
 		/** 설정에서 키를 바꿔도 플러그인을 다시 불러오지 않도록 요청할 때마다 읽는다. */

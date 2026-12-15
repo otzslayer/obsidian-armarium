@@ -4,6 +4,8 @@ import { localToday } from "./local-date";
 import { obsidianHttp } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
 import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
+import { GoogleBooksSource } from "./sources/google-books";
+import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { RegisterBookModal } from "./ui/register-book-modal";
@@ -18,7 +20,11 @@ export default class ArmariumPlugin extends Plugin {
 
 		const armarium = new Armarium({
 			vault: new ObsidianVault(this.app),
-			source: new Yes24Source(obsidianHttp, () => this.yes24Key() ?? ""),
+			sources: [
+				new Yes24Source(obsidianHttp, () => this.secret(this.settings.yes24SecretName) ?? ""),
+				new GoogleBooksSource(obsidianHttp, () => this.secret(this.settings.googleBooksSecretName) ?? ""),
+				new OpenLibrarySource(obsidianHttp),
+			],
 			today: () => localToday(),
 		});
 
@@ -28,7 +34,7 @@ export default class ArmariumPlugin extends Plugin {
 			id: "search-and-register-book",
 			name: "책 검색해서 등록",
 			callback: () => {
-				if (!this.yes24Key()) {
+				if (!this.secret(this.settings.yes24SecretName)) {
 					new Notice("책을 검색하려면 설정에서 YES24 API 키를 넣어야 합니다.");
 					return;
 				}
@@ -49,8 +55,7 @@ export default class ArmariumPlugin extends Plugin {
 	}
 
 	/** 설정에서 고른 비밀의 값. 고르지 않았거나 비어 있으면 null이다. */
-	private yes24Key(): string | null {
-		const name = this.settings.yes24SecretName;
+	private secret(name: string): string | null {
 		return name ? this.app.secretStorage.getSecret(name) || null : null;
 	}
 

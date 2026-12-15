@@ -1,0 +1,1396 @@
+{
+	"kind": "books#volumes",
+	"totalItems": 273,
+	"items": [
+		{
+			"kind": "books#volume",
+			"id": "5wBQEp6ruIAC",
+			"etag": "+gr9FEX4Q4s",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/5wBQEp6ruIAC",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer",
+				"subtitle": "From Journeyman to Master",
+				"authors": ["Andrew Hunt", "David Thomas"],
+				"publisher": "Addison-Wesley Professional",
+				"publishedDate": "1999-10-20",
+				"description": "What others in the trenches say about The Pragmatic Programmer... “The cool thing about this book is that it’s great for keeping the programming process fresh. The book helps you to continue to grow and clearly comes from people who have been there.” — Kent Beck, author of Extreme Programming Explained: Embrace Change “I found this book to be a great mix of solid advice and wonderful analogies!” — Martin Fowler, author of Refactoring and UML Distilled “I would buy a copy, read it twice, then tell all my colleagues to run out and grab a copy. This is a book I would never loan because I would worry about it being lost.” — Kevin Ruland, Management Science, MSG-Logistics “The wisdom and practical experience of the authors is obvious. The topics presented are relevant and useful.... By far its greatest strength for me has been the outstanding analogies—tracer bullets, broken windows, and the fabulous helicopter-based explanation of the need for orthogonality, especially in a crisis situation. I have little doubt that this book will eventually become an excellent source of useful information for journeymen programmers and expert mentors alike.” — John Lakos, author of Large-Scale C++ Software Design “This is the sort of book I will buy a dozen copies of when it comes out so I can give it to my clients.” — Eric Vought, Software Engineer “Most modern books on software development fail to cover the basics of what makes a great software developer, instead spending their time on syntax or technology where in reality the greatest leverage possible for any software team is in having talented developers who really know their craft well. An excellent book.” — Pete McBreen, Independent Consultant “Since reading this book, I have implemented many of the practical suggestions and tips it contains. Across the board, they have saved my company time and money while helping me get my job done quicker! This should be a desktop reference for everyone who works with code for a living.” — Jared Richardson, Senior Software Developer, iRenaissance, Inc. “I would like to see this issued to every new employee at my company....” — Chris Cleeland, Senior Software Engineer, Object Computing, Inc. “If I’m putting together a project, it’s the authors of this book that I want. . . . And failing that I’d settle for people who’ve read their book.” — Ward Cunningham Straight from the programming trenches, The Pragmatic Programmer cuts through the increasing specialization and technicalities of modern software development to examine the core process--taking a requirement and producing working, maintainable code that delights its users. It covers topics ranging from personal responsibility and career development to architectural techniques for keeping your code flexible and easy to adapt and reuse. Read this book, and you'll learn how to Fight software rot; Avoid the trap of duplicating knowledge; Write flexible, dynamic, and adaptable code; Avoid programming by coincidence; Bullet-proof your code with contracts, assertions, and exceptions; Capture real requirements; Test ruthlessly and effectively; Delight your users; Build teams of pragmatic programmers; and Make your developments more precise with automation. Written as a series of self-contained sections and filled with entertaining anecdotes, thoughtful examples, and interesting analogies, The Pragmatic Programmer illustrates the best practices and major pitfalls of many different aspects of software development. Whether you're a new coder, an experienced programmer, or a manager responsible for software projects, use these lessons daily, and you'll quickly see improvements in personal productivity, accuracy, and job satisfaction. You'll learn skills and develop habits and attitudes that form the foundation for long-term success in your career. You'll become a Pragmatic Programmer.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9780132119177"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "013211917X"
+					}
+				],
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 346,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"averageRating": 4.5,
+				"ratingsCount": 7,
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": true,
+				"contentVersion": "2.21.14.0.preview.3",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=5wBQEp6ruIAC&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=1&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=5wBQEp6ruIAC&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer.html?hl=&id=5wBQEp6ruIAC"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED_FOR_ACCESSIBILITY",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=5wBQEp6ruIAC&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "What others in the trenches say about The Pragmatic Programmer... “The cool thing about this book is that it’s great for keeping the programming process fresh."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "LhOlDwAAQBAJ",
+			"etag": "AXzMP48D2qk",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/LhOlDwAAQBAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer",
+				"subtitle": "Your journey to mastery, 20th Anniversary Edition",
+				"authors": ["David Thomas", "Andrew Hunt"],
+				"publisher": "Addison-Wesley Professional",
+				"publishedDate": "2019-07-30",
+				"description": "“One of the most significant books in my life.” –Obie Fernandez, Author, The Rails Way “Twenty years ago, the first edition of The Pragmatic Programmer completely changed the trajectory of my career. This new edition could do the same for yours.” –Mike Cohn, Author of Succeeding with Agile , Agile Estimating and Planning , and User Stories Applied “. . . filled with practical advice, both technical and professional, that will serve you and your projects well for years to come.” –Andrea Goulet, CEO, Corgibytes, Founder, LegacyCode.Rocks “. . . lightning does strike twice, and this book is proof.” –VM (Vicky) Brasseur, Director of Open Source Strategy, Juniper Networks The Pragmatic Programmer is one of those rare tech books you’ll read, re-read, and read again over the years. Whether you’re new to the field or an experienced practitioner, you’ll come away with fresh insights each and every time. Dave Thomas and Andy Hunt wrote the first edition of this influential book in 1999 to help their clients create better software and rediscover the joy of coding. These lessons have helped a generation of programmers examine the very essence of software development, independent of any particular language, framework, or methodology, and the Pragmatic philosophy has spawned hundreds of books, screencasts, and audio books, as well as thousands of careers and success stories. Now, twenty years later, this new edition re-examines what it means to be a modern programmer. Topics range from personal responsibility and career development to architectural techniques for keeping your code flexible and easy to adapt and reuse. Read this book, and you’ll learn how to: Fight software rot Learn continuously Avoid the trap of duplicating knowledge Write flexible, dynamic, and adaptable code Harness the power of basic tools Avoid programming by coincidence Learn real requirements Solve the underlying problems of concurrent code Guard against security vulnerabilities Build teams of Pragmatic Programmers Take responsibility for your work and career Test ruthlessly and effectively, including property-based testing Implement the Pragmatic Starter Kit Delight your users Written as a series of self-contained sections and filled with classic and fresh anecdotes, thoughtful examples, and interesting analogies, The Pragmatic Programmer illustrates the best approaches and major pitfalls of many different aspects of software development. Whether you’re a new coder, an experienced programmer, or a manager responsible for software projects, use these lessons daily, and you’ll quickly see improvements in personal productivity, accuracy, and job satisfaction. You’ll learn skills and develop habits and attitudes that form the foundation for long-term success in your career. You’ll become a Pragmatic Programmer. Register your book for convenient access to downloads, updates, and/or corrections as they become available. See inside book for details.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9780135956915"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "0135956919"
+					}
+				],
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 391,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": true,
+				"contentVersion": "1.13.12.0.preview.3",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=LhOlDwAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=LhOlDwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=LhOlDwAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=2&source=gbs_api",
+				"infoLink": "https://play.google.com/store/books/details?id=LhOlDwAAQBAJ&source=gbs_api",
+				"canonicalVolumeLink": "https://play.google.com/store/books/details?id=LhOlDwAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "FOR_SALE",
+				"isEbook": true,
+				"listPrice": {
+					"amount": 53327,
+					"currencyCode": "KRW"
+				},
+				"retailPrice": {
+					"amount": 47994,
+					"currencyCode": "KRW"
+				},
+				"buyLink": "https://play.google.com/store/books/details?id=LhOlDwAAQBAJ&rdid=book-LhOlDwAAQBAJ&rdot=1&source=gbs_api",
+				"offers": [
+					{
+						"finskyOfferType": 1,
+						"listPrice": {
+							"amountInMicros": 53327000000,
+							"currencyCode": "KRW"
+						},
+						"retailPrice": {
+							"amountInMicros": 47994000000,
+							"currencyCode": "KRW"
+						}
+					}
+				]
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED_FOR_ACCESSIBILITY",
+				"epub": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer-sample-epub.acsm?id=LhOlDwAAQBAJ&format=epub&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer-sample-pdf.acsm?id=LhOlDwAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=LhOlDwAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "Read this book, and you’ll learn how to: Fight software rot Learn continuously Avoid the trap of duplicating knowledge Write flexible, dynamic, and adaptable code Harness the power of basic tools Avoid programming by coincidence Learn ..."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "kO6swgEACAAJ",
+			"etag": "swseqWknBD0",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/kO6swgEACAAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer",
+				"subtitle": "From Journeyman to Master",
+				"authors": ["Andrew Hunt"],
+				"publishedDate": "2004",
+				"industryIdentifiers": [
+					{
+						"type": "OTHER",
+						"identifier": "OCLC:1087606771"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 321,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=kO6swgEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=3&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=kO6swgEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer.html?hl=&id=kO6swgEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=kO6swgEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "PIKntAEACAAJ",
+			"etag": "bjZgTRzNer8",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/PIKntAEACAAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer: from Journeyman to Master",
+				"authors": ["Andrew Hunt", "David Thomas"],
+				"publishedDate": "2006",
+				"industryIdentifiers": [
+					{
+						"type": "OTHER",
+						"identifier": "OCLC:901161865"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 321,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=PIKntAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=4&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=PIKntAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer_from_Journeyman.html?hl=&id=PIKntAEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=PIKntAEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "kvZEJ9-Hqb0C",
+			"etag": "xzO6fp9+4RE",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/kvZEJ9-Hqb0C",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer",
+				"authors": ["Andrew Hunt"],
+				"publisher": "Pearson Education India",
+				"publishedDate": "1900",
+				"description": "This is the eBook version of the printed book. If the print book includes a CD-ROM, this content is not included within the eBook version. Straight from the programming trenches, The Pragmatic Programmer cuts through the increasing specialization and technicalities of modern software development to examine the core process-taking a requirement and producing working, maintainable code that delights its users. It covers topics ranging from personal responsibility and career development to architectural techniques for keeping your code flexible and easy to adapt and reuse. Read this book, and you.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_10",
+						"identifier": "8131722422"
+					},
+					{
+						"type": "ISBN_13",
+						"identifier": "9788131722428"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 354,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "0.6.7.0.preview.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=kvZEJ9-Hqb0C&printsec=frontcover&img=1&zoom=5&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=kvZEJ9-Hqb0C&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=kvZEJ9-Hqb0C&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=5&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=kvZEJ9-Hqb0C&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer.html?hl=&id=kvZEJ9-Hqb0C"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": true
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=kvZEJ9-Hqb0C&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "This is the eBook version of the printed book. If the print book includes a CD-ROM, this content is not included within the eBook version."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "-8pXyQEACAAJ",
+			"etag": "JqPjub9NKDg",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/-8pXyQEACAAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer",
+				"subtitle": "Your Journey to Mastery",
+				"authors": ["David Thomas", "Andrew Hunt"],
+				"publishedDate": "2020",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_10",
+						"identifier": "0135956978"
+					},
+					{
+						"type": "ISBN_13",
+						"identifier": "9780135956977"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"printType": "BOOK",
+				"categories": ["Computer programming"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=-8pXyQEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=6&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=-8pXyQEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer.html?hl=&id=-8pXyQEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=-8pXyQEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "This working manual offers tips, tricks and guidance that can be used by all programmers of all levels. The focus is on creating pragmatic, functional code. The book is not concerned with creating elegant code, but on getting the job done."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "NjJN0gEACAAJ",
+			"etag": "GD4UrnN0PUA",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/NjJN0gEACAAJ",
+			"volumeInfo": {
+				"title": "Pragmatic Programmer",
+				"subtitle": "Your Journey to Mastery",
+				"authors": ["Andrew Hunt", "David Thomas"],
+				"publishedDate": "2020",
+				"industryIdentifiers": [
+					{
+						"type": "OTHER",
+						"identifier": "OCLC:1604765376"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 0,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=NjJN0gEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=7&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=NjJN0gEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Pragmatic_Programmer.html?hl=&id=NjJN0gEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=NjJN0gEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "iN9kzQEACAAJ",
+			"etag": "KVCJNN3YXC8",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/iN9kzQEACAAJ",
+			"volumeInfo": {
+				"title": "Pragmatic Programming",
+				"subtitle": "A Complete Introduction to the Pragmatic Programmer",
+				"authors": ["Connor Wallace"],
+				"publishedDate": "2020-02-17",
+				"description": "The concept of Pragmatic Programming has become a reference term to the Programmers who are looking to hone their skills. Pragmatic Programming has been designed through real case analysis based on practical market experience. We have established a set of principles and concepts throughout this book that understand the characteristics and responsibilities of a Pragmatic Programmer. Although every Programmer is unique and has strengths and weaknesses, some characteristics are inherent in every Programmer who is said to be dedicated and responsible in his work, namely: Quick adaptation: Instinct for techniques and technologies. Ability and interest in learning new technologies and associating learning with the knowledge already obtained. Inquisition Interest in obtaining clarity. Question and analyze every situation intrinsic to the given problem. Critical Thinking Attitude to try to understand and make sure of reason and motives before making any assumptions. Realism Ability to understand the real nature of a given problem so as not to idealize possible solutions, but to understand what can actually be done. Versuatility Willingness to relate to various areas. Even as an expert, be willing to learn and acquire a generic range of knowledge. To become a Pragmatic Programmer, you need to think about what you are doing while you are doing it. It is not enough to do an isolated audit to get positive results, but to make it a habit to make a constant critical assessment of every decision you have made or intend to make. In other words, it is necessary to turn off the autopilot and to be present and aware of every action taken, to be constantly thinking and criticizing your work based on the Principles of Pragmatism. Throughout nine chapters, the book deals with several principles on how to improve your attitude as a programmer. This book is aimed at students and developers who have previously had a first experience with programming and who wish to move to the Pragmatic Programming (PP) in order to design, create, and develop agile software/applications.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9798614976057"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 190,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=iN9kzQEACAAJ&printsec=frontcover&img=1&zoom=5&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=iN9kzQEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=iN9kzQEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=8&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=iN9kzQEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Pragmatic_Programming.html?hl=&id=iN9kzQEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=iN9kzQEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "This book is aimed at students and developers who have previously had a first experience with programming and who wish to move to the Pragmatic Programming (PP) in order to design, create, and develop agile software/applications."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "3preEQAAQBAJ",
+			"etag": "dGARjo0hpIw",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/3preEQAAQBAJ",
+			"volumeInfo": {
+				"title": "Summary Of The Pragmatic Programmer By David Thomas & Andrew Hunt",
+				"subtitle": "A Guided Study Companion for Mastery in Software Craft",
+				"authors": ["Emma Hale"],
+				"publisher": "Apex Sky Press",
+				"description": "Unlock the timeless principles behind better coding, sharper problem-solving, and long-term success in software development with this insightful summary and study companion to The Pragmatic Programmer. Whether you are a beginner programmer, software engineer, coding student, web developer, or tech professional seeking practical programming wisdom, this guide distills the most powerful lessons from one of the most influential software development books ever written. Inside this concise yet detailed companion, you’ll discover essential concepts in clean code practices, software craftsmanship, debugging techniques, productivity habits, agile thinking, career growth for programmers, and modern software engineering principles that can help transform the way you approach coding and problem-solving. Designed for fast learning and practical application, this summary breaks down complex ideas into clear, actionable insights for today’s developers. In a rapidly changing tech world where outdated skills can hold developers back, understanding proven programming principles has never been more important. Many programmers struggle with writing maintainable code, adapting to industry demands, and building long-term technical confidence. This companion offers a focused path to mastering the mindset and habits that separate average coders from exceptional software professionals. Perfect for readers searching for: software engineering books, programming books for beginners, clean code guide, software development summary, coding best practices, pragmatic programmer summary, programming mindset, developer productivity, software craftsmanship, computer programming career books, coding study companion, software architect learning guide, and programming self-improvement books. Disclaimer: This publication is an independent summary, analysis, and educational study companion created for informational purposes only. It is not affiliated with, endorsed by, or associated with the original authors or publishers of The Pragmatic Programmer. If you want to sharpen your programming mindset, improve your coding discipline, and accelerate your growth as a software developer, start reading today and discover practical lessons that can elevate your software engineering journey.",
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 74,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=3preEQAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=3preEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=3preEQAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=9&source=gbs_api",
+				"infoLink": "https://play.google.com/store/books/details?id=3preEQAAQBAJ&source=gbs_api",
+				"canonicalVolumeLink": "https://play.google.com/store/books/details?id=3preEQAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "FOR_SALE",
+				"isEbook": true,
+				"listPrice": {
+					"amount": 8200,
+					"currencyCode": "KRW"
+				},
+				"retailPrice": {
+					"amount": 7400,
+					"currencyCode": "KRW"
+				},
+				"buyLink": "https://play.google.com/store/books/details?id=3preEQAAQBAJ&rdid=book-3preEQAAQBAJ&rdot=1&source=gbs_api",
+				"offers": [
+					{
+						"finskyOfferType": 1,
+						"listPrice": {
+							"amountInMicros": 8200000000,
+							"currencyCode": "KRW"
+						},
+						"retailPrice": {
+							"amountInMicros": 7400000000,
+							"currencyCode": "KRW"
+						}
+					}
+				]
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Summary_Of_The_Pragmatic_Programmer_By_D-sample-epub.acsm?id=3preEQAAQBAJ&format=epub&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Summary_Of_The_Pragmatic_Programmer_By_D-sample-pdf.acsm?id=3preEQAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=3preEQAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "Whether you are a beginner programmer, software engineer, coding student, web developer, or tech professional seeking practical programming wisdom, this guide distills the most powerful lessons from one of the most influential software ..."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "hrdDEQAAQBAJ",
+			"etag": "M8Unr4+eHXs",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/hrdDEQAAQBAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer 20週年紀念版(電子書)",
+				"authors": ["David Thomas, Andrew Hunt"],
+				"publisher": "碁峰資訊股份有限公司",
+				"publishedDate": "2020-04-27",
+				"description": "邁向大師之路 “我生命中最最要的書之一。” —OBIE FERNANDEZ,《The Rails Way》作者 “20年前，第一版的《The Pragmatic Programmer》完全改變了我的職業軌跡。這個新版本會對您產生一樣的效用。” —MIKE COHN,《Succeeding with Agile》《Agile Estimating and Planning》《User Stories Applied》等書籍作者 “...書中充滿了實用的建議，有技術的，也有專業的，這些建議將在未來幾年提升您和您的專案。” —ANDREA GOULET, CEO, Corgibytes; Founder, LegacyCode.Rocks “...神來兩筆是有可能的，這本書就是明證。” —VM (VICKY) BRASSEUR, Director of Open Source Strategy, Juniper Networks 《The Pragmatic Programmer》是少數隨著歲月增長值得一讀再讀的經典書籍，無論您是新手還是實戰豐富的從業者，每次閱讀這本書，您都會得到新的領悟。 Dave Thomas和Andy Hunt於1999年撰寫了這本深具影響力的書，目的是為了幫他們的客戶建立更好的軟體，以及重新發現寫程式的樂趣。這些經驗幫助了一整世代的程式設計師檢視軟體開發的本質，不受限於任何特定語言、framework和方法論，其中的實用主義哲學催生了幾百本書、視訊教學、有聲讀物以及數千個職涯與成功故事。 二十年後的現今，本書再次檢視現代程式設計師的真義。主題範圍從個人責任與職涯探索，到能保持程式碼彈性與易於使用重用的架構技術。 閱讀本書，你將會學到： ‧對抗「軟體凋零」(software rot) ‧持續學習 ‧避免重複知識的陷阱 ‧寫出有彈性、動態和適應力強的程式碼 ‧善用基本工具的威力 ‧避免靠巧合寫程式 ‧學習什麼是真正的需求 ‧防範安全漏洞 ‧解決並行程式碼真正的問題 ‧建立由務實程式設計師組成的團隊 ‧你的工作成果與職涯責任 ‧進行嚴格、有效的測試，包括以屬性為基礎的測試 ‧實作實用的新手工具集 ‧取悅您的使用者 本書以一系列各自獨立的章節寫成，書中充滿了經驗和新奇的軼事、深思熟慮的例子和有趣的類比，這本書展示了軟體開發不同面向的最佳方法和主要陷阱。無論你是新手，有經驗的程式設計師，或是軟體專案經理，請每天使用您從本書所學到的，您會很快看到個人生產力、準確性和工作滿意度的提升。除了技能學習，也培養出習慣和態度，這些都是奠定職業生涯成長的基石。 您將會成為一位成功的程式設計師。 #碁峰資訊 GOTOP",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9789865022754"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "9865022753"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": true
+				},
+				"pageCount": 439,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": true,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=hrdDEQAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=hrdDEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "zh-CN",
+				"previewLink": "http://books.google.co.kr/books?id=hrdDEQAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=10&source=gbs_api",
+				"infoLink": "https://play.google.com/store/books/details?id=hrdDEQAAQBAJ&source=gbs_api",
+				"canonicalVolumeLink": "https://play.google.com/store/books/details?id=hrdDEQAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "FOR_SALE",
+				"isEbook": true,
+				"listPrice": {
+					"amount": 29000,
+					"currencyCode": "KRW"
+				},
+				"retailPrice": {
+					"amount": 26000,
+					"currencyCode": "KRW"
+				},
+				"buyLink": "https://play.google.com/store/books/details?id=hrdDEQAAQBAJ&rdid=book-hrdDEQAAQBAJ&rdot=1&source=gbs_api",
+				"offers": [
+					{
+						"finskyOfferType": 1,
+						"listPrice": {
+							"amountInMicros": 29000000000,
+							"currencyCode": "KRW"
+						},
+						"retailPrice": {
+							"amountInMicros": 26000000000,
+							"currencyCode": "KRW"
+						}
+					}
+				]
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer_20%E9%80%B1%E5%B9%B4%E7%B4%80%E5%BF%B5-sample-pdf.acsm?id=hrdDEQAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=hrdDEQAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "邁向大師之路 “我生命中最最要的書之一。” —OBIE FERNANDEZ,《The Rails Way》作者 “20年前，第一版的《The Pragmatic ..."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "M5HSEQAAQBAJ",
+			"etag": "HCdEAtJtxM4",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/M5HSEQAAQBAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer for Beginners (2026 Edition)",
+				"subtitle": "A Step-by-Step Manual to Write Professional Code, Improve Problem-Solving Skills, Develop a Software Engineering Mindset, and Master Practical Skills like a Pro",
+				"authors": ["Lucas Kane"],
+				"publisher": "Sulaiman Gbemisola",
+				"publishedDate": "2026-04-21",
+				"description": "If you’ve ever written code that works… but you don’t fully understand why it works, or worse—why it suddenly breaks when something small changes—then this book was written for you. The Pragmatic Programmer for Beginners (2026 Edition) is not another “learn syntax” manual. It is a structured transformation guide that takes you from guessing your way through code to thinking like a real software engineer who builds reliable, scalable, and maintainable systems. This book reveals what most beginners are never taught: programming is not about memorizing commands—it is about building a mental model of how software behaves, how systems interact, and how problems are solved step by step with clarity and intention. Inside, you will discover how real developers think every day: how they break problems into logical steps instead of panic-coding, how they design clean and flexible systems instead of messy scripts, how they debug with precision instead of frustration, and how they turn incomplete ideas into working software in the real world. You will move beyond confusion and randomness into structured development thinking. You will learn how to translate ideas into programs, how to avoid common beginner mistakes that slow down growth, and how to build code that doesn’t just run—but lasts. This is not theory without direction. It is a practical, step-by-step mental and technical framework designed to reshape how you approach every line of code you write. You should read this book if you are: A complete beginner struggling to understand programming logic A self-taught developer stuck repeating tutorials without progress A student who wants to think like an engineer, not just pass exams A growing developer who wants to write cleaner, professional-grade code Anyone who feels “stuck” between learning and building real projects You will learn what to do, why it matters, and how real developers actually work in production environments—not just in classroom examples. And more importantly, you will begin to think differently. You will stop treating programming as random trial-and-error and start seeing it as a structured system of logic, design, and execution. By the end, you won’t just know how to code—you will understand how to think, build, debug, and grow like a professional developer. If you are ready to stop struggling with code and start building with clarity, confidence, and direction, then this book is your starting point. Step into the mindset of a pragmatic programmer—and start building like one today.",
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 131,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=M5HSEQAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=M5HSEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=M5HSEQAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=11&source=gbs_api",
+				"infoLink": "https://play.google.com/store/books/details?id=M5HSEQAAQBAJ&source=gbs_api",
+				"canonicalVolumeLink": "https://play.google.com/store/books/details?id=M5HSEQAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "FOR_SALE",
+				"isEbook": true,
+				"listPrice": {
+					"amount": 12255,
+					"currencyCode": "KRW"
+				},
+				"retailPrice": {
+					"amount": 11030,
+					"currencyCode": "KRW"
+				},
+				"buyLink": "https://play.google.com/store/books/details?id=M5HSEQAAQBAJ&rdid=book-M5HSEQAAQBAJ&rdot=1&source=gbs_api",
+				"offers": [
+					{
+						"finskyOfferType": 1,
+						"listPrice": {
+							"amountInMicros": 12255000000,
+							"currencyCode": "KRW"
+						},
+						"retailPrice": {
+							"amountInMicros": 11030000000,
+							"currencyCode": "KRW"
+						}
+					}
+				]
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer_for_Beginners_2-sample-epub.acsm?id=M5HSEQAAQBAJ&format=epub&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer_for_Beginners_2-sample-pdf.acsm?id=M5HSEQAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=M5HSEQAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "If you’ve ever written code that works… but you don’t fully understand why it works, or worse—why it suddenly breaks when something small changes—then this book was written for you."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "MrKuMQAACAAJ",
+			"etag": "ag4bTVuRkF8",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/MrKuMQAACAAJ",
+			"volumeInfo": {
+				"title": "Code Complete",
+				"authors": ["Steve McConnell"],
+				"publishedDate": "2002-11-20",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_10",
+						"identifier": "8975880559"
+					},
+					{
+						"type": "ISBN_13",
+						"identifier": "9788975880551"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 1164,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=MrKuMQAACAAJ&printsec=frontcover&img=1&zoom=5&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=MrKuMQAACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=MrKuMQAACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=12&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=MrKuMQAACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Code_Complete.html?hl=&id=MrKuMQAACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=MrKuMQAACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "0KotzAEACAAJ",
+			"etag": "Tte28+KHfGE",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/0KotzAEACAAJ",
+			"volumeInfo": {
+				"title": "레거시 코드 활용 전략",
+				"subtitle": "손대기 두려운 낡은 코드, 안전한 변경과 테스트 기법",
+				"publishedDate": "2018",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_10",
+						"identifier": "896077412X"
+					},
+					{
+						"type": "ISBN_13",
+						"identifier": "9788960774124"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 538,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "ko",
+				"previewLink": "http://books.google.co.kr/books?id=0KotzAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=13&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=0KotzAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/%EB%A0%88%EA%B1%B0%EC%8B%9C_%EC%BD%94%EB%93%9C_%ED%99%9C%EC%9A%A9_%EC%A0%84%EB%9E%B5.html?hl=&id=0KotzAEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=0KotzAEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "lT6xEAAAQBAJ",
+			"etag": "MTWRcYmKnRk",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/lT6xEAAAQBAJ",
+			"volumeInfo": {
+				"title": "The Pragmatic Programmer for Machine Learning",
+				"subtitle": "Engineering Analytics and Data Science Solutions",
+				"authors": ["Marco Scutari", "Mauro Malvestio"],
+				"publisher": "CRC Press",
+				"publishedDate": "2023-03-31",
+				"description": "Machine learning has redefined the way we work with data and is increasingly becoming an indispensable part of everyday life. The Pragmatic Programmer for Machine Learning: Engineering Analytics and Data Science Solutions discusses how modern software engineering practices are part of this revolution both conceptually and in practical applictions. Comprising a broad overview of how to design machine learning pipelines as well as the state-of-the-art tools we use to make them, this book provides a multi-disciplinary view of how traditional software engineering can be adapted to and integrated with the workflows of domain experts and probabilistic models. From choosing the right hardware to designing effective pipelines architectures and adopting software development best practices, this guide will appeal to machine learning and data science specialists, whilst also laying out key high-level principlesin a way that is approachable for students of computer science and aspiring programmers.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9781000852462"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "1000852466"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": true
+				},
+				"pageCount": 357,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "0.2.2.0.preview.1",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=lT6xEAAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=lT6xEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=lT6xEAAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=14&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=lT6xEAAAQBAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/The_Pragmatic_Programmer_for_Machine_Lea.html?hl=&id=lT6xEAAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/The_Pragmatic_Programmer_for_Machine_Lea-sample-pdf.acsm?id=lT6xEAAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=lT6xEAAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "From choosing the right hardware to designing effective pipelines architectures and adopting software development best practices, this guide will appeal to machine learning and data science specialists, whilst also laying out key high-level ..."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "DMFAtAEACAAJ",
+			"etag": "lTHgJI6ckd4",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/DMFAtAEACAAJ",
+			"volumeInfo": {
+				"title": "Programming Ruby",
+				"subtitle": "The Pragmatic Programmer's Guide ; [includes Ruby 1.8]",
+				"authors": ["David Thomas"],
+				"publishedDate": "2007",
+				"industryIdentifiers": [
+					{
+						"type": "OTHER",
+						"identifier": "OCLC:254803547"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 830,
+				"printType": "BOOK",
+				"categories": ["Ruby Programmiersprache"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=DMFAtAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=15&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=DMFAtAEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Programming_Ruby.html?hl=&id=DMFAtAEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=DMFAtAEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "92qVuAAACAAJ",
+			"etag": "wQhhXr03Pk4",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/92qVuAAACAAJ",
+			"volumeInfo": {
+				"title": "CODE(코드)(양장본 HardCover)",
+				"authors": ["찰스펫졸드"],
+				"publishedDate": "2010-10-11",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_10",
+						"identifier": "8991268838"
+					},
+					{
+						"type": "ISBN_13",
+						"identifier": "9788991268838"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 684,
+				"printType": "BOOK",
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"language": "ko",
+				"previewLink": "http://books.google.co.kr/books?id=92qVuAAACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=16&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=92qVuAAACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/CODE_%EC%BD%94%EB%93%9C_%EC%96%91%EC%9E%A5%EB%B3%B8_HardCover.html?hl=&id=92qVuAAACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=92qVuAAACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "jWxyEQAAQBAJ",
+			"etag": "8dI9ZhHCz/w",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/jWxyEQAAQBAJ",
+			"volumeInfo": {
+				"title": "Pragmatic Unit Testing in Java 8 with JUnit",
+				"authors": ["Jeff Langr", "Andy Hunt", "Dave Thomas"],
+				"publisher": "The Pragmatic Programmers LLC",
+				"publishedDate": "2015-04-14",
+				"description": "The Pragmatic Programmers classic is back! Freshly updated for modern software development, Pragmatic Unit Testing in Java 8 With JUnit teaches you how to write and run easily maintained unit tests in JUnit with confidence. You'll learn mnemonics to help you know what tests to write, how to remember all the boundary conditions, and what the qualities of a good test are. You'll see how unit tests can pay off by allowing you to keep your system code clean, and you'll learn how to handle the stuff that seems too tough to test. Pragmatic Unit Testing in Java 8 With JUnit steps you through all the important unit testing topics. If you've never written a unit test, you'll see screen shots from Eclipse, IntelliJ IDEA, and NetBeans that will help you get past the hard part--getting set up and started. Once past the basics, you'll learn why you want to write unit tests and how to effectively use JUnit. But the meaty part of the book is its collected unit testing wisdom from people who've been there, done that on production systems for at least 15 years: veteran author and developer Jeff Langr, building on the wisdom of Pragmatic Programmers Andy Hunt and Dave Thomas. You'll learn: How to craft your unit tests to minimize your effort in maintaining them. How to use unit tests to help keep your system clean. How to test the tough stuff. Memorable mnemonics to help you remember what's important when writing unit tests. How to help your team reap and sustain the benefits of unit testing. You won't just learn about unit testing in theory--you'll work through numerous code examples. When it comes to programming, hands-on is the only way to learn!",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9781680504248"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "168050424X"
+					}
+				],
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 319,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "1.1.1.0.preview.3",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=jWxyEQAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=jWxyEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=jWxyEQAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=17&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=jWxyEQAAQBAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Pragmatic_Unit_Testing_in_Java_8_with_JU.html?hl=&id=jWxyEQAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Pragmatic_Unit_Testing_in_Java_8_with_JU-sample-epub.acsm?id=jWxyEQAAQBAJ&format=epub&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Pragmatic_Unit_Testing_in_Java_8_with_JU-sample-pdf.acsm?id=jWxyEQAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=jWxyEQAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "But the meaty part of the book is its collected unit testing wisdom from people who&#39;ve been there, done that on production systems for at least 15 years: veteran author and developer Jeff Langr, building on the wisdom of Pragmatic ..."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "QstYEQAAQBAJ",
+			"etag": "YpztteUXvP0",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/QstYEQAAQBAJ",
+			"volumeInfo": {
+				"title": "Pragmatic Thinking and Learning",
+				"subtitle": "Refactor Your Wetware",
+				"authors": ["Andy Hunt"],
+				"publisher": "The Pragmatic Programmers LLC",
+				"publishedDate": "2008-10-28",
+				"description": "Printed in full color. Software development happens in your head. Not in an editor, IDE, or designtool. You're well educated on how to work with software and hardware, but what about wetware--our own brains? Learning new skills and new technology is critical to your career, and it's all in your head. In this book by Andy Hunt, you'll learn how our brains are wired, and how to take advantage of your brain's architecture. You'll learn new tricks and tipsto learn more, faster, and retain more of what you learn. You need a pragmatic approach to thinking and learning. You need to Refactor Your Wetware. Programmers have to learn constantly; not just the stereotypical new technologies, but also the problem domain of the application, the whims of the user community, the quirks of your teammates, the shifting sands of the industry, and the evolving characteristics of the project itself as it is built. We'll journey together through bits of cognitive and neuroscience, learning and behavioral theory. You'll see some surprising aspects of how our brains work, and how you can take advantage of the system to improve your own learning and thinking skills. In this book you'll learn how to: Use the Dreyfus Model of Skill Acquisition to become more expert Leverage the architecture of the brain to strengthen different thinking modes Avoid common \"known bugs\" in your mind Learn more deliberately and more effectively Manage knowledge more efficiently",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9781680504224"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "1680504223"
+					}
+				],
+				"readingModes": {
+					"text": true,
+					"image": true
+				},
+				"pageCount": 349,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "1.4.4.0.preview.3",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=QstYEQAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=QstYEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=QstYEQAAQBAJ&printsec=frontcover&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=18&source=gbs_api",
+				"infoLink": "https://play.google.com/store/books/details?id=QstYEQAAQBAJ&source=gbs_api",
+				"canonicalVolumeLink": "https://play.google.com/store/books/details?id=QstYEQAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "FOR_SALE",
+				"isEbook": true,
+				"listPrice": {
+					"amount": 32404,
+					"currencyCode": "KRW"
+				},
+				"retailPrice": {
+					"amount": 29164,
+					"currencyCode": "KRW"
+				},
+				"buyLink": "https://play.google.com/store/books/details?id=QstYEQAAQBAJ&rdid=book-QstYEQAAQBAJ&rdot=1&source=gbs_api",
+				"offers": [
+					{
+						"finskyOfferType": 1,
+						"listPrice": {
+							"amountInMicros": 32404000000,
+							"currencyCode": "KRW"
+						},
+						"retailPrice": {
+							"amountInMicros": 29164000000,
+							"currencyCode": "KRW"
+						}
+					}
+				]
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Pragmatic_Thinking_and_Learning-sample-epub.acsm?id=QstYEQAAQBAJ&format=epub&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Pragmatic_Thinking_and_Learning-sample-pdf.acsm?id=QstYEQAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=QstYEQAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "Learning new skills and new technology is critical to your career, and it&#39;s all in your head. In this book by Andy Hunt, you&#39;ll learn how our brains are wired, and how to take advantage of your brain&#39;s architecture."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "BNGJ0gEACAAJ",
+			"etag": "rLBVtE824WI",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/BNGJ0gEACAAJ",
+			"volumeInfo": {
+				"title": "Programming Ruby 4",
+				"subtitle": "The Pragmatic Programmer's Guide",
+				"authors": ["Noel Rappin"],
+				"publisher": "Pragmatic Bookshelf",
+				"publishedDate": "2026-10-27",
+				"description": "Whether you just want to learn Ruby, or if you already know Ruby and want to learn about its internals and newest features, this is the book to get. Programming Ruby has been the definitive reference book on Ruby for more than 20 years. This fully revised and updated edition covers Ruby up to and including Ruby 4. The first section of the book is a tutorial introduction that gets you up to speed with the Ruby language and its most important features. You'll learn how to use Ruby's powerful built-in classes and libraries to write code that is clear and flexible. The next sections look at the Ruby ecosystem, including Ruby as a command-line program and as an interactive tool. Ruby's debugging, packaging, and documentation tools are also covered. You'll learn about Ruby style, and get a detailed description of the Ruby object model and metaprogramming. The final parts of the book are more advanced. You'll find a full reference to the language and a curated guide to Ruby's libraries focusing on the most useful features from the dozens of classes and hundreds of methods shipped as part of the language. Ruby makes your programming more productive; it makes coding fun again. This book will get you up to speed with the very latest Ruby features and tools quickly and enjoyably.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9798888652091"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": false
+				},
+				"pageCount": 0,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=BNGJ0gEACAAJ&printsec=frontcover&img=1&zoom=5&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=BNGJ0gEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=BNGJ0gEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=19&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=BNGJ0gEACAAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Programming_Ruby_4.html?hl=&id=BNGJ0gEACAAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "NO_PAGES",
+				"embeddable": false,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": false
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=BNGJ0gEACAAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "NONE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "Whether you just want to learn Ruby, or if you already know Ruby and want to learn about its internals and newest features, this is the book to get. Programming Ruby has been the definitive reference book on Ruby for more than 20 years."
+			}
+		},
+		{
+			"kind": "books#volume",
+			"id": "dSEFEgAAQBAJ",
+			"etag": "LEaPMzfIVDs",
+			"selfLink": "https://www.googleapis.com/books/v1/volumes/dSEFEgAAQBAJ",
+			"volumeInfo": {
+				"title": "Python made simple",
+				"subtitle": "No Confusing Jargon, No Endless Theory, Just Clear Lessons, Hands-On Projects, and Guidance That Never Leaves You Stuck",
+				"authors": ["Jane P.T.Academy"],
+				"publisher": "BoD – Books on Demand",
+				"publishedDate": "2026-08-24",
+				"description": "Learn Python the simple way even if you've NEVER written a single line of code. From the very first pages you'll write REAL Python code, see it work, and feel that \"I can actually do this\" moment. No confusing jargon. No endless theory. No prior experience, math, or degree required,just clear, friendly lessons built STEP BY STEP. Simple enough for younger readers, too. You'll learn variables, loops, logic, functions, and debugging, then build FOUR REAL PROJECTS: a smart calculator, a password generator, a chatbot, and a task manager app. This isn't just a book,it's a GUIDED PATH, and you're NEVER LEFT ON YOUR OWN. It includes a 40-MINUTE ONE-ON-ONE COACHING SESSION: real, personal support to clear your doubts, sharpen your goals, and help you move forward with confidence. By the last page you won't just \"know some Python.\" You'll have written real programs and gained the confidence to keep growing on your own. Open the book and write your first line of code today.",
+				"industryIdentifiers": [
+					{
+						"type": "ISBN_13",
+						"identifier": "9783696765101"
+					},
+					{
+						"type": "ISBN_10",
+						"identifier": "3696765104"
+					}
+				],
+				"readingModes": {
+					"text": false,
+					"image": true
+				},
+				"pageCount": 191,
+				"printType": "BOOK",
+				"categories": ["Computers"],
+				"maturityRating": "NOT_MATURE",
+				"allowAnonLogging": false,
+				"contentVersion": "preview-1.0.0",
+				"panelizationSummary": {
+					"containsEpubBubbles": false,
+					"containsImageBubbles": false
+				},
+				"imageLinks": {
+					"smallThumbnail": "http://books.google.com/books/content?id=dSEFEgAAQBAJ&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+					"thumbnail": "http://books.google.com/books/content?id=dSEFEgAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+				},
+				"language": "en",
+				"previewLink": "http://books.google.co.kr/books?id=dSEFEgAAQBAJ&pg=PA111&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&cd=20&source=gbs_api",
+				"infoLink": "http://books.google.co.kr/books?id=dSEFEgAAQBAJ&dq=the+pragmatic+programmer&hl=&as_pt=BOOKS&source=gbs_api",
+				"canonicalVolumeLink": "https://books.google.com/books/about/Python_made_simple.html?hl=&id=dSEFEgAAQBAJ"
+			},
+			"saleInfo": {
+				"country": "KR",
+				"saleability": "NOT_FOR_SALE",
+				"isEbook": false
+			},
+			"accessInfo": {
+				"country": "KR",
+				"viewability": "PARTIAL",
+				"embeddable": true,
+				"publicDomain": false,
+				"textToSpeechPermission": "ALLOWED",
+				"epub": {
+					"isAvailable": false
+				},
+				"pdf": {
+					"isAvailable": true,
+					"acsTokenLink": "http://books.google.co.kr/books/download/Python_made_simple-sample-pdf.acsm?id=dSEFEgAAQBAJ&format=pdf&output=acs4_fulfillment_token&dl_type=sample&source=gbs_api"
+				},
+				"webReaderLink": "http://play.google.com/books/reader?id=dSEFEgAAQBAJ&hl=&as_pt=BOOKS&source=gbs_api",
+				"accessViewStatus": "SAMPLE",
+				"quoteSharingAllowed": false
+			},
+			"searchInfo": {
+				"textSnippet": "... Programmer 464 available Title : <b>The Pragmatic Programmer</b> Author : David Thomas Pages : 352 Status : AVAILABLE &#39; <b>The Pragmatic Programmer</b> &#39; has been checked out . Sorry , &#39; <b>The Pragmatic Programmer</b> &#39; is not available . &#39; The&nbsp;..."
+			}
+		}
+	]
+}

@@ -69,7 +69,8 @@ export interface Shelf {
 
 export interface ArmariumDeps {
 	vault: VaultPort;
-	source: MetadataSourcePort;
+	/** 검색할 순서대로 놓은 출처. */
+	sources: MetadataSourcePort[];
 	/** 오늘 날짜를 로컬 기준 YYYY-MM-DD로 돌려준다. */
 	today: () => string;
 }
@@ -80,8 +81,19 @@ function yes24Attribution(link: string): string {
 }
 
 /** 하이픈과 공백을 빼고 체크 숫자 x를 대문자로 바꾼다. 비어 있으면 빈 문자열을 돌려준다. */
-function normalizeIsbn(isbn: string | undefined): string {
+export function normalizeIsbn(isbn: string | undefined): string {
 	return (isbn ?? "").replace(/[\s-]/g, "").toUpperCase();
+}
+
+/** 출간일은 출처가 아는 만큼 YYYY, YYYY-MM, YYYY-MM-DD 가운데 하나로 남긴다. 다른 형식은 버린다. */
+function sourceDate(date: string): string {
+	return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(date.trim()) ? date.trim() : "";
+}
+
+/** 언어는 ISO 639-1 두 글자로 남긴다. zh-CN 같은 지역 표시는 떼고, 두 글자가 아니면 버린다. */
+function sourceLanguage(language: string | undefined): string | undefined {
+	const code = (language ?? "").trim().split("-")[0].toLowerCase();
+	return /^[a-z]{2}$/.test(code) ? code : undefined;
 }
 
 /** Obsidian 파일 이름과 링크에서 쓸 수 없는 문자를 공백으로 바꾸고 공백을 하나로 줄인다. */
@@ -123,18 +135,37 @@ export class Armarium {
 		return this.createBookNote(input, input, QUOTE_SECTION);
 	}
 
+	/**
+	 * 출처를 차례로 검색해 처음으로 결과를 낸 출처의 결과만 돌려준다(ADR-0001).
+	 * 오류는 결과 없음과 다르게 보고 다음 출처로 넘어가지 않는다. 키 오류나 호출 한도를 사용자가 알아야 한다.
+	 */
 	async searchBooks(query: string): Promise<BookCandidate[]> {
 		const trimmed = query.trim();
-		return trimmed ? this.deps.source.search(trimmed) : [];
+		if (!trimmed) return [];
+		for (const source of this.deps.sources) {
+			const results = await source.search(trimmed);
+			if (results.length > 0) return results;
+		}
+		return [];
 	}
 
-	/** 검색 결과에서 고른 판본을 상세 조회해 책 노트로 만든다. */
-	async registerFromSource(sourceId: string, reading: ReadingInput): Promise<RegisterResult> {
-		const book = await this.deps.source.detail(sourceId);
+	/** 검색 결과에서 고른 판본을 그 판본을 찾은 출처에서 상세 조회해 책 노트로 만든다. */
+	async registerFromSource(
+		candidate: Pick<BookCandidate, "source" | "sourceId">,
+		reading: ReadingInput,
+	): Promise<RegisterResult> {
+		const source = this.deps.sources.find((s) => s.name === candidate.source);
+		if (!source) throw new Error(`설정되지 않은 출처입니다: ${candidate.source}`);
+		const book = await source.detail(candidate.sourceId);
 		// YES24 응답을 쓴 책 노트에만 YES24 상품 번호와 출처 표기를 남긴다(ADR-0001).
 		const fromYes24 = book.source === "yes24";
 		return this.createBookNote(
-			{ ...book, yes24Id: fromYes24 ? book.sourceId : undefined },
+			{
+				...book,
+				publishedDate: sourceDate(book.publishedDate),
+				language: sourceLanguage(book.language),
+				yes24Id: fromYes24 ? book.sourceId : undefined,
+			},
 			reading,
 			fromYes24 ? `${QUOTE_SECTION}\n${yes24Attribution(book.link)}` : QUOTE_SECTION,
 		);
@@ -162,7 +193,8 @@ export class Armarium {
 		if (translators.length > 0) frontmatter.translator = translators;
 		text("publisher", book.publisher);
 		text("published_date", book.publishedDate);
-		if (book.pages !== undefined) frontmatter.pages = book.pages;
+		// 출처가 0이나 소수를 주거나 직접 입력이 잘못돼도 쪽수는 양의 정수만 남긴다.
+		if (book.pages !== undefined && Number.isInteger(book.pages) && book.pages > 0) frontmatter.pages = book.pages;
 		if (isbn) frontmatter.isbn = isbn;
 		text("language", book.language);
 		text("original_title", book.originalTitle);

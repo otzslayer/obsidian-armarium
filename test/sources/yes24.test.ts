@@ -35,6 +35,7 @@ describe("YES24 검색", () => {
 		const results = await source.search("사피엔스");
 
 		expect(results[0]).toEqual({
+			source: "yes24",
 			sourceId: "23030284",
 			title: "사피엔스",
 			authors: ["유발 하라리"],

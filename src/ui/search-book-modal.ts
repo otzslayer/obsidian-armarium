@@ -21,7 +21,7 @@ export class SearchBookModal extends Modal {
 			target: this.contentEl,
 			props: {
 				onSearch: (query: string) => this.search(query),
-				onRegister: (sourceId: string, reading: ReadingInput) => this.register(sourceId, reading),
+				onRegister: (candidate: BookCandidate, reading: ReadingInput) => this.register(candidate, reading),
 				onCancel: () => this.close(),
 			},
 		});
@@ -43,7 +43,7 @@ export class SearchBookModal extends Modal {
 		}
 	}
 
-	private async register(sourceId: string, reading: ReadingInput): Promise<void> {
-		if (await registerWithNotice(() => this.armarium.registerFromSource(sourceId, reading))) this.close();
+	private async register(candidate: BookCandidate, reading: ReadingInput): Promise<void> {
+		if (await registerWithNotice(() => this.armarium.registerFromSource(candidate, reading))) this.close();
 	}
 }

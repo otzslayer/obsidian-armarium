@@ -1,0 +1,85 @@
+{
+	"kind": "books#volume",
+	"id": "5wBQEp6ruIAC",
+	"etag": "nY3LN7SM9Qw",
+	"selfLink": "https://www.googleapis.com/books/v1/volumes/5wBQEp6ruIAC",
+	"volumeInfo": {
+		"title": "The Pragmatic Programmer",
+		"subtitle": "From Journeyman to Master",
+		"authors": ["Andrew Hunt", "David Thomas"],
+		"publisher": "Addison-Wesley Professional",
+		"publishedDate": "1999-10-20",
+		"description": "<p><b>What others in the trenches say about <i>The Pragmatic Programmer</i>... </b> </p> <p>“The cool thing about this book is that it’s great for keeping the programming process fresh. The book helps you to continue to grow and clearly comes from people who have been there.” </p> — <b>Kent Beck</b>, author of <i>Extreme Programming Explained: Embrace Change </i> <p>“I found this book to be a great mix of solid advice and wonderful analogies!” </p> — <b>Martin Fowler</b>, author of <i>Refactoring</i> and <i>UML Distilled </i> <p>“I would buy a copy, read it twice, then tell all my colleagues to run out and grab a copy. This is a book I would never loan because I would worry about it being lost.” </p> — <b>Kevin Ruland</b>, Management Science, MSG-Logistics <p>“The wisdom and practical experience of the authors is obvious. The topics presented are relevant and useful.... By far its greatest strength for me has been the outstanding analogies—tracer bullets, broken windows, and the fabulous helicopter-based explanation of the need for orthogonality, especially in a crisis situation. I have little doubt that this book will eventually become an excellent source of useful information for journeymen programmers and expert mentors alike.” </p> — <b>John Lakos</b>, author of <i>Large-Scale C++ Software Design</i> <p>“This is the sort of book I will buy a dozen copies of when it comes out so I can give it to my clients.” </p> — <b>Eric Vought</b>, Software Engineer <p>“Most modern books on software development fail to cover the basics of what makes a great software developer, instead spending their time on syntax or technology where in reality the greatest leverage possible for any software team is in having talented developers who really know their craft well. An excellent book.” </p> — <b>Pete McBreen</b>, Independent Consultant <p>“Since reading this book, I have implemented many of the practical suggestions and tips it contains. Across the board, they have saved my company time and money while helping me get my job done quicker! This should be a desktop reference for everyone who works with code for a living.” </p> — <b>Jared Richardson</b>, Senior Software Developer, iRenaissance, Inc. <p>“I would like to see this issued to every new employee at my company....” </p> — <b>Chris Cleeland</b>, Senior Software Engineer, Object Computing, Inc. <p>“If I’m putting together a project, it’s the authors of this book that I want. . . . And failing that I’d settle for people who’ve read their book.” </p> — <b>Ward Cunningham</b> <p>Straight from the programming trenches, <b><i>The Pragmatic Programmer</i></b> cuts through the increasing specialization and technicalities of modern software development to examine the core process--taking a requirement and producing working, maintainable code that delights its users. It covers topics ranging from personal responsibility and career development to architectural techniques for keeping your code flexible and easy to adapt and reuse. Read this book, and you'll learn how to </p> <ul> <li>Fight software rot; </li> <li>Avoid the trap of duplicating knowledge; </li> <li>Write flexible, dynamic, and adaptable code; </li> <li>Avoid programming by coincidence; </li> <li>Bullet-proof your code with contracts, assertions, and exceptions; </li> <li>Capture real requirements; </li> <li>Test ruthlessly and effectively; </li> <li>Delight your users; </li> <li>Build teams of pragmatic programmers; and </li> <li>Make your developments more precise with automation. </li> </ul> <p>Written as a series of self-contained sections and filled with entertaining anecdotes, thoughtful examples, and interesting analogies, <b><i>The Pragmatic Programmer</i></b> illustrates the best practices and major pitfalls of many different aspects of software development. Whether you're a new coder, an experienced programmer, or a manager responsible for software projects, use these lessons daily, and you'll quickly see improvements in personal productivity, accuracy, and job satisfaction. You'll learn skills and develop habits and attitudes that form the foundation for long-term success in your career. You'll become a Pragmatic Programmer. </p> <br> <br> <p></p>",
+		"industryIdentifiers": [
+			{
+				"type": "ISBN_10",
+				"identifier": "013211917X"
+			},
+			{
+				"type": "ISBN_13",
+				"identifier": "9780132119177"
+			}
+		],
+		"readingModes": {
+			"text": true,
+			"image": true
+		},
+		"pageCount": 352,
+		"printedPageCount": 346,
+		"dimensions": {
+			"height": "24.00 cm"
+		},
+		"printType": "BOOK",
+		"categories": ["Computers / Programming / General"],
+		"averageRating": 4.5,
+		"ratingsCount": 7,
+		"maturityRating": "NOT_MATURE",
+		"allowAnonLogging": true,
+		"contentVersion": "2.21.14.0.preview.3",
+		"panelizationSummary": {
+			"containsEpubBubbles": false,
+			"containsImageBubbles": false
+		},
+		"imageLinks": {
+			"smallThumbnail": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=5&edge=curl&imgtk=AFLRE71I1-X_OrT2kVo_E0QoPbEcvcgkdCiSMPqTWA4NCumlX3S1Xq7kdytU3eR0vvCwOrtTWHzZvLeJJdQSpeArucC5ZmcEjk4N8RC8OJsWoUU6HQUQgRJyoCGnFiBu_geM3t9q5EGG&source=gbs_api",
+			"thumbnail": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72MmoA-2KxP7gr8XpxgVE3DexNERo3xKCGPsDIx_WByoAjTr6ouzHzyOTjJwHvBkEfMzxqiH_BN5RBBHkMB6JUe77t7r3QTUCGeMAftxx9KG_l3xMGOiFN0VnDHkX0BAntIQlLn&source=gbs_api",
+			"small": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=2&edge=curl&imgtk=AFLRE72NekFyNXLli4iJST-qnAvMp0GWjq7yzbhoa4k5kGcwkzuxwaP27kKhrb3nJ8BlMLX8IzpfPY9SzfAXmrKhcl_ce0EMI_rc0EDEcAJrSamkZJFTSIWRsIwviufbozrIDFtBeXbP&source=gbs_api",
+			"medium": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=3&edge=curl&imgtk=AFLRE70iwnrxvmH-9SdGrQaj8uKXz3mcNymOgjRGWFVb3T9slNE2HXqnPgVS3SeQ3_tIVlFWq1zkVCqYZVaEsHlEqIGnYgbtvddbG8Si5lBJY2QdrXSBS1wEkStvROlD0UFFzIRwepvL&source=gbs_api",
+			"large": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=4&edge=curl&imgtk=AFLRE70kQ2qXRvy23DMVhgs1bKQ7xiQR3O0K2KrVrBN0YBK3gT-2jJr6NmSBRFD1b3ccQHTlTZnlWUri3wH_YrxIU73hw2_s-G1A2XeyAjyzEzBFEkGO4384IEqMAeUcU7rMWjbHC7Vq&source=gbs_api",
+			"extraLarge": "http://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=6&edge=curl&imgtk=AFLRE723sQl1lE2tpesu0hyhCRdIJiUTZXPiU4ORTIAcEhYye5OgwBAtdC2hpClU5jN2CjqTTkAV8-vzbMDl1yZAFo5CluUVEuWXwBGSvKIK_2UjitYUdZJ5mCFMLS8qS6Um1TxAgw1S&source=gbs_api"
+		},
+		"language": "en",
+		"previewLink": "http://books.google.co.kr/books?id=5wBQEp6ruIAC&hl=&source=gbs_api",
+		"infoLink": "https://play.google.com/store/books/details?id=5wBQEp6ruIAC&source=gbs_api",
+		"canonicalVolumeLink": "https://play.google.com/store/books/details?id=5wBQEp6ruIAC"
+	},
+	"layerInfo": {
+		"layers": [
+			{
+				"layerId": "geo",
+				"volumeAnnotationsVersion": "20"
+			}
+		]
+	},
+	"saleInfo": {
+		"country": "KR",
+		"saleability": "NOT_FOR_SALE",
+		"isEbook": false
+	},
+	"accessInfo": {
+		"country": "KR",
+		"viewability": "PARTIAL",
+		"embeddable": true,
+		"publicDomain": false,
+		"textToSpeechPermission": "ALLOWED_FOR_ACCESSIBILITY",
+		"epub": {
+			"isAvailable": false
+		},
+		"pdf": {
+			"isAvailable": false
+		},
+		"webReaderLink": "http://play.google.com/books/reader?id=5wBQEp6ruIAC&hl=&source=gbs_api",
+		"accessViewStatus": "SAMPLE",
+		"quoteSharingAllowed": false
+	}
+}
