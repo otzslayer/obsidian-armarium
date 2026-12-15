@@ -76,8 +76,21 @@ export function spineWidthPx(thicknessMm: number): number {
 	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, Math.round(thicknessMm * PX_PER_MM)));
 }
 
-/** 책 높이에서 위아래 여백을 뺀 글자 영역의 높이. */
-const SPINE_TEXT_PX = BOOK_BOX.heightPx - 2 * BOOK_BOX.spinePaddingPx;
+/** 책 높이를 정하지 않은 책은 보통 책 높이로 그린다. */
+const DEFAULT_HEIGHT_MM = 225;
+/** 문고본보다 작은 그림책이나 화집처럼 큰 책도 선반 높이 안에서 책으로 보이도록 이 범위로 자른다. */
+const MIN_HEIGHT_MM = 150;
+const MAX_HEIGHT_MM = 280;
+
+/** 책 높이(mm)를 화면의 책 높이(px)로 바꾼다. 두께와 같은 비율을 써서 책의 비례가 맞는다. */
+export function bookHeightPx(heightMm: number | undefined): number {
+	const mm = Math.min(MAX_HEIGHT_MM, Math.max(MIN_HEIGHT_MM, heightMm ?? DEFAULT_HEIGHT_MM));
+	return Math.round(mm * PX_PER_MM);
+}
+
+/** 가장 큰 책의 높이. 선반은 이 높이의 책이 잘리지 않을 만큼 높아야 한다. */
+export const MAX_BOOK_HEIGHT_PX = bookHeightPx(MAX_HEIGHT_MM);
+
 /**
  * 이보다 얇은 책은 저자를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 쪽수로 추정한 300쪽짜리
  * 단행본(18mm)에도 저자가 보이도록 그보다 얇게 잡았다.
@@ -96,24 +109,53 @@ export interface SpineLayout {
 
 /**
  * 합성 책등의 제목 글자 크기와 저자를 넣을지를 제목 길이와 책등 폭으로 정한다.
- * hasDetails는 책에 얹을 저자가 있는지이고, 없으면 책등 높이를 모두 제목에 쓴다.
+ * hasDetails는 책에 얹을 저자가 있는지이고, 없으면 책등 높이를 모두 제목에 쓴다. heightPx는 bookHeightPx로
+ * 정한 책 높이이고, 주지 않으면 보통 책 높이로 본다.
  */
 export function spineLayout({
 	title,
 	widthPx,
 	hasDetails,
+	heightPx = BOOK_BOX.heightPx,
 }: {
 	title: string;
 	widthPx: number;
 	hasDetails: boolean;
+	heightPx?: number;
 }): SpineLayout {
+	// 위아래 여백을 뺀 글자 영역의 높이.
+	const textPx = heightPx - 2 * BOOK_BOX.spinePaddingPx;
 	const titleOnly = !hasDetails || widthPx < TITLE_ONLY_BELOW_MM * PX_PER_MM;
 	const length = [...title].reduce((sum, char) => sum + (/[\x20-\x7e]/.test(char) ? LATIN_EM : 1), 0);
-	const height = titleOnly ? SPINE_TEXT_PX : SPINE_TEXT_PX * BOOK_BOX.titleShare;
+	const height = titleOnly ? textPx : textPx * BOOK_BOX.titleShare;
 	const widthLimit = Math.min(MAX_FONT_PX, widthPx - SIDE_GAP_PX);
 	const fontSizePx = Math.max(BOOK_BOX.minFontPx, Math.min(widthLimit, Math.floor(height / Math.max(length, 1))));
 	return { titleOnly, fontSizePx };
 }
 
-/** 표지가 없거나 표지를 불러오지 못한 책의 합성 책등 색. 어느 테마에서도 책으로 보이는 차분한 회청색이다. */
-export const DEFAULT_SPINE_COLOR: Rgb = { r: 94, g: 104, b: 120 };
+/**
+ * 표지가 없는 책의 합성 책등 색. 도서관 서가의 천 장정 책처럼 보이도록 채도를 낮춘 장정 색 여덟 가지를 둔다.
+ * 자주색, 남색, 짙은 녹색, 황토색, 모래색, 회청색, 먹색, 적갈색 순서다.
+ */
+const CLOTH_COLORS: readonly Rgb[] = [
+	{ r: 107, g: 42, b: 46 },
+	{ r: 36, g: 52, b: 79 },
+	{ r: 47, g: 74, b: 58 },
+	{ r: 165, g: 122, b: 53 },
+	{ r: 196, g: 180, b: 146 },
+	{ r: 63, g: 90, b: 115 },
+	{ r: 33, g: 33, b: 38 },
+	{ r: 140, g: 74, b: 50 },
+];
+
+/**
+ * 표지가 없는 책의 장정 색을 제목으로 고른다. 제목의 FNV-1a 해시를 써서 다시 그려도 같은 책은 같은 색이다.
+ * 실제 책의 색과는 관계없다. FNV-1a는 하위 비트가 고르지 않아 한글 제목이 한 색에 몰리므로 상위 비트를 섞은 뒤 나눈다.
+ */
+export function clothColor(title: string): Rgb {
+	let hash = 0x811c9dc5;
+	for (const char of title) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 0x01000193);
+	hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+	hash ^= hash >>> 13;
+	return CLOTH_COLORS[(hash >>> 0) % CLOTH_COLORS.length];
+}

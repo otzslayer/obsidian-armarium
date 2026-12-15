@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { representativeColor, spineLayout, textColorOn } from "../../src/ui/synthetic-spine";
+import { bookHeightPx, clothColor, representativeColor, spineLayout, textColorOn } from "../../src/ui/synthetic-spine";
 
 /** [r, g, b, a] 픽셀 목록을 canvas getImageData와 같은 RGBA 바이트 배열로 바꾼다. */
 function pixels(...rgba: [number, number, number, number][]): Uint8ClampedArray {
@@ -71,6 +71,12 @@ describe("합성 책등 글자 배치", () => {
 		});
 	});
 
+	it("낮은 책은 글자 영역이 줄어 제목 글자를 작게 쓴다", () => {
+		const title = "가".repeat(14);
+		expect(spineLayout({ title, widthPx: 40, hasDetails: false }).fontSizePx).toBe(11);
+		expect(spineLayout({ title, widthPx: 40, hasDetails: false, heightPx: 144 }).fontSizePx).toBe(9);
+	});
+
 	it("제목만 넣는 책은 책등 높이를 모두 제목에 쓴다", () => {
 		expect(spineLayout({ title: "가".repeat(15), widthPx: 11, hasDetails: true })).toEqual({
 			titleOnly: true,
@@ -80,5 +86,45 @@ describe("합성 책등 글자 배치", () => {
 			titleOnly: false,
 			fontSizePx: 8,
 		});
+	});
+});
+
+describe("책 높이", () => {
+	it("높이를 모르는 책은 보통 책 높이 225mm로 그린다", () => {
+		expect(bookHeightPx(undefined)).toBe(180);
+	});
+
+	it("책 높이(mm)를 두께와 같은 비율로 화면 높이(px)로 바꾼다", () => {
+		expect(bookHeightPx(215)).toBe(172);
+		expect(bookHeightPx(244)).toBe(195);
+	});
+
+	it("아주 작은 책과 아주 큰 책은 선반 높이 안에 들도록 자른다", () => {
+		expect(bookHeightPx(100)).toBe(120);
+		expect(bookHeightPx(400)).toBe(224);
+	});
+});
+
+describe("표지 없는 책의 천 장정 색", () => {
+	it("같은 제목에는 다시 그려도 같은 색을 고른다", () => {
+		expect(clothColor("코스모스")).toEqual(clothColor("코스모스"));
+	});
+
+	it("제목이 다르면 여러 가지 색이 섞여 한 가지 색으로 칠하지 않는다", () => {
+		const titles = [
+			"작별하지 않는다",
+			"불편한 편의점",
+			"모순",
+			"호모 데우스",
+			"총, 균, 쇠",
+			"코스모스",
+			"이기적 유전자",
+			"오브젝트",
+			"리팩터링 2판",
+			"단위 테스트",
+		];
+		const colors = new Set(titles.map((title) => JSON.stringify(clothColor(title))));
+
+		expect(colors.size).toBeGreaterThanOrEqual(5);
 	});
 });

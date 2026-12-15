@@ -11,7 +11,16 @@
 	import type { CoverColorLoader } from "./cover-color";
 	import { DetailDrafts } from "./detail-drafts";
 	import { SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
-	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
+	import {
+		BOOK_BOX,
+		bookHeightPx,
+		clothColor,
+		MAX_BOOK_HEIGHT_PX,
+		type Rgb,
+		spineLayout,
+		spineWidthPx,
+		textColorOn,
+	} from "./synthetic-spine";
 
 	interface Props extends BookDetailActions {
 		loadCoverColor?: CoverColorLoader;
@@ -71,9 +80,12 @@
 		return book.spine.kind === "synthetic" || failedSpines[book.spine.url] === true;
 	}
 
-	/** 합성 책등의 배경색. 표지가 없거나 대표색을 아직 뽑지 못한 책은 기본색을 쓴다. */
+	/**
+	 * 책 상자의 색. 합성 책등의 배경이고 책머리 양옆의 표지 두께에도 쓴다. 표지가 없거나 대표색을 아직 뽑지 못한 책은
+	 * 제목으로 고른 천 장정 색을 쓴다.
+	 */
 	function spineColor(book: ShelfBook): Rgb {
-		return (book.coverUrl && coverColors[book.coverUrl]) || DEFAULT_SPINE_COLOR;
+		return (book.coverUrl && coverColors[book.coverUrl]) || clothColor(book.title);
 	}
 
 	function isPulled(shelf: Shelf, book: ShelfBook): boolean {
@@ -154,10 +166,18 @@
 	}
 
 	function bookStyle(book: ShelfBook): string {
-		const style = `--thickness: ${spineWidthPx(book.thickness)}px`;
-		if (!isSynthetic(book)) return style;
 		const color = spineColor(book);
-		return `${style}; --book-color: rgb(${color.r} ${color.g} ${color.b}); --spine-text: ${textColorOn(color)}`;
+		return [
+			`--thickness: ${spineWidthPx(book.thickness)}px`,
+			`--height: ${bookHeightPx(book.height)}px`,
+			`--book-color: rgb(${color.r} ${color.g} ${color.b})`,
+			`--spine-text: ${textColorOn(color)}`,
+		].join("; ");
+	}
+
+	/** 책 버튼의 이름. 책장에는 진행률을 그리지 않으므로 화면 읽기 프로그램에는 이름으로 알린다. */
+	function bookLabel(book: ShelfBook): string {
+		return book.progress === undefined ? book.title : `${book.title}, ${Math.round(book.progress * 100)}% 읽음`;
 	}
 
 	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
@@ -172,7 +192,7 @@
 
 	/** 글자 배치 계산과 같은 치수를 CSS가 쓰도록 BOOK_BOX를 CSS 변수로 넘긴다. */
 	const boxStyle = [
-		`--height: ${BOOK_BOX.heightPx}px`,
+		`--max-height: ${MAX_BOOK_HEIGHT_PX}px`,
 		`--depth: ${BOOK_BOX.depthPx}px`,
 		`--spine-padding: ${BOOK_BOX.spinePaddingPx}px`,
 		`--title-share: ${BOOK_BOX.titleShare * 100}%`,
@@ -213,78 +233,83 @@
 		{#each shelves as shelf (shelfKey(shelf))}
 			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
-				<h3 class="armarium-shelf-label">{shelfLabel(shelf)} <span>{shelf.books.length}</span></h3>
-				<div class="armarium-shelf-row">
-					{#each shelf.books as book (book.path)}
-						{@const pulled = isPulled(shelf, book)}
-						<!-- 두께와 책등 색 변수를 자리에 두어 자리 폭과 책 상자가 같은 값을 읽는다. -->
-						<div class="armarium-book-slot" class:pulled style={bookStyle(book)} data-shelf={key} data-path={book.path}>
+				<!-- 선반을 감싼 오크 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->
+				<div class="armarium-shelf-bay">
+					<h3 class="armarium-shelf-label">{shelfLabel(shelf)} <span>{shelf.books.length}</span></h3>
+					<div class="armarium-shelf-board" aria-hidden="true"></div>
+					<div class="armarium-shelf-row">
+						{#each shelf.books as book (book.path)}
+							{@const pulled = isPulled(shelf, book)}
+							<!-- 두께, 높이, 책 색 변수를 자리에 두어 자리 폭과 책 상자, 그림자가 같은 값을 읽는다. -->
 							<div
-								class="armarium-book"
+								class="armarium-book-slot"
 								class:pulled
-								role="button"
-								tabindex="0"
-								aria-pressed={pulled}
-								title={book.title}
-								onclick={() => togglePulled(shelf, book)}
-								onkeydown={(event) => onBookKey(event, shelf, book)}
+								style={bookStyle(book)}
+								data-shelf={key}
+								data-path={book.path}
 							>
-								{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
-									{@const url = book.spine.url}
-									<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
-								{:else}
-									{@const layout = spineLayout({
-										title: book.title,
-										widthPx: spineWidthPx(book.thickness),
-										hasDetails: Boolean(book.authors),
-									})}
-									<div
-										class="face spine synthetic-spine"
-										class:with-details={!layout.titleOnly}
-										style={`font-size: ${layout.fontSizePx}px`}
-									>
-										<span class="spine-title">{book.title}</span>
-										{#if !layout.titleOnly && book.authors}
-											<span class="spine-author">{book.authors.join(", ")}</span>
+								<div
+									class="armarium-book"
+									class:pulled
+									role="button"
+									tabindex="0"
+									aria-pressed={pulled}
+									aria-label={bookLabel(book)}
+									title={book.title}
+									onclick={() => togglePulled(shelf, book)}
+									onkeydown={(event) => onBookKey(event, shelf, book)}
+								>
+									{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
+										{@const url = book.spine.url}
+										<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
+									{:else}
+										{@const layout = spineLayout({
+											title: book.title,
+											widthPx: spineWidthPx(book.thickness),
+											heightPx: bookHeightPx(book.height),
+											hasDetails: Boolean(book.authors),
+										})}
+										<div
+											class="face spine synthetic-spine"
+											class:with-details={!layout.titleOnly}
+											style={`font-size: ${layout.fontSizePx}px`}
+										>
+											<span class="spine-title">{book.title}</span>
+											{#if !layout.titleOnly && book.authors}
+												<span class="spine-author">{book.authors.join(", ")}</span>
+											{/if}
+										</div>
+									{/if}
+									<!-- 위에서 내려오는 빛과 둥근 책등의 음영. 실제 책등 이미지와 합성 책등에 같은 빛을 얹는다. -->
+									<div class="face spine-shade"></div>
+									<div class="face fore-edge"></div>
+									<!--
+										꽂힌 책도 비스듬히 돌아가 앞표지 면이 보이므로 표지 이미지를 받는다.
+										화면 밖 책장까지 한꺼번에 요청하지 않도록 lazy로 불러온다.
+									-->
+									<div class="face front-cover">
+										{#if book.coverUrl && !failedCovers[book.coverUrl]}
+											{@const url = book.coverUrl}
+											<img
+												class="cover-image"
+												src={url}
+												alt=""
+												loading="lazy"
+												onerror={() => (failedCovers[url] = true)}
+											/>
+										{:else if pulled}
+											<!-- 표지 이미지가 없거나 불러오지 못하면 빈 색 면 대신 제목을 보여 준다. -->
+											<span class="cover-title">{book.title}</span>
 										{/if}
 									</div>
-								{/if}
-								{#if book.progress !== undefined}
-									<div
-										class="face reading-progress"
-										style={`--progress: ${book.progress * 100}%`}
-										title={`${Math.round(book.progress * 100)}% 읽음`}
-									>
-										<div class="reading-progress-fill"></div>
-									</div>
-								{/if}
-								<div class="face fore-edge"></div>
-								<!--
-									꽂힌 책도 비스듬히 돌아가 앞표지 면이 보이므로 표지 이미지를 받는다.
-									화면 밖 책장까지 한꺼번에 요청하지 않도록 lazy로 불러온다.
-								-->
-								<div class="face front-cover">
-									{#if book.coverUrl && !failedCovers[book.coverUrl]}
-										{@const url = book.coverUrl}
-										<img
-											class="cover-image"
-											src={url}
-											alt=""
-											loading="lazy"
-											onerror={() => (failedCovers[url] = true)}
-										/>
-									{:else if pulled}
-										<!-- 표지 이미지가 없거나 불러오지 못하면 빈 색 면 대신 제목을 보여 준다. -->
-										<span class="cover-title">{book.title}</span>
-									{/if}
+									<div class="face back-cover"></div>
+									<div class="face top"></div>
 								</div>
-								<div class="face back-cover"></div>
-								<div class="face top"></div>
 							</div>
-						</div>
-					{:else}
-						<p class="armarium-shelf-empty">책이 없습니다</p>
-					{/each}
+						{:else}
+							<p class="armarium-shelf-empty">책이 없습니다</p>
+						{/each}
+					</div>
 				</div>
 				{#if placement === "below-shelf" && pulledBook && key === pulledShelfKey}
 					{@render detail(pulledBook, placement)}
@@ -313,7 +338,34 @@
 		display: flex;
 		min-height: 100%;
 	}
+	/*
+	 * 뉴욕 공립 도서관 로즈 열람실의 화이트 오크 책장을 본뜬 색이다(docs/research/2026-12-15-bookshelf-design.md).
+	 * 책장은 테마와 관계없이 같은 오크색인 물건으로 그리고, 선반 안쪽 그늘만 테마에 맞춰 바꾼다.
+	 */
 	.armarium-bookshelf {
+		--oak-light: #c98a4b;
+		--oak: #a8682e;
+		--oak-dark: #7a4520;
+		--oak-edge: #e0a867;
+		--brass-light: #e3c477;
+		--brass: #a87f2e;
+		--brass-dark: #6b5636;
+		--shelf-back-top: #2e190c;
+		--shelf-back-bottom: #4a2a16;
+		/* 오크 결. 가로 주파수를 낮춘 잡음이 나뭇결 줄무늬가 된다. 타일 하나를 모든 판재가 함께 쓴다. */
+		--oak-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+		--oak-grain-vertical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+		/* 천 장정의 올. 회색 잡음을 책 색 위에 soft-light로 얹어 밝은 색과 어두운 색 모두에 결이 보인다. */
+		--cloth-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='c' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+		/* 각 책을 보는 눈의 높이(선반 바닥에서). 가장 큰 책보다 높아서 책머리가 조금 보인다. */
+		--eye-height: calc(var(--max-height) + 70px);
+		/* 선반 판의 앞턱 두께와 책 뒤로 보이는 판 윗면의 깊이. */
+		--lip: 14px;
+		/* 책을 앞턱 끝에서 이만큼 안쪽에 세워 책 앞으로 판 윗면이 조금 보이게 한다. */
+		--setback: 5px;
+		--board-depth: 30px;
+		--rail: 30px;
+		--upright: 12px;
 		flex: 1 1 var(--shelves-min-width);
 		min-width: 0;
 		display: flex;
@@ -321,55 +373,172 @@
 		gap: var(--size-4-6);
 		padding: var(--size-4-4);
 	}
+	:global(.theme-dark) .armarium-bookshelf {
+		--shelf-back-top: #120904;
+		--shelf-back-bottom: #24130a;
+	}
 	.armarium-shelf-basis {
 		display: flex;
 		align-items: center;
 		gap: var(--size-4-2);
 		color: var(--text-muted);
 	}
+
+	/*
+	 * 오크 기둥과 윗단은 테두리 영역에, 그늘진 뒤판은 안쪽 영역에 칠한다. 안쪽 그림자는 테두리 안쪽에 생기므로
+	 * 윗단 밑과 기둥 옆에 지는 그늘이 된다.
+	 */
+	.armarium-shelf-bay {
+		position: relative;
+		border: var(--upright) solid transparent;
+		border-top-width: var(--rail);
+		border-bottom: 0;
+		border-radius: 3px 3px 0 0;
+		background:
+			radial-gradient(70% 55% at 50% 0%, rgb(255 196 120 / 0.2), transparent 70%) padding-box,
+			linear-gradient(180deg, var(--shelf-back-top), var(--shelf-back-bottom)) padding-box,
+			var(--oak-grain-vertical) 0 0 / 60px 240px border-box,
+			linear-gradient(90deg, var(--oak-dark), var(--oak) 1.5%, var(--oak-light) 50%, var(--oak) 98.5%, var(--oak-dark))
+				border-box;
+		box-shadow:
+			inset 0 14px 16px -8px rgb(0 0 0 / 0.75),
+			inset 8px 0 12px -8px rgb(0 0 0 / 0.6),
+			inset -8px 0 12px -8px rgb(0 0 0 / 0.6),
+			0 1px 0 var(--oak-dark);
+	}
+	/* 윗단에 붙은 놋쇠 이름판. */
 	.armarium-shelf-label {
-		margin: 0 0 var(--size-4-2);
+		position: absolute;
+		top: calc(var(--rail) * -1 + 5px);
+		left: var(--size-4-4);
+		margin: 0;
+		padding: 1px 10px;
+		border: 1px solid var(--brass-dark);
+		border-radius: 2px;
+		background: linear-gradient(180deg, var(--brass-light), var(--brass) 55%, #8a6522);
+		box-shadow:
+			inset 0 1px 0 rgb(255 245 210 / 0.6),
+			0 1px 2px rgb(0 0 0 / 0.45);
+		color: #2b1d0a;
+		font-size: var(--font-ui-smaller);
+		font-weight: 600;
+		line-height: 1.5;
+		letter-spacing: 0.04em;
+		text-shadow: 0 1px 0 rgb(255 240 200 / 0.45);
 	}
 	.armarium-shelf-label span {
-		color: var(--text-muted);
 		font-weight: normal;
+		opacity: 0.75;
 	}
-	/* 책이 많으면 선반을 가로로 스크롤한다. 3D 상자가 잘리지 않도록 위아래 여백을 둔다. */
+	/*
+	 * 선반 판. 맨 아래가 앞턱이고 그 위가 책 뒤로 비스듬히 보이는 판 윗면이다. 윗면은 앞쪽이 빛을 받아 밝고
+	 * 뒤판에 닿는 안쪽이 어둡다. 판이 아래 선반 위로 그림자를 떨군다.
+	 */
+	.armarium-shelf-board {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: calc(var(--lip) + var(--board-depth));
+		background:
+			linear-gradient(
+				180deg,
+				transparent calc(100% - var(--lip)),
+				var(--oak-edge) calc(100% - var(--lip)),
+				var(--oak-edge) calc(100% - var(--lip) + 1px),
+				transparent calc(100% - var(--lip) + 1px)
+			),
+			linear-gradient(
+				180deg,
+				rgb(0 0 0 / 0.55),
+				transparent calc(100% - var(--lip)),
+				transparent calc(100% - var(--lip) + 2px),
+				rgb(0 0 0 / 0.08) calc(100% - 4px),
+				rgb(0 0 0 / 0.35)
+			),
+			var(--oak-grain) 0 0 / 240px 60px,
+			linear-gradient(
+				180deg,
+				#6e4020,
+				var(--oak) calc(100% - var(--lip)),
+				var(--oak-light) calc(100% - var(--lip)),
+				var(--oak)
+			);
+		box-shadow: 0 6px 8px -4px rgb(20 10 0 / 0.55);
+	}
+	/* 책이 많으면 선반을 가로로 스크롤한다. 아래 여백에 선반 앞턱과 책 앞의 판 윗면이 비쳐 보인다. */
 	.armarium-shelf-row {
+		position: relative;
+		z-index: 0;
 		display: flex;
 		align-items: flex-end;
 		/* 상자를 rotateY(-10deg)로 돌리면 표지 면이 옆으로 약 21px(--depth 120px × sin 10°) 튀어나오므로 그보다 넓게 띄운다. */
 		gap: var(--size-4-6);
-		min-height: 200px;
-		padding: var(--size-4-4) var(--size-4-6) var(--size-4-2);
+		min-height: calc(var(--max-height) + var(--size-4-6));
+		padding: var(--size-4-6) var(--size-4-6) calc(var(--lip) + var(--setback));
 		overflow-x: auto;
 		overflow-y: hidden;
-		border-bottom: 6px solid var(--background-modifier-border);
 	}
 	.armarium-shelf-empty {
 		align-self: center;
 		color: var(--text-faint);
 	}
+	.armarium-shelf-row > .armarium-shelf-empty {
+		color: rgb(255 235 205 / 0.55);
+	}
 
 	/*
 	 * 꺼낸 책이 표지를 정면으로 돌리면 표지 폭만큼 자리를 차지한다. 자리를 넓혀 이웃한 책을 옆으로 밀어내므로
 	 * 꺼낸 책이 이웃 책과 겹치거나 앞뒤 순서를 따질 일이 없다.
+	 *
+	 * 자리마다 눈의 위치를 정한다. 눈은 책 가운데 위, 선반 바닥에서 --eye-height 높이에 있어 책머리가 조금 보이고
+	 * 책 뒤쪽 모서리가 판 윗면을 따라 올라가 보인다. 자리는 책 높이만큼이라 눈 높이를 자리 위쪽에서 잰다.
 	 */
 	.armarium-book-slot {
-		--book-color: var(--color-accent);
+		position: relative;
 		flex: none;
 		display: flex;
 		justify-content: center;
 		width: var(--thickness);
+		height: var(--height);
+		perspective: 1000px;
+		perspective-origin: 50% calc(var(--height) - var(--eye-height));
 		transition: width 0.4s ease;
 	}
 	.armarium-book-slot.pulled {
 		width: max(var(--thickness), var(--depth));
 	}
+	/*
+	 * 바닥 그림자. 위 앞쪽에서 오는 빛을 받아 책 밑동 둘레에 짙은 접촉 그림자가 지고, 앞표지 쪽으로 옅은 그림자가 번진다.
+	 * 흐림 필터 대신 그라디언트로 그려 책이 많아도 스크롤이 무겁지 않다. 책보다 먼저 그려 책 밑에 깔린다.
+	 */
+	.armarium-book-slot::before {
+		content: "";
+		position: absolute;
+		left: -6px;
+		right: -26px;
+		bottom: -3px;
+		height: 22px;
+		background:
+			radial-gradient(closest-side at 40% 85%, rgb(10 5 0 / 0.7), rgb(10 5 0 / 0.3) 55%, transparent),
+			radial-gradient(farthest-side at 55% 70%, rgb(10 5 0 / 0.25), transparent);
+		pointer-events: none;
+		transition:
+			left 0.4s ease,
+			right 0.4s ease;
+	}
+	.armarium-book-slot.pulled::before {
+		left: -12px;
+		right: -12px;
+		bottom: -8px;
+		height: 30px;
+		opacity: 0.8;
+	}
 
 	/*
 	 * 면 다섯 개짜리 상자. x축이 두께, y축이 높이, z축이 표지 폭이고 책등이 화면 쪽(z+)을 본다.
-	 * 각 책이 자기 perspective를 가져서 스크롤 위치와 관계없이 같은 모습으로 보인다.
+	 * 상자를 표지 폭의 절반만큼 뒤로 밀어 책등이 자리 면(z=0)에 놓인다. 그래야 책등이 원근으로 커지지 않고
+	 * 책등 아래 모서리가 선반 바닥선에 닿는다.
 	 */
 	.armarium-book {
 		flex: none;
@@ -378,7 +547,7 @@
 		height: var(--height);
 		transform-style: preserve-3d;
 		/* 음수 각도라야 오른쪽(x+)의 앞표지가 보인다. 양수로 돌리면 왼쪽의 뒤표지가 보인다. */
-		transform: perspective(800px) translateY(0) translateZ(0) rotateX(-6deg) rotateY(-10deg);
+		transform: translateY(0) translateZ(calc(var(--depth) / -2)) rotateY(-10deg);
 		/* 꺼낸 모습과 함수 목록을 맞춰야 회전이 중간 각도를 거쳐 자연스럽게 움직인다. */
 		transition: transform 0.4s ease;
 		cursor: pointer;
@@ -388,7 +557,15 @@
 	 * 앞으로 당긴 만큼 원근으로 커지므로 선반 위아래 여백에 잘리지 않을 만큼만 당긴다.
 	 */
 	.armarium-book.pulled {
-		transform: perspective(800px) translateY(-8px) translateZ(30px) rotateX(-6deg) rotateY(-75deg);
+		transform: translateY(-10px) translateZ(calc(var(--depth) / -2 + 40px)) rotateY(-75deg);
+	}
+	.armarium-book:focus-visible {
+		outline: none;
+	}
+	.armarium-book:focus-visible .spine-shade {
+		box-shadow:
+			inset 0 0 0 2px var(--interactive-accent),
+			0 0 0 1px var(--interactive-accent);
 	}
 	.armarium-book.pulled .front-cover {
 		filter: none;
@@ -412,6 +589,7 @@
 		background: var(--book-color);
 	}
 	.spine,
+	.spine-shade,
 	.fore-edge {
 		width: var(--thickness);
 		height: var(--height);
@@ -419,17 +597,60 @@
 	.spine {
 		transform: translateZ(calc(var(--depth) / 2));
 	}
-	/* 위에서부터 제목과 저자를 세로로 잇는다. 넘치는 글자는 말줄임표로 자른다. */
+	/*
+	 * 둥근 책등이 위에서 빛을 받은 모습. 양 가장자리는 표지와 이어지는 홈이라 어둡고 왼쪽 3할쯤에 빛이 맺힌다.
+	 * 위는 따뜻한 빛을 받고 아래로 갈수록 어두워진다. 책등보다 조금 앞에 띄워 책등과 겹쳐 깜박이지 않게 한다.
+	 */
+	.spine-shade {
+		background:
+			linear-gradient(
+				90deg,
+				rgb(0 0 0 / 0.32),
+				rgb(0 0 0 / 0.08) 10%,
+				rgb(255 255 255 / 0.1) 28%,
+				rgb(255 255 255 / 0.02) 50%,
+				rgb(0 0 0 / 0.06) 80%,
+				rgb(0 0 0 / 0.3)
+			),
+			linear-gradient(180deg, rgb(255 228 185 / 0.16), transparent 22%, transparent 65%, rgb(0 0 0 / 0.26));
+		transform: translateZ(calc(var(--depth) / 2 + 0.5px));
+		pointer-events: none;
+	}
+	/*
+	 * 천 장정 합성 책등. 제목은 위, 저자는 아래에 두고(kellygrass/livres), 위아래 끝에 옛 장정처럼 가는 줄 두 개를 두른다.
+	 * 넘치는 글자는 말줄임표로 자른다.
+	 */
 	.synthetic-spine {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		justify-content: space-between;
 		gap: 6px;
 		padding: var(--spine-padding) 0;
 		/* 아주 얇은 책등에서는 최소 글자 크기가 폭보다 넓을 수 있어 옆으로 넘친 글자를 자른다. */
 		overflow: hidden;
 		color: var(--spine-text);
 		line-height: 1;
+		background:
+			var(--cloth-grain) 0 0 / 96px 96px,
+			var(--book-color);
+		background-blend-mode: soft-light, normal;
+	}
+	.synthetic-spine::before,
+	.synthetic-spine::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 2px;
+		border-block: 1px solid currentColor;
+		opacity: 0.4;
+	}
+	.synthetic-spine::before {
+		top: 2px;
+	}
+	.synthetic-spine::after {
+		bottom: 2px;
 	}
 	/* 실제 책등 이미지는 비율과 관계없이 책 두께와 높이에 맞춰 늘린다. */
 	.spine-image {
@@ -450,32 +671,24 @@
 	.spine-title {
 		flex-shrink: 0;
 		max-height: 100%;
-		font-weight: 600;
+		font-weight: 700;
 	}
 	.with-details .spine-title {
 		max-height: var(--title-share);
 	}
-	/* 저자는 제목이 쓰고 남은 자리를 쓴다. */
+	/* 저자는 제목이 쓰고 남은 자리를 쓴다. 제목보다 작고 옅게, 자간을 조금 벌려 쓴다. */
 	.spine-author {
 		font-size: max(var(--min-font), calc(1em - 2px));
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		opacity: 0.78;
 	}
-	/* 얇은 책에서도 보이도록 책등 왼쪽 가장자리에 세로로 놓고 아래에서부터 채운다. 책등보다 1px 앞에 띄워 가려지지 않게 한다. */
-	.reading-progress {
-		width: 4px;
-		height: var(--height);
-		display: flex;
-		align-items: flex-end;
-		background: rgb(0 0 0 / 0.35);
-		transform: translateZ(calc(var(--depth) / 2 + 1px));
-	}
-	.reading-progress-fill {
-		width: 100%;
-		height: var(--progress);
-		background: var(--color-accent);
-	}
+	/* 책배. 종이를 겹친 줄무늬에 양옆 표지 두께를 두른다. */
 	.fore-edge {
 		transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
-		background: var(--color-base-20);
+		background:
+			linear-gradient(90deg, var(--book-color) 0 1.5px, transparent 1.5px calc(100% - 1.5px), var(--book-color) 0),
+			repeating-linear-gradient(90deg, #f1eadb 0 1px, #ddd2bc 1px 2px);
 	}
 	.front-cover,
 	.back-cover {
@@ -487,14 +700,34 @@
 	.front-cover {
 		transform: rotateY(90deg) translateZ(calc(var(--thickness) / 2));
 	}
+	/* 꺼내 펼친 표지에서 책등 쪽 접히는 자리의 홈. */
+	.front-cover::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			90deg,
+			rgb(0 0 0 / 0.3),
+			rgb(0 0 0 / 0.05) 4%,
+			rgb(255 255 255 / 0.12) 6%,
+			transparent 10%,
+			transparent 85%,
+			rgb(0 0 0 / 0.12)
+		);
+		pointer-events: none;
+	}
 	.back-cover {
 		transform: rotateY(-90deg) translateZ(calc(var(--thickness) / 2));
 	}
+	/* 책머리. 위에서 내려다보면 종이 단면이 보이고 양옆에 표지 두께가 보인다. */
 	.top {
 		top: calc((var(--height) - var(--depth)) / 2);
 		width: var(--thickness);
 		height: var(--depth);
 		transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
-		background: var(--color-base-30);
+		background:
+			linear-gradient(90deg, var(--book-color) 0 1.5px, transparent 1.5px calc(100% - 1.5px), var(--book-color) 0),
+			linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 40%),
+			repeating-linear-gradient(90deg, #f4eee1 0 1px, #e2d8c4 1px 2px);
 	}
 </style>
