@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte";
 	import { PAGE, type Quote } from "../core/armarium";
 	import type { DetailDrafts } from "./detail-drafts";
 	import Icon from "./Icon.svelte";
@@ -27,6 +28,18 @@
 	/** 사용자가 버튼으로 입력란을 열었는지. 이때만 입력란에 초점을 옮긴다. */
 	let openedByUser = $state(false);
 	let adding = $state(false);
+	/**
+	 * 방금 추가한 인용문. 책장은 책 노트의 modify 이벤트를 받아 조금 늦게 다시 그려지므로, 새 목록을 받을 때까지
+	 * 목록 끝에 붙여 보여 줘 추가 직후 빈 목록이나 이전 목록이 잠깐 보이지 않게 한다.
+	 */
+	let justAdded = $state<Quote[]>([]);
+	const shown = $derived([...quotes, ...justAdded]);
+
+	// 새 목록을 받으면 방금 추가한 인용문 대신 받은 목록을 보여 준다.
+	$effect(() => {
+		void quotes;
+		justAdded = [];
+	});
 
 	function keep() {
 		drafts.keepQuote(path, { text, page });
@@ -37,12 +50,24 @@
 		open = true;
 	}
 
+	let root = $state<HTMLElement | undefined>();
+
+	/**
+	 * 입력란을 닫는다. 초점이 있던 입력란이 사라지면 초점이 패널 밖으로 빠져 Esc로 책을 돌려놓지 못하므로,
+	 * 다시 나타난 인용문 추가 버튼으로 초점을 옮긴다.
+	 */
+	async function close() {
+		open = false;
+		await tick();
+		root?.querySelector<HTMLButtonElement>(".armarium-section-head button")?.focus();
+	}
+
 	/** 쓰던 인용문을 버리고 입력란을 닫는다. */
-	function cancel() {
+	async function cancel() {
 		text = "";
 		page = null;
 		keep();
-		open = false;
+		await close();
 	}
 
 	async function add(event: SubmitEvent) {
@@ -56,9 +81,10 @@
 		);
 		// 저장소의 초안은 addQuote가 비웠으므로 입력란만 비우고 닫는다.
 		if (added) {
+			justAdded = [...justAdded, { text: quote.text.trim(), page: quote.page }];
 			text = "";
 			page = null;
-			open = false;
+			await close();
 		}
 	}
 
@@ -67,10 +93,10 @@
 	}
 </script>
 
-<div class="armarium-quotes">
+<div class="armarium-quotes" bind:this={root}>
 	<div class="armarium-section-head">
 		<h4 id={labelId}>
-			인용문{#if quotes.length > 0}<span class="armarium-quote-count">{quotes.length}</span>{/if}
+			인용문{#if shown.length > 0}<span class="armarium-quote-count">{shown.length}</span>{/if}
 		</h4>
 		{#if onAdd && !open}
 			<button type="button" class="clickable-icon armarium-icon-button" aria-label="인용문 추가" onclick={openForm}>
@@ -103,9 +129,9 @@
 			</div>
 		</form>
 	{/if}
-	{#if quotes.length > 0}
+	{#if shown.length > 0}
 		<ul>
-			{#each quotes as quote, index (index)}
+			{#each shown as quote, index (index)}
 				<li>
 					<blockquote>{quote.text}</blockquote>
 					{#if quote.page !== undefined}<span class="armarium-quote-page">p. {quote.page}</span>{/if}

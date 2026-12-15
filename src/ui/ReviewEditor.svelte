@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte";
 	import type { DetailDrafts } from "./detail-drafts";
 	import Icon from "./Icon.svelte";
 	import { whileBusy } from "./while-busy";
@@ -39,6 +40,18 @@
 		justSaved = undefined;
 	});
 
+	let root = $state<HTMLElement | undefined>();
+
+	/**
+	 * 입력란을 닫는다. 초점이 있던 입력란이 사라지면 초점이 패널 밖으로 빠져 Esc로 책을 돌려놓지 못하므로,
+	 * 다시 나타난 연필 버튼이나 리뷰 쓰기 버튼으로 초점을 옮긴다.
+	 */
+	async function close() {
+		editing = false;
+		await tick();
+		root?.querySelector<HTMLButtonElement>("button")?.focus();
+	}
+
 	function type(text: string) {
 		draft = text;
 		drafts.keepReview(path, text, review);
@@ -50,9 +63,9 @@
 	}
 
 	/** 쓰던 글을 버리고 저장된 리뷰로 돌아간다. */
-	function cancel() {
+	async function cancel() {
 		type(review ?? "");
-		editing = false;
+		await close();
 	}
 
 	async function save() {
@@ -63,7 +76,7 @@
 		);
 		if (saved) {
 			justSaved = text;
-			editing = false;
+			await close();
 		}
 	}
 
@@ -73,7 +86,7 @@
 	}
 </script>
 
-<div class="armarium-review">
+<div class="armarium-review" bind:this={root}>
 	<div class="armarium-section-head">
 		<h4 id={labelId}>리뷰</h4>
 		{#if onSave && !editing && shown}

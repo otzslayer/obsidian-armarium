@@ -25,6 +25,7 @@
 		type ReadingRecord,
 		type ReadingStatus,
 	} from "../core/armarium";
+	import { tick } from "svelte";
 	import { readingActionsOf, splitReadings } from "./detail-panel";
 	import Icon from "./Icon.svelte";
 	import QuoteSection from "./QuoteSection.svelte";
@@ -103,21 +104,30 @@
 		if (applied) waiting = before;
 	}
 
-	/** 진행률 옆에서 여는 현재 쪽수 입력란. 다른 책을 꺼내거나 독서 상태가 바뀌면 닫는다. */
-	let pageOpen = $state(false);
+	/**
+	 * 진행률 옆에서 여는 현재 쪽수 입력란을 연 책과 그때의 독서 상태. 책장은 책 노트가 바뀔 때마다 같은 책을 새
+	 * 객체로 넘기므로, 객체가 아니라 경로와 상태를 견줘 다른 책을 꺼내거나 독서 상태가 바뀌었을 때만 닫는다.
+	 */
+	let pageFor = $state<{ path: string; status: ReadingStatus } | undefined>();
+	const pageOpen = $derived(pageFor?.path === book.path && pageFor.status === book.status);
 	let page = $state<number | null>(null);
 	let savingPage = $state(false);
 	const canRecordPage = $derived(onSaveCurrentPage !== undefined && canSaveCurrentPage(book.status));
-
-	$effect(() => {
-		void book.path;
-		void book.status;
-		pageOpen = false;
-	});
+	let pageButton = $state<HTMLButtonElement | undefined>();
 
 	function openPage() {
 		page = null;
-		pageOpen = true;
+		pageFor = { path: book.path, status: book.status };
+	}
+
+	/**
+	 * 입력란을 닫는다. 초점이 있던 입력란이 사라지면 초점이 패널 밖으로 빠져 Esc로 책을 돌려놓지 못하므로,
+	 * 다시 나타난 쪽수 기록 버튼으로 초점을 옮긴다.
+	 */
+	async function closePage() {
+		pageFor = undefined;
+		await tick();
+		pageButton?.focus();
 	}
 
 	async function savePage(event: SubmitEvent) {
@@ -128,7 +138,7 @@
 			(busy) => (savingPage = busy),
 			async () => (await onSaveCurrentPage?.(book.path, value)) ?? false,
 		);
-		if (saved) pageOpen = false;
+		if (saved) await closePage();
 	}
 
 	function focusOnMount(node: HTMLInputElement) {
@@ -167,10 +177,13 @@
 				{/if}
 				<div class="armarium-now-progress-line">
 					<span id="{id}-progress">
-						{book.progress !== undefined ? progressLabel(book.progress) : "쪽수 기록 없음"}
+						<!-- 진행률은 책 노트에 현재 쪽수와 책의 쪽수가 모두 있어야 계산한다. -->
+						{book.progress !== undefined ? progressLabel(book.progress) : "진행률 없음"}
 					</span>
 					{#if canRecordPage && !pageOpen}
-						<button type="button" class="armarium-link-button" onclick={openPage}>쪽수 기록</button>
+						<button type="button" class="armarium-link-button" bind:this={pageButton} onclick={openPage}>
+							쪽수 기록
+						</button>
 					{/if}
 				</div>
 				{#if pageOpen}
@@ -179,7 +192,7 @@
 							현재 쪽수
 							<input type="number" min={PAGE.min} step={PAGE.step} bind:value={page} required use:focusOnMount />
 						</label>
-						<button type="button" class="armarium-quiet-button" onclick={() => (pageOpen = false)}>취소</button>
+						<button type="button" class="armarium-quiet-button" onclick={closePage}>취소</button>
 						<button type="submit" class="mod-cta" disabled={savingPage || page === null}>저장</button>
 					</form>
 				{/if}
