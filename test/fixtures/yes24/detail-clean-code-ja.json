@@ -1,0 +1,60 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=7670500&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:12+09:00",
+			"query": "?searchType=ItemId&query=7670500&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 7670500,
+				"title": "Clean Code アジャイルソフトウェア達人の技",
+				"subTitle": "",
+				"author": "Robert C.Martin 著 花井志生 역",
+				"goodsType": "직수입일서",
+				"goodsSortNm": "외국도서-일본도서-컴퓨터-기타",
+				"adultYn": "N",
+				"publisher": "アスキ-.メディアワ-クス",
+				"isbn10": "4048676881",
+				"isbn13": "9784048676885",
+				"shopPrice": 53380.0,
+				"salePrice": 48040.0,
+				"publishDate": "20090501",
+				"itemStatus": "판매중",
+				"yesPoint": 0,
+				"salePoint": 0,
+				"fixedBookPriceYn": "N",
+				"originalTitle": "Clean code",
+				"originalTranslation": "번역서",
+				"pages": 527,
+				"weight": null,
+				"width": null,
+				"length": 240,
+				"height": null,
+				"itemFormat": null,
+				"starScore": 0,
+				"cover": "https://image.yes24.com/goods/7670500/L",
+				"sideCover": "https://image.yes24.com/goods/7670500/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/7670500/BACK/L",
+				"link": "https://www.yes24.com/product/goods/7670500",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/7670500",
+				"upDown": null,
+				"ebookId": null,
+				"eBookLink": null,
+				"contentDetail": null,
+				"series": []
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

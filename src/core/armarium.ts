@@ -1,3 +1,4 @@
+import type { BookCandidate, MetadataSourcePort, SourceBook } from "./metadata-source";
 import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
 const BOOK_FOLDER = "armarium";
@@ -17,17 +18,27 @@ export function hasReadingDates(status: ReadingStatus): boolean {
 	return status !== "want-to-read";
 }
 
-export interface ManualBookInput {
+/** 등록할 때 고르는 독서 상태와 지금 회차의 날짜. */
+export interface ReadingInput {
+	status: ReadingStatus;
+	startDate?: string;
+	endDate?: string;
+}
+
+export interface ManualBookInput extends ReadingInput {
 	title: string;
 	authors: string[];
 	publisher: string;
 	publishedDate: string;
 	pages?: number;
 	isbn?: string;
-	status: ReadingStatus;
-	startDate?: string;
-	endDate?: string;
 }
+
+/** 책 노트에 남기는 책 정보. 직접 입력과 출처 등록이 같은 속성 이름을 쓰도록 한곳에서 속성으로 바꾼다. */
+type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "publishedDate" | "pages" | "isbn"> &
+	Partial<
+		Pick<SourceBook, "subtitle" | "translators" | "language" | "originalTitle" | "description" | "toc" | "category">
+	> & { yes24Id?: string; coverUrl?: string };
 
 export type RegisterResult =
 	| { ok: true; path: string }
@@ -58,8 +69,14 @@ export interface Shelf {
 
 export interface ArmariumDeps {
 	vault: VaultPort;
+	source: MetadataSourcePort;
 	/** 오늘 날짜를 로컬 기준 YYYY-MM-DD로 돌려준다. */
 	today: () => string;
+}
+
+/** YES24 약관은 데이터를 보여 주는 곳에 출처와 상품 상세 페이지 링크를 함께 요구한다. */
+function yes24Attribution(link: string): string {
+	return `## 출처\n\n도서 정보 제공: [예스24](${link})\n`;
 }
 
 /** 하이픈과 공백을 빼고 체크 숫자 x를 대문자로 바꾼다. 비어 있으면 빈 문자열을 돌려준다. */
@@ -103,31 +120,65 @@ export class Armarium {
 	constructor(private readonly deps: ArmariumDeps) {}
 
 	async registerBook(input: ManualBookInput): Promise<RegisterResult> {
-		if (!toFileName(input.title)) return { ok: false, reason: "invalid-title" };
+		return this.createBookNote(input, input, QUOTE_SECTION);
+	}
 
-		const isbn = normalizeIsbn(input.isbn);
+	async searchBooks(query: string): Promise<BookCandidate[]> {
+		const trimmed = query.trim();
+		return trimmed ? this.deps.source.search(trimmed) : [];
+	}
+
+	/** 검색 결과에서 고른 판본을 상세 조회해 책 노트로 만든다. */
+	async registerFromSource(sourceId: string, reading: ReadingInput): Promise<RegisterResult> {
+		const book = await this.deps.source.detail(sourceId);
+		// YES24 응답을 쓴 책 노트에만 YES24 상품 번호와 출처 표기를 남긴다(ADR-0001).
+		const fromYes24 = book.source === "yes24";
+		return this.createBookNote(
+			{ ...book, yes24Id: fromYes24 ? book.sourceId : undefined },
+			reading,
+			fromYes24 ? `${QUOTE_SECTION}\n${yes24Attribution(book.link)}` : QUOTE_SECTION,
+		);
+	}
+
+	private async createBookNote(book: BookFields, reading: ReadingInput, body: string): Promise<RegisterResult> {
+		if (!toFileName(book.title)) return { ok: false, reason: "invalid-title" };
+
+		const isbn = normalizeIsbn(book.isbn);
 		if (isbn) {
 			const existing = await this.findByIsbn(isbn);
 			if (existing) return { ok: false, reason: "duplicate-isbn", existingPath: existing };
 		}
 
 		// 제목 말고는 비워 둘 수 있다. 빈 값은 속성을 만들지 않아 아직 모르는 정보로 남긴다.
-		const authors = input.authors.map((a) => a.trim()).filter(Boolean);
-		const path = await this.availableNotePath(input.title, authors);
-		const frontmatter: Frontmatter = { title: input.title };
+		const authors = book.authors.map((a) => a.trim()).filter(Boolean);
+		const translators = (book.translators ?? []).map((t) => t.trim()).filter(Boolean);
+		const path = await this.availableNotePath(book.title, authors);
+		const frontmatter: Frontmatter = { title: book.title };
+		const text = (key: string, value: string | undefined) => {
+			if (value?.trim()) frontmatter[key] = value.trim();
+		};
+		text("subtitle", book.subtitle);
 		if (authors.length > 0) frontmatter.author = authors;
-		if (input.publisher.trim()) frontmatter.publisher = input.publisher.trim();
-		if (input.publishedDate.trim()) frontmatter.published_date = input.publishedDate.trim();
-		if (input.pages !== undefined) frontmatter.pages = input.pages;
+		if (translators.length > 0) frontmatter.translator = translators;
+		text("publisher", book.publisher);
+		text("published_date", book.publishedDate);
+		if (book.pages !== undefined) frontmatter.pages = book.pages;
 		if (isbn) frontmatter.isbn = isbn;
-		frontmatter.status = input.status;
+		text("language", book.language);
+		text("original_title", book.originalTitle);
+		text("description", book.description);
+		text("toc", book.toc);
+		text("category", book.category);
+		text("yes24_id", book.yes24Id);
+		text("cover", book.coverUrl);
+		frontmatter.status = reading.status;
 		// 빈 날짜는 기억나지 않는 날짜로 보고 속성을 만들지 않는다.
-		if (hasReadingDates(input.status)) {
-			if (input.startDate) frontmatter.start_date = input.startDate;
-			if (input.endDate) frontmatter.end_date = input.endDate;
+		if (hasReadingDates(reading.status)) {
+			if (reading.startDate) frontmatter.start_date = reading.startDate;
+			if (reading.endDate) frontmatter.end_date = reading.endDate;
 		}
 		frontmatter.created = this.deps.today();
-		await this.deps.vault.createNote(path, frontmatter, QUOTE_SECTION);
+		await this.deps.vault.createNote(path, frontmatter, body);
 		return { ok: true, path };
 	}
 

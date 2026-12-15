@@ -16,6 +16,9 @@ interface Command {
 const commands: Command[] = [];
 const viewCreators = new Map<string, (leaf: unknown) => FakeItemView>();
 const ribbonTitles: string[] = [];
+const notices: string[] = [];
+const secrets = new Map<string, string>();
+let pluginData: unknown = null;
 
 /** 책장 화면이 읽을 가짜 볼트. 파일 내용은 frontmatter를 JSON으로 적은 문자열이다. */
 const bookFiles = [
@@ -33,6 +36,7 @@ const fakeApp = {
 		on: () => ({}),
 	},
 	workspace: { onLayoutReady: (callback: () => void) => callback() },
+	secretStorage: { getSecret: (id: string) => secrets.get(id) ?? null },
 };
 
 class FakeModal {
@@ -74,10 +78,25 @@ const fakeObsidian = {
 		addRibbonIcon(_icon: string, title: string) {
 			ribbonTitles.push(title);
 		}
+		addSettingTab() {}
+		async loadData() {
+			return pluginData;
+		}
+		async saveData() {}
+	},
+	PluginSettingTab: class {},
+	Setting: class {},
+	SecretComponent: class {},
+	requestUrl: async () => {
+		throw new Error("스모크 시험은 네트워크를 쓰지 않습니다.");
 	},
 	Modal: FakeModal,
 	ItemView: FakeItemView,
-	Notice: class {},
+	Notice: class {
+		constructor(message: string) {
+			notices.push(message);
+		}
+	},
 	debounce: (fn: () => void) => Object.assign(fn, { cancel() {}, run() {} }),
 	normalizePath: (path: string) => path,
 	stringifyYaml: () => "",
@@ -104,6 +123,12 @@ function dateInputCount(): number {
 	return document.querySelectorAll('input[type="date"]').length;
 }
 
+function runCommand(id: string): void {
+	const command = commands.find((c) => c.id === id);
+	if (!command) throw new Error(`명령이 없습니다: ${id}`);
+	command.callback();
+}
+
 function chooseStatus(select: HTMLSelectElement, value: string): void {
 	select.value = value;
 	select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -112,12 +137,14 @@ function chooseStatus(select: HTMLSelectElement, value: string): void {
 describe("빌드한 플러그인 번들", () => {
 	beforeAll(async () => {
 		if (!existsSync(BUNDLE)) throw new Error("main.js가 없습니다. npm run build를 먼저 실행하세요.");
+		pluginData = { yes24SecretName: "yes24" };
 		const Plugin = loadBundle().default;
 		await new Plugin(fakeApp).onload();
 	});
 
-	it("책 직접 등록과 책장 열기 명령, 책장 열기 리본 아이콘을 등록한다", () => {
+	it("책 검색, 책 직접 등록, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
+			{ id: "search-and-register-book", name: "책 검색해서 등록" },
 			{ id: "register-book-manually", name: "책 직접 등록" },
 			{ id: "open-bookshelf", name: "책장 열기" },
 		]);
@@ -138,7 +165,7 @@ describe("빌드한 플러그인 번들", () => {
 	});
 
 	it("등록 창은 읽고 싶음으로 열리고 읽는 중을 고르면 날짜 입력란이 나타난다", async () => {
-		commands[0].callback();
+		runCommand("register-book-manually");
 		await settle();
 		const select = document.querySelector("select");
 		if (!select) throw new Error("독서 상태 선택 상자가 없습니다.");
@@ -153,5 +180,26 @@ describe("빌드한 플러그인 번들", () => {
 		chooseStatus(select, "want-to-read");
 		await settle();
 		expect(dateInputCount()).toBe(0);
+	});
+
+	it("YES24 키가 없으면 검색 창 대신 키가 필요하다는 알림을 띄운다", async () => {
+		document.body.replaceChildren();
+		secrets.clear();
+
+		runCommand("search-and-register-book");
+		await settle();
+
+		expect(notices[notices.length - 1]).toContain("YES24 API 키");
+		expect(document.querySelector('input[type="search"]')).toBeNull();
+	});
+
+	it("YES24 키가 있으면 검색 창을 연다", async () => {
+		document.body.replaceChildren();
+		secrets.set("yes24", "test-key");
+
+		runCommand("search-and-register-book");
+		await settle();
+
+		expect(document.querySelector('input[type="search"]')).not.toBeNull();
 	});
 });

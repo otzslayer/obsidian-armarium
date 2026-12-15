@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=5836570&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:14+09:00",
+			"query": "?searchType=ItemId&query=5836570&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 5836570,
+				"title": "만화 세계사 넓게 보기 1~15권 세트",
+				"subTitle": "",
+				"author": "이현세 만화/강주현,전영신,김기정 글/정하현,구학서 등 감수",
+				"goodsType": "도서",
+				"goodsSortNm": "국내도서-어린이",
+				"adultYn": "N",
+				"publisher": "녹색지팡이",
+				"isbn10": "8994780246",
+				"isbn13": "9788994780245",
+				"shopPrice": 162000.0,
+				"salePrice": 145800.0,
+				"publishDate": "20111015",
+				"itemStatus": "판매중",
+				"yesPoint": 8100,
+				"salePoint": 228,
+				"fixedBookPriceYn": "Y",
+				"originalTitle": "",
+				"originalTranslation": "",
+				"pages": 3200,
+				"weight": 0,
+				"width": 202,
+				"length": 269,
+				"height": 199,
+				"itemFormat": null,
+				"starScore": 10,
+				"cover": "https://image.yes24.com/goods/5836570/L",
+				"sideCover": "https://image.yes24.com/goods/5836570/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/5836570/BACK/L",
+				"link": "https://www.yes24.com/product/goods/5836570",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/5836570",
+				"upDown": null,
+				"ebookId": null,
+				"eBookLink": null,
+				"contentDetail": {
+					"bookIntroduction": "『만화 세계사 넓게 보기』는 현시대의 요구에 부응해 어린이들이 세계 각국의 역사뿐 아니라 국제 질서의 흐름까지 쉽게 이해하면서 열린 마음을 가질 수 있게 만든 책입니다. 한국 만화계의 거장 이현세가 그린 이 책은 이미 『만화 한국사 바로 보기』를 통해 어린이들에게 친숙한 까치, 엄지, 두산, 동탁 네 주인공이 어린이 독자들을 역사의 현장으로 이끕니다. 주인공들이 역사 체험 대결을 벌이면서 어린이들은 역사에 더 큰 관심과 흥미를 가지고 책을 읽을 수 있습니다.",
+					"bookSummary": null,
+					"tableOfContents": "1권 문명의 새벽\r\n2권 고대 국가와 세계 종교\r\n3권 동아시아 문화권의 형성\r\n4권 고대 그리스와 로마\r\n5권 중세 유럽과 십자군 전쟁\r\n6권 아시아의 확대와 동서 교류\r\n7권 아시아 전통 사회의 성장\r\n8권 르네상스와 산업 혁명\r\n9권 아메리카의 수난과 발전\r\n10권 유럽 민족 국가와 시민 사회\r\n11권 아시아의 근대화와 민족 운동\r\n12권 제국주의와 세계 대전\r\n13권 일어서는 아프리카\r\n14권 현대 세계의 변화와 발전\r\n15권 세계의 오늘과 내일"
+				},
+				"series": []
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

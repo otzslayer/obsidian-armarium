@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=1953816&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:13+09:00",
+			"query": "?searchType=ItemId&query=1953816&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 1953816,
+				"title": "틀려도 괜찮아",
+				"subTitle": "",
+				"author": "마키타 신지 글/하세가와 토모코 그림/유문조 옮김",
+				"goodsType": "도서",
+				"goodsSortNm": "국내도서-유아",
+				"adultYn": "N",
+				"publisher": "토토북",
+				"isbn10": "8990611261",
+				"isbn13": "9788990611260",
+				"shopPrice": 15000.0,
+				"salePrice": 13500.0,
+				"publishDate": "20060210",
+				"itemStatus": "판매중",
+				"yesPoint": 750,
+				"salePoint": 43221,
+				"fixedBookPriceYn": "Y",
+				"originalTitle": "敎室はまちがうところだ",
+				"originalTranslation": "원제",
+				"pages": 32,
+				"weight": 385,
+				"width": 208,
+				"length": 246,
+				"height": 15,
+				"itemFormat": "양장",
+				"starScore": 9.4,
+				"cover": "https://image.yes24.com/goods/1953816/L",
+				"sideCover": "https://image.yes24.com/goods/1953816/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/1953816/BACK/L",
+				"link": "https://www.yes24.com/product/goods/1953816",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/1953816",
+				"upDown": null,
+				"ebookId": null,
+				"eBookLink": null,
+				"contentDetail": {
+					"bookIntroduction": "한국간행물윤리위원회 선정 필독도서\r\n아침독서신문 추천도서\r\n\r\n'틀리는 건 당연해, 마음 놓고 틀려도 돼!'\r\n\r\n초등학교 1학년 신입생이 있습니다. 집에서는 이야기도 잘 하고, 유치원에서 발표도 곧잘 하던 아이지만, 낯선 친구들과 낯선 선생님 앞에서는 쑥쓰러워 몸을 뒤로만 뺍니다. 게다가 집이나 유치원보다 경직된 교실의 분위기는 아이를 주눅 들게 하여 알고 있는 것도 발표할 수 없게 만듭니다. \r\n\r\n이 책은 아이들에게 틀린 답이라도 자신있게 말해가며 정답을 얻어갈 수 있다는 것을 알려주는 책입니다. 멋지게 대답하고 싶지만 틀릴까봐, 답이 틀렸다고 친구들이 웃지 않을까 하는 생각에 나서기를 망설이는 초등학교 신입생들에게 교실은 틀려도 괜찮은 곳, 틀리면서 정답을 찾아가는 곳이라는 것을 알려주면서 즐거운 마음으로 학교 생활을 할 수 있게 도와줍니다.",
+					"bookSummary": null,
+					"tableOfContents": null
+				},
+				"series": [{ "seriesId": 219522, "seriesName": "토토의 그림책" }]
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

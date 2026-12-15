@@ -1,0 +1,212 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { type HttpGet, Yes24Source } from "../../src/sources/yes24";
+
+// 스펙 #1의 시험 경계 2: 실제로 받아 저장한 YES24 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
+const FIXTURES = join(__dirname, "../fixtures/yes24");
+
+function fixture(name: string): { status: number; json: unknown } {
+	const json = JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as { success: boolean };
+	const status = name === "search-none" ? 404 : 200;
+	return { status, json };
+}
+
+/** 요청 주소에 따라 저장한 응답을 돌려주는 가짜 HTTP. 보낸 요청은 requests에 남는다. */
+function fakeHttp(respond: (url: URL) => { status: number; json: unknown }) {
+	const requests: { url: URL; headers: Record<string, string> }[] = [];
+	const http: HttpGet = async ({ url, headers }) => {
+		const parsed = new URL(url);
+		requests.push({ url: parsed, headers });
+		return respond(parsed);
+	};
+	return { http, requests };
+}
+
+function sourceReturning(name: string) {
+	const { http, requests } = fakeHttp(() => fixture(name));
+	return { source: new Yes24Source(http, () => "test-key"), requests };
+}
+
+describe("YES24 검색", () => {
+	it("검색 결과에서 표지, 제목, 저자, 출판사, 출간일을 꺼낸다", async () => {
+		const { source } = sourceReturning("search-sapiens");
+
+		const results = await source.search("사피엔스");
+
+		expect(results[0]).toEqual({
+			sourceId: "23030284",
+			title: "사피엔스",
+			authors: ["유발 하라리"],
+			publisher: "김영사",
+			publishedDate: "2015-11-23",
+			coverUrl: "https://image.yes24.com/goods/23030284/L",
+		});
+	});
+
+	it("키를 X-Api-Key 헤더로 보내고 검색어를 query로 보낸다", async () => {
+		const { source, requests } = sourceReturning("search-sapiens");
+
+		await source.search("사피엔스");
+
+		expect(requests[0].url.pathname).toBe("/v1/goods/itemList");
+		expect(requests[0].url.searchParams.get("query")).toBe("사피엔스");
+		expect(requests[0].headers["X-Api-Key"]).toBe("test-key");
+	});
+
+	it("ISBN으로 검색하면 그 판본 하나를 돌려준다", async () => {
+		const { source } = sourceReturning("search-isbn");
+
+		const results = await source.search("9788936434120");
+
+		expect(results.map((r) => [r.sourceId, r.title])).toEqual([["13137546", "소년이 온다"]]);
+	});
+
+	it("국내도서와 외국도서만 남기고 eBook과 음반은 뺀다", async () => {
+		const { source } = sourceReturning("search-clean-code");
+
+		const titles = (await source.search("Clean Code")).map((r) => r.title);
+
+		expect(titles).not.toContain("Clean Code(클린 코드)");
+		expect(titles.some((t) => t.includes("Vinyl"))).toBe(false);
+		expect(titles).toContain(
+			"Get Your Hands Dirty on Clean Architecture: Build 'clean' applications with code examples in Java",
+		);
+		expect(titles).toHaveLength(8);
+	});
+
+	it("검색 결과가 없다는 404 응답은 빈 목록으로 돌려준다", async () => {
+		const { source } = sourceReturning("search-none");
+
+		expect(await source.search("ㅁㄴㅇㄹqwerzxcv")).toEqual([]);
+	});
+
+	it("키가 잘못됐다는 401 응답은 키를 확인하라는 오류로 알린다", async () => {
+		const { http } = fakeHttp(() => ({
+			status: 401,
+			json: { success: false, message: "유효하지 않은 API Key입니다.", data: null, errorCode: "AUTH_002" },
+		}));
+
+		await expect(new Yes24Source(http, () => "bad").search("x")).rejects.toThrow("YES24 키");
+	});
+});
+
+describe("YES24 상세 조회", () => {
+	it("상품 번호로 상세 정보를 요청한다", async () => {
+		const { source, requests } = sourceReturning("detail-sapiens");
+
+		await source.detail("23030284");
+
+		const { pathname, searchParams } = requests[0].url;
+		expect(pathname).toBe("/v1/goods/itemDetail");
+		expect(Object.fromEntries(searchParams)).toEqual({ searchType: "ItemId", query: "23030284", detail: "Y" });
+	});
+
+	it("번역서의 책 정보를 꺼낸다", async () => {
+		const { source } = sourceReturning("detail-sapiens");
+
+		const book = await source.detail("23030284");
+
+		expect(book).toMatchObject({
+			source: "yes24",
+			sourceId: "23030284",
+			title: "사피엔스",
+			subtitle: "유인원에서 사이보그까지, 인간 역사의 대담하고 위대한 질문",
+			authors: ["유발 하라리"],
+			translators: ["조현욱"],
+			publisher: "김영사",
+			publishedDate: "2015-11-23",
+			isbn: "9788934972464",
+			pages: 636,
+			originalTitle: "Sapiens: A Brief History of Humankind",
+			category: "인문",
+			language: "ko",
+			coverUrl: "https://image.yes24.com/goods/23030284/L",
+			link: "https://www.yes24.com/product/goods/23030284",
+		});
+	});
+
+	it("소개글과 목차에서 HTML 태그와 \\r을 지운다", async () => {
+		const { source } = sourceReturning("detail-sapiens");
+
+		const book = await source.detail("23030284");
+
+		expect(book.description).toMatch(/^출간 10주년·200쇄·115만부 기념\n유발 하라리 특별 서문 수록\n/);
+		expect(book.toc).toContain("\n\n제1부 인지혁명\n\n1. 별로 중요치 않은 동물\n");
+		expect(`${book.description}${book.toc}`).not.toMatch(/[<>\r]/);
+	});
+
+	it("원제 표시가 번역서인 제목은 원제로 남기지 않는다", async () => {
+		// 소년이 온다의 originalTitle은 영역판 제목 Human Acts이고 originalTranslation이 "번역서"다.
+		const { source } = sourceReturning("detail-sonyeon");
+
+		const book = await source.detail("13137546");
+
+		expect(book.originalTitle).toBeUndefined();
+		expect(book.authors).toEqual(["한강"]);
+		expect(book.translators).toEqual([]);
+		expect(book.category).toBe("소설/시/희곡");
+	});
+
+	it("원제가 빈 문자열이면 원제를 남기지 않는다", async () => {
+		const { source } = sourceReturning("detail-world-history-set");
+
+		expect((await source.detail("5836570")).originalTitle).toBeUndefined();
+	});
+
+	it.each([
+		["detail-sociology", { authors: ["앤서니 기든스", "필립 서튼"], translators: ["김미숙", "김용학"] }],
+		["detail-little-prince", { authors: ["생텍쥐페리"], translators: ["박성창"] }],
+		["detail-mistakes-ok", { authors: ["마키타 신지"], translators: ["유문조"] }],
+		["detail-world-history-set", { authors: ["이현세", "강주현", "전영신", "김기정"], translators: [] }],
+		["detail-clean-architecture", { authors: ["Hombergs, Tom"], translators: [] }],
+		["detail-norwegian-wood", { authors: ["Mytting, Lars"], translators: ["Ferguson, Robert"] }],
+	])("%s의 저자와 번역자를 나눈다", async (name, expected) => {
+		const { source } = sourceReturning(name);
+
+		const { authors, translators } = await source.detail("0");
+
+		expect({ authors, translators }).toEqual(expected);
+	});
+
+	it("외국도서는 카테고리를 비워 두고 언어를 영어로 남긴다", async () => {
+		const { source } = sourceReturning("detail-clean-architecture");
+
+		const book = await source.detail("120413897");
+
+		expect(book.category).toBeUndefined();
+		expect(book.language).toBe("en");
+	});
+
+	it.each([
+		["detail-clean-code-ja", "ja"],
+		["detail-three-body", "zh"],
+	])("%s는 분류 문자열로 언어 %s를 고른다", async (name, language) => {
+		const { source } = sourceReturning(name);
+
+		const book = await source.detail("0");
+
+		expect(book.language).toBe(language);
+		expect(book.category).toBeUndefined();
+	});
+
+	it.each([
+		"https://evil.example/x",
+		"https://www.yes24.com/product/goods/1) [x](https://evil.example",
+		"javascript:alert(1)",
+	])("상품 링크 %j는 상품 번호로 만든 주소로 바꾼다", async (link) => {
+		const sapiens = fixture("detail-sapiens") as { status: number; json: { data: { items: { link: string }[] } } };
+		sapiens.json.data.items[0].link = link;
+		const { http } = fakeHttp(() => sapiens);
+
+		const book = await new Yes24Source(http, () => "test-key").detail("23030284");
+
+		expect(book.link).toBe("https://www.yes24.com/product/goods/23030284");
+	});
+
+	it("상세 조회 결과가 없으면 오류로 알린다", async () => {
+		const { source } = sourceReturning("search-none");
+
+		await expect(source.detail("1")).rejects.toThrow("YES24에서 상품을 찾지 못했습니다");
+	});
+});

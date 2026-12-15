@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { hasReadingDates, type ManualBookInput, type ReadingStatus } from "../core/armarium";
-	import { STATUS_LABELS } from "./status-labels";
+	import type { ManualBookInput, ReadingStatus } from "../core/armarium";
+	import ReadingFields from "./ReadingFields.svelte";
 
 	interface Props {
 		onSubmit: (input: ManualBookInput) => Promise<void>;
@@ -8,11 +8,6 @@
 	}
 
 	let { onSubmit, onCancel }: Props = $props();
-
-	const STATUS_OPTIONS = (["want-to-read", "reading", "finished"] as const).map((value) => ({
-		value,
-		label: STATUS_LABELS[value],
-	}));
 
 	let title = $state("");
 	let authors = $state("");
@@ -24,8 +19,6 @@
 	let startDate = $state("");
 	let endDate = $state("");
 	let submitting = $state(false);
-
-	const showDates = $derived(hasReadingDates(status));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -42,8 +35,9 @@
 				pages: pages ?? undefined,
 				isbn: isbn.trim() || undefined,
 				status,
-				startDate: showDates ? startDate : undefined,
-				endDate: showDates ? endDate : undefined,
+				// 읽고 싶음이면 Armarium.registerBook이 날짜를 버린다.
+				startDate,
+				endDate,
 			});
 		} finally {
 			submitting = false;
@@ -58,18 +52,7 @@
 	<label>출간일 <input type="text" bind:value={publishedDate} placeholder="YYYY-MM-DD" /></label>
 	<label>쪽수 <input type="number" min="1" bind:value={pages} /></label>
 	<label>ISBN (선택) <input type="text" bind:value={isbn} /></label>
-	<label>
-		독서 상태
-		<select bind:value={status}>
-			{#each STATUS_OPTIONS as option (option.value)}
-				<option value={option.value}>{option.label}</option>
-			{/each}
-		</select>
-	</label>
-	{#if showDates}
-		<label>시작일 <input type="date" bind:value={startDate} /></label>
-		<label>종료일 <input type="date" bind:value={endDate} /></label>
-	{/if}
+	<ReadingFields bind:status bind:startDate bind:endDate />
 	<div class="armarium-register-buttons">
 		<button type="button" onclick={onCancel}>취소</button>
 		<button type="submit" class="mod-cta" disabled={submitting}>등록</button>
@@ -88,8 +71,7 @@
 		align-items: center;
 		gap: var(--size-4-4);
 	}
-	input,
-	select {
+	input {
 		width: 60%;
 	}
 	.armarium-register-buttons {
