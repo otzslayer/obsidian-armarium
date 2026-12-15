@@ -64,8 +64,10 @@ describe("선반 목록 계산", () => {
 			{
 				path: "armarium/사피엔스.md",
 				title: "사피엔스",
+				status: "reading",
 				spine: { kind: "image", url: "https://image.yes24.com/goods/23030284/SIDE/L" },
 				thickness: 35,
+				readings: [{}],
 			},
 		]);
 	});
