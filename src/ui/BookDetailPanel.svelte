@@ -22,9 +22,11 @@
 		onSaveRating?: (rating: number | undefined) => Promise<boolean>;
 		onSaveReview?: (review: string) => Promise<boolean>;
 		onAddQuote?: (text: string, page: number) => Promise<boolean>;
+		/** 확인을 받은 뒤 책 노트를 휴지통으로 보낸다. 책 노트가 사라지면 책장이 패널을 닫는다. */
+		onDeleteBook?: () => Promise<void>;
 	}
 
-	let { book, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote }: Props = $props();
+	let { book, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote, onDeleteBook }: Props = $props();
 
 	/** 지금 독서 상태에서 쓸 수 있는 명령만 버튼으로 보여 준다. 날짜는 핵심 모듈이 명령에 맞춰 바꾼다. */
 	const actions = $derived(
@@ -47,6 +49,18 @@
 
 	function recordText(record: ReadingRecord): string {
 		return record.startDate || record.endDate ? formatReadingRecord(record) : "날짜 없음";
+	}
+
+	/** 삭제 확인이나 삭제가 끝나기 전에 다시 눌러 확인 창이 겹치지 않게 한다. */
+	let deleting = $state(false);
+
+	async function deleteBook() {
+		deleting = true;
+		try {
+			await onDeleteBook?.();
+		} finally {
+			deleting = false;
+		}
 	}
 
 	async function apply(action: ReadingAction) {
@@ -115,6 +129,7 @@
 			<button type="button" {disabled} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
 		{/each}
 		<button type="button" class="mod-cta" onclick={() => onOpenNote?.()}>책 노트 열기</button>
+		<button type="button" class="mod-warning" disabled={deleting} onclick={deleteBook}>책 삭제</button>
 	</div>
 </aside>
 

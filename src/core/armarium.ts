@@ -97,6 +97,8 @@ export type ReadingActionResult =
 	| { ok: false; reason: "not-allowed"; status?: ReadingStatus }
 	| { ok: false; reason: "not-book-note" };
 
+export type DeleteBookResult = { ok: true } | { ok: false; reason: "not-book-note" };
+
 export type CurrentPageResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-reading" | "invalid-page" };
 
 /** 평점의 범위와 단위. 상세 패널도 이 값으로 별을 그린다. */
@@ -668,6 +670,13 @@ export class Armarium {
 			return `${section}\n\n${quoteCallout(quote, page)}\n${rest ? `\n${rest}` : ""}`;
 		});
 		return result;
+	}
+
+	/** 책 노트를 휴지통으로 보낸다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */
+	async deleteBook(path: string): Promise<DeleteBookResult> {
+		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		await this.deps.vault.trashNote(path);
+		return { ok: true };
 	}
 
 	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */

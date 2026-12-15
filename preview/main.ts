@@ -49,6 +49,13 @@ const bookshelf = mount(Bookshelf, {
 			updateBook(path, (b) => ({ ...b, review: review.trim() || undefined })),
 		onAddQuote: async (path: string, text: string, page: number) =>
 			updateBook(path, (b) => ({ ...b, quotes: [...(b.quotes ?? []), { page, text: text.trim() }] })),
+		// 플러그인은 확인 창을 거친 뒤 책 노트를 지운다. 미리보기에는 Obsidian 창이 없어 확인 없이 책장에서 빼기만 한다.
+		onDeleteBook: async (book: ShelfBook) => {
+			setTimeout(() => {
+				shelves = shelves.map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => b.path !== book.path) }));
+				bookshelf.setShelves(shelves);
+			}, REFRESH_DELAY_MS);
+		},
 	},
 });
 

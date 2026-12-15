@@ -12,9 +12,11 @@
 		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
 		onSaveReview?: (path: string, review: string) => Promise<boolean>;
 		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
+		onDeleteBook?: (book: ShelfBook) => Promise<void>;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote }: Props = $props();
+	let { loadCoverColor, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote, onDeleteBook }: Props =
+		$props();
 
 	let shelves = $state<Shelf[]>([]);
 	/**
@@ -193,6 +195,7 @@
 	</div>
 	{#if pulledBook}
 		{@const path = pulledBook.path}
+		{@const book = pulledBook}
 		<BookDetailPanel
 			book={pulledBook}
 			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
@@ -200,6 +203,7 @@
 			onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
 			onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
 			onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
+			onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
 		/>
 	{/if}
 </div>

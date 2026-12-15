@@ -25,4 +25,6 @@ export interface VaultPort {
 	updateBody(path: string, update: (body: string) => string): Promise<void>;
 	/** 볼트 전체에서 쓰는 태그. 앞의 #은 떼고 돌려준다. */
 	listTags(): Promise<string[]>;
+	/** 노트를 휴지통으로 보낸다. 노트가 없으면 던진다. */
+	trashNote(path: string): Promise<void>;
 }
