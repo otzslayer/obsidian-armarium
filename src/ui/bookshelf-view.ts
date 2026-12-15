@@ -3,6 +3,7 @@ import { mount, unmount } from "svelte";
 import { type Armarium, isBookNotePath, type Shelf, type ShelfBasis } from "../core/armarium";
 import Bookshelf from "./Bookshelf.svelte";
 import type { CoverColorLoader } from "./cover-color";
+import { addQuoteWithNotice, saveRatingWithNotice, saveReviewWithNotice } from "./evaluation-notice";
 import { confirmDeleteBook } from "./delete-book-modal";
 import { deleteBookWithNotice } from "./delete-notice";
 import { readingActionWithNotice } from "./reading-notice";
@@ -50,6 +51,9 @@ export class BookshelfView extends ItemView {
 				onReadingAction: (path, action) =>
 					readingActionWithNotice(action, () => this.armarium.applyReadingAction(path, action)),
 				onOpenNote: (path) => void this.openNote(path),
+				onSaveRating: (path, rating) => saveRatingWithNotice(() => this.armarium.saveRating(path, rating)),
+				onSaveReview: (path, review) => saveReviewWithNotice(() => this.armarium.saveReview(path, review)),
+				onAddQuote: (path, text, page) => addQuoteWithNotice(() => this.armarium.addQuote(path, text, page)),
 				onBasisChange: (basis) => void this.changeBasis(basis),
 				// 책 노트가 사라지면 delete 이벤트로 책장을 다시 그리고, 꺼낸 책이 없어져 상세 패널도 닫힌다.
 				onDeleteBook: async (book) => {

@@ -9,12 +9,24 @@
 		loadCoverColor?: CoverColorLoader;
 		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
+		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
+		onSaveReview?: (path: string, review: string) => Promise<boolean>;
+		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
 		/** 선반 기준을 고르면 부른다. 새 기준의 선반은 setShelves로 받는다. */
 		onBasisChange?: (basis: ShelfBasis) => void;
 		onDeleteBook?: (book: ShelfBook) => Promise<void>;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote, onBasisChange, onDeleteBook }: Props = $props();
+	let {
+		loadCoverColor,
+		onReadingAction,
+		onOpenNote,
+		onSaveRating,
+		onSaveReview,
+		onAddQuote,
+		onBasisChange,
+		onDeleteBook,
+	}: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	let basis = $state<ShelfBasis>("status");
@@ -238,6 +250,9 @@
 			book={pulledBook}
 			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
 			onOpenNote={onOpenNote && (() => onOpenNote(path))}
+			onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
+			onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
+			onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
 			onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
 		/>
 	{/if}

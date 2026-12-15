@@ -57,6 +57,12 @@ const bookshelf = mount(Bookshelf, {
 			}, REFRESH_DELAY_MS);
 			return true;
 		},
+		// 평점, 리뷰, 인용문 규칙은 핵심 모듈 시험이 확인하므로 미리보기는 꺼낸 책 값만 바꾼다.
+		onSaveRating: async (path: string, rating: number | undefined) => updateBook(path, (b) => ({ ...b, rating })),
+		onSaveReview: async (path: string, review: string) =>
+			updateBook(path, (b) => ({ ...b, review: review.trim() || undefined })),
+		onAddQuote: async (path: string, text: string, page: number) =>
+			updateBook(path, (b) => ({ ...b, quotes: [...(b.quotes ?? []), { page, text: text.trim() }] })),
 		onBasisChange: (next: ShelfBasis) => {
 			basis = next;
 			bookshelf.setShelves(shelvesOf(basis), basis);
@@ -70,6 +76,13 @@ const bookshelf = mount(Bookshelf, {
 		},
 	},
 });
+
+/** 책 하나를 고쳐 책장을 다시 그린다. */
+function updateBook(path: string, update: (book: ShelfBook) => ShelfBook): boolean {
+	shelves = shelves.map((shelf) => ({ ...shelf, books: shelf.books.map((b) => (b.path === path ? update(b) : b)) }));
+	bookshelf.setShelves(shelvesOf(basis), basis);
+	return true;
+}
 bookshelf.setShelves(shelvesOf(basis), basis);
 // 꺼낸 책과 상세 패널도 스크린숏에 담기도록 책 하나를 실제 클릭으로 꺼낸다. 선반은 다음 화면 갱신에 그려진다.
 // ?pull=<제목>으로 꺼낼 책을 고르고, 주지 않으면 첫 책을 꺼낸다. ?pull=로 비우면 아무 책도 꺼내지 않는다.
