@@ -1,7 +1,21 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import esbuild from "esbuild";
 import sveltePlugin from "esbuild-svelte";
 
 // Obsidian 없이 Svelte 화면을 브라우저에서 보려고 preview/main.ts를 묶어 내장 서버로 띄운다.
+// `--shot <out.png>`을 주면 한 번만 묶어 헤드리스 Chrome으로 스크린숏을 찍고 서버를 닫는다.
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+/** 표지와 책등 이미지를 네트워크에서 불러오는 화면이라 3초로는 이미지가 다 그려지지 않는다. */
+const VIRTUAL_TIME_BUDGET_MS = 8000;
+
+const shotIndex = process.argv.indexOf("--shot");
+const shotPath = shotIndex === -1 ? undefined : process.argv[shotIndex + 1];
+if (shotIndex !== -1 && !shotPath) throw new Error("사용법: npm run preview:shot -- <out.png> [가로x세로]");
+
 const context = await esbuild.context({
 	entryPoints: ["preview/main.ts"],
 	bundle: true,
@@ -12,9 +26,31 @@ const context = await esbuild.context({
 	target: "es2020",
 	sourcemap: "inline",
 	outfile: "preview/build/preview.js",
-	logLevel: "info",
+	logLevel: shotPath ? "warning" : "info",
 });
 
-await context.watch();
-const { port } = await context.serve({ servedir: "preview", port: Number(process.env.PORT ?? 8123) });
-console.info(`책장 미리보기: http://localhost:${port}/`);
+if (shotPath) {
+	const size = process.argv[shotIndex + 2] ?? "1200x1100";
+	// 서버는 요청을 받을 때 다시 묶으므로 watch 없이 띄우고, 빈 포트를 골라 이미 떠 있는 미리보기와 겹치지 않게 한다.
+	const { port } = await context.serve({ servedir: "preview", host: "127.0.0.1", port: 0 });
+	const profile = await mkdtemp(join(tmpdir(), "armarium-preview-"));
+	try {
+		await promisify(execFile)(CHROME, [
+			"--headless=new",
+			"--hide-scrollbars",
+			`--user-data-dir=${profile}`,
+			`--window-size=${size.replace("x", ",")}`,
+			`--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`,
+			`--screenshot=${resolve(shotPath)}`,
+			`http://127.0.0.1:${port}/`,
+		]);
+		console.info(`스크린숏: ${resolve(shotPath)}`);
+	} finally {
+		await context.dispose();
+		await rm(profile, { recursive: true, force: true });
+	}
+} else {
+	await context.watch();
+	const { port } = await context.serve({ servedir: "preview", port: Number(process.env.PORT ?? 8123) });
+	console.info(`책장 미리보기: http://localhost:${port}/`);
+}

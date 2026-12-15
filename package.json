@@ -8,6 +8,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"preview": "node esbuild.preview.mjs",
+		"preview:shot": "node esbuild.preview.mjs --shot",
 		"build": "npm run typecheck && node esbuild.config.mjs production",
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "vitest run",
