@@ -8,6 +8,8 @@ export class MemorySource implements MetadataSourcePort {
 	) {}
 
 	readonly queries: string[] = [];
+	/** 상세 조회를 요청받은 상품 번호. */
+	readonly detailIds: string[] = [];
 	private failure: Error | undefined;
 	private disabled = false;
 
@@ -42,6 +44,7 @@ export class MemorySource implements MetadataSourcePort {
 	}
 
 	async detail(sourceId: string): Promise<SourceBook> {
+		this.detailIds.push(sourceId);
 		const book = this.books.find((b) => b.sourceId === sourceId);
 		if (!book) throw new Error(`없는 상품: ${sourceId}`);
 		return book;

@@ -25,6 +25,8 @@ interface Yes24DetailItem extends Yes24Item {
 	link: string | null;
 	/** 공식 책등 이미지 주소. 책등 이미지가 없는 책에도 주소가 있고 대체 이미지를 돌려준다(ADR-0003). */
 	sideCover: string | null;
+	/** 책 높이(mm). */
+	length: number | null;
 	/** 책 두께(mm). */
 	height: number | null;
 	contentDetail: { bookIntroduction: string | null; tableOfContents: string | null } | null;
@@ -170,6 +172,7 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 		coverUrl: nonEmpty(item.cover),
 		// YES24의 height는 책 높이가 아니라 두께(mm)다.
 		thickness: item.height ?? undefined,
+		height: item.length ?? undefined,
 		link: productLink(item),
 	};
 }

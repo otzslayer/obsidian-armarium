@@ -37,6 +37,8 @@ export interface SourceBook {
 	spineUrl?: string;
 	/** 책 두께(mm). 핵심 모듈이 0보다 큰 수만 책 노트에 남긴다. */
 	thickness?: number;
+	/** 책 높이(mm). 핵심 모듈이 0보다 큰 수만 책 노트에 남긴다. */
+	height?: number;
 	/** 출처의 상품이나 판본 상세 페이지. YES24는 출처 표기의 링크로 쓴다. */
 	link: string;
 }

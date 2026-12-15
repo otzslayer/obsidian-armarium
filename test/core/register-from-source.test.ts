@@ -24,6 +24,7 @@ const SAPIENS: SourceBook = {
 	coverUrl: "https://image.yes24.com/goods/23030284/L",
 	spineUrl: "https://image.yes24.com/goods/23030284/SIDE/L",
 	thickness: 35,
+	height: 215,
 	link: "https://www.yes24.com/product/goods/23030284",
 };
 
@@ -87,6 +88,7 @@ describe("출처에서 책 검색과 등록", () => {
 			cover: "https://image.yes24.com/goods/23030284/L",
 			spine: "https://image.yes24.com/goods/23030284/SIDE/L",
 			thickness: 35,
+			height: 215,
 			status: "want-to-read",
 			created: "2026-12-15",
 		});
@@ -116,6 +118,7 @@ describe("출처에서 책 검색과 등록", () => {
 			"cover",
 			"spine",
 			"thickness",
+			"height",
 		]) {
 			expect(fm).not.toHaveProperty(key);
 		}
@@ -288,6 +291,13 @@ describe("출처 책 정보의 공통 규칙", () => {
 		"0보다 큰 수가 아닌 두께는 남기지 않는다: %s",
 		async (thickness) => {
 			expect(await registerGoogle({ thickness })).not.toHaveProperty("thickness");
+		},
+	);
+
+	it.each([0, -3, Number.NaN, Number.POSITIVE_INFINITY])(
+		"0보다 큰 수가 아닌 책 높이는 남기지 않는다: %s",
+		async (height) => {
+			expect(await registerGoogle({ height })).not.toHaveProperty("height");
 		},
 	);
 
