@@ -13,6 +13,8 @@
 	/** 별 하나가 1점이고 별의 왼쪽 절반과 오른쪽 절반이 평점 단위 하나씩이다. */
 	const stars = Array.from({ length: Math.round(RATING.max) }, (_, index) => index + 1);
 	const halves = Array.from({ length: Math.round(1 / RATING.step) }, (_, index) => (index + 1) * RATING.step);
+	/** 별 묶음의 이름. aria-label은 Obsidian이 별 사이에서도 툴팁으로 띄우므로 숨긴 글로 붙인다. 별 버튼의 "N점"은 남긴다. */
+	const labelId = $props.id();
 	let hovered = $state<number | undefined>();
 	let saving = $state(false);
 	const shown = $derived(hovered ?? rating ?? 0);
@@ -35,7 +37,8 @@
 </script>
 
 <span class="armarium-rating">
-	<span class="armarium-rating-stars" role={onSave ? "group" : "img"} aria-label={`평점 ${rating ?? "없음"}`}>
+	<span id={labelId} hidden>평점 {rating ?? "없음"}</span>
+	<span class="armarium-rating-stars" role={onSave ? "group" : "img"} aria-labelledby={labelId}>
 		{#each stars as star (star)}
 			<span class="armarium-rating-star" style="--fill: {fill(star)}">
 				{#if onSave}

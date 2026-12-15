@@ -16,6 +16,12 @@ export interface ShelfBasisSetting {
 	set: (basis: ShelfBasis) => Promise<void>;
 }
 
+/** 플러그인 설정에 남는 상세 패널 폭(px). set은 설정 파일에 저장한다. */
+export interface DetailWidthSetting {
+	get: () => number;
+	set: (width: number) => Promise<void>;
+}
+
 export class BookshelfView extends ItemView {
 	private bookshelf: { setShelves: (shelves: Shelf[], basis: ShelfBasis) => void } | undefined;
 
@@ -29,6 +35,7 @@ export class BookshelfView extends ItemView {
 		private readonly armarium: Armarium,
 		private readonly loadCoverColor: CoverColorLoader,
 		private readonly shelfBasis: ShelfBasisSetting,
+		private readonly detailWidth: DetailWidthSetting,
 	) {
 		super(leaf);
 		this.icon = "library";
@@ -47,6 +54,8 @@ export class BookshelfView extends ItemView {
 			target: this.contentEl,
 			props: {
 				loadCoverColor: this.loadCoverColor,
+				detailWidth: this.detailWidth.get(),
+				onDetailWidthChange: (width) => void this.detailWidth.set(width),
 				// 책 노트가 바뀌면 modify 이벤트로 책장을 다시 그리므로 상세 패널도 바뀐 독서 상태를 보여 준다.
 				onReadingAction: (path, action) =>
 					readingActionWithNotice(action, () => this.armarium.applyReadingAction(path, action)),

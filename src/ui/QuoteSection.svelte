@@ -4,6 +4,8 @@
 	import { whileBusy } from "./while-busy";
 
 	interface Props {
+		/** 입력란의 이름이 될 보이는 제목의 id. aria-label은 Obsidian이 툴팁으로 띄운다. */
+		labelId: string;
 		/** 인용문을 옮겨 적는 책의 경로. 초안을 이 경로로 기억한다. */
 		path: string;
 		quotes?: Quote[];
@@ -12,7 +14,7 @@
 		onAdd?: (text: string, page: number) => Promise<boolean>;
 	}
 
-	let { path, quotes = [], drafts, onAdd }: Props = $props();
+	let { labelId, path, quotes = [], drafts, onAdd }: Props = $props();
 
 	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살린다.
 	// svelte-ignore state_referenced_locally
@@ -58,7 +60,7 @@
 			<textarea
 				rows="3"
 				placeholder="옮겨 적을 문장"
-				aria-label="인용문"
+				aria-labelledby={labelId}
 				bind:value={() => text, (value) => ((text = value), keep())}
 				required></textarea>
 			<div class="armarium-quote-add">

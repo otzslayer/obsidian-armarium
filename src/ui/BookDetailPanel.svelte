@@ -74,6 +74,12 @@
 		return record.startDate || record.endDate ? formatReadingRecord(record) : "날짜 없음";
 	}
 
+	/**
+	 * 패널과 입력란의 이름은 보이는 제목을 가리켜 붙인다. Obsidian은 aria-label을 마우스를 올리면 툴팁으로 띄워서,
+	 * 화면에 이미 보이는 "책 상세", "리뷰" 같은 이름이 패널 위 어디서나 다시 떠오른다.
+	 */
+	const id = $props.id();
+
 	/** 삭제 확인이나 삭제가 끝나기 전에 다시 눌러 확인 창이 겹치지 않게 한다. */
 	let deleting = $state(false);
 
@@ -94,10 +100,10 @@
 	}
 </script>
 
-<aside class="armarium-book-detail" class:below-shelf={placement === "below-shelf"} aria-label="책 상세">
+<aside class="armarium-book-detail" class:below-shelf={placement === "below-shelf"} aria-labelledby="{id}-title">
 	<!-- 어떤 책인지를 먼저 보여 준다. 저자와 번역자는 라벨 칸 대신 제목 아래에 지음, 옮김을 붙여 쓴다. -->
 	<header class="armarium-book-detail-head">
-		<h3 class="armarium-book-detail-title">{book.title}</h3>
+		<h3 class="armarium-book-detail-title" id="{id}-title">{book.title}</h3>
 		{#if book.authors}<p class="armarium-book-detail-byline">{book.authors.join(", ")} 지음</p>{/if}
 		{#if book.translators}<p class="armarium-book-detail-byline armarium-book-detail-secondary">
 				{book.translators.join(", ")} 옮김
@@ -147,8 +153,9 @@
 	<!-- 다른 책을 꺼내면 쓰던 리뷰와 인용문이 그 책으로 넘어가지 않도록 입력란을 새로 만든다. -->
 	{#key book.path}
 		<section class="armarium-book-detail-section">
-			<h4>리뷰</h4>
+			<h4 id="{id}-review">리뷰</h4>
 			<ReviewEditor
+				labelId="{id}-review"
 				path={book.path}
 				review={book.review}
 				{drafts}
@@ -156,8 +163,9 @@
 			/>
 		</section>
 		<section class="armarium-book-detail-section">
-			<h4>인용문</h4>
+			<h4 id="{id}-quotes">인용문</h4>
 			<QuoteSection
+				labelId="{id}-quotes"
 				path={book.path}
 				quotes={book.quotes}
 				{drafts}
@@ -314,8 +322,9 @@
 		color: var(--text-error);
 		font-size: var(--font-ui-small);
 	}
+	/* Obsidian의 --background-modifier-error-hover는 불투명한 빨강이라 빨간 글자가 묻힌다. 같은 빨강을 옅게 깐다. */
 	.armarium-book-detail > .armarium-book-detail-delete:hover:not(:disabled) {
-		background: var(--background-modifier-error-hover);
+		background: rgba(var(--color-red-rgb), 0.1);
 	}
 	/* 위에서 지운 그림자가 Obsidian 버튼의 초점 표시라서 키보드 초점은 테두리로 다시 그린다. */
 	.armarium-book-detail > .armarium-book-detail-delete:focus-visible {

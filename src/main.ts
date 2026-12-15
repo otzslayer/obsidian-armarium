@@ -18,6 +18,7 @@ import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { fillBookHeightsWithNotice } from "./ui/book-height-notice";
+import { storedDetailWidth } from "./ui/bookshelf-layout";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
 import { CurrentPageModal } from "./ui/current-page-modal";
@@ -33,6 +34,7 @@ export default class ArmariumPlugin extends Plugin {
 	async onload(): Promise<void> {
 		this.settings = { ...DEFAULT_SETTINGS, ...((await this.loadData()) as Partial<ArmariumSettings> | null) };
 		if (!isShelfBasis(this.settings.shelfBasis)) this.settings.shelfBasis = DEFAULT_SETTINGS.shelfBasis;
+		this.settings.detailWidth = storedDetailWidth(this.settings.detailWidth);
 		this.addSettingTab(new ArmariumSettingTab(this.app, this, this.settings, () => this.saveData(this.settings)));
 
 		const armarium = new Armarium({
@@ -60,7 +62,17 @@ export default class ArmariumPlugin extends Plugin {
 				await this.saveData(this.settings);
 			},
 		};
-		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium, loadCoverColor, shelfBasis));
+		const detailWidth = {
+			get: () => this.settings.detailWidth,
+			set: async (width: number) => {
+				this.settings.detailWidth = width;
+				await this.saveData(this.settings);
+			},
+		};
+		this.registerView(
+			BOOKSHELF_VIEW_TYPE,
+			(leaf) => new BookshelfView(leaf, armarium, loadCoverColor, shelfBasis, detailWidth),
+		);
 
 		this.addCommand({
 			id: "search-and-register-book",
