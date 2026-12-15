@@ -9,13 +9,22 @@ import sveltePlugin from "esbuild-svelte";
 // Obsidian 없이 Svelte 화면을 브라우저에서 보려고 preview/main.ts를 묶어 내장 서버로 띄운다.
 // `--shot <out.png>`을 주면 한 번만 묶어 헤드리스 Chrome으로 스크린숏을 찍고 서버를 닫는다.
 // 배율을 주면 같은 화면을 그 배수의 픽셀로 찍어, 얇은 막대나 그림자처럼 작은 부분을 확대해 볼 수 있다.
+// `--pull <제목>`을 주면 그 책을 꺼낸 화면을 찍고, 빈 제목을 주면 아무 책도 꺼내지 않는다. 주지 않으면 첫 책을 꺼낸다.
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 /** 표지와 책등 이미지를 네트워크에서 불러오는 화면이라 3초로는 이미지가 다 그려지지 않는다. */
 const VIRTUAL_TIME_BUDGET_MS = 8000;
 
+const pullIndex = process.argv.indexOf("--pull");
+const pull = pullIndex === -1 ? undefined : process.argv[pullIndex + 1];
+if (pullIndex !== -1 && pull === undefined) throw new Error("사용법: --pull <제목>");
+// --pull과 그 값을 빼야 아래의 위치 인자(가로x세로, 배율)가 제자리에 남는다.
+if (pullIndex !== -1) process.argv.splice(pullIndex, 2);
+
 const shotIndex = process.argv.indexOf("--shot");
 const shotPath = shotIndex === -1 ? undefined : process.argv[shotIndex + 1];
-if (shotIndex !== -1 && !shotPath) throw new Error("사용법: npm run preview:shot -- <out.png> [가로x세로] [배율]");
+if (shotIndex !== -1 && !shotPath) {
+	throw new Error("사용법: npm run preview:shot -- <out.png> [가로x세로] [배율] [--pull <제목>]");
+}
 
 const context = await esbuild.context({
 	entryPoints: ["preview/main.ts"],
@@ -46,7 +55,7 @@ if (shotPath) {
 			`--force-device-scale-factor=${scale}`,
 			`--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`,
 			`--screenshot=${resolve(shotPath)}`,
-			`http://127.0.0.1:${port}/`,
+			`http://127.0.0.1:${port}/${pull === undefined ? "" : `?pull=${encodeURIComponent(pull)}`}`,
 		]);
 		console.info(`스크린숏: ${resolve(shotPath)}`);
 	} finally {

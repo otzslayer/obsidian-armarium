@@ -15,9 +15,9 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 ## Git workflow
 
 - Start every new feature on a new branch cut from `main` (`<type>/<short-description>`, e.g. `feat/manual-registration`).
-- When the work is done, commit on that branch, merge it into `main` locally (no pull request), then push `main`.
+- When `npm run check` passes, commit on that branch, merge it into `main` locally (no pull request), then push `main`. A ticket criterion that needs a manual check in Obsidian holds back only closing the ticket (`docs/agents/issue-tracker.md`), not the merge.
 
 ## Checks
 
 - `npm run check` runs what CI runs: format check, typecheck and build, unit tests, then the smoke test against the built `main.js`. `npm test` alone skips the smoke test. `git push` runs `npm run check` first through a `simple-git-hooks` pre-push hook, so a red check blocks the push.
-- To see a Svelte screen without Obsidian, run `npm run preview:shot -- <out.png> [WIDTHxHEIGHT] [SCALE]`: it renders `preview/` (fixed sample data) once in headless Chrome and exits. Pass a SCALE such as 3 to judge thin bars, borders or shadows. `npm run preview` keeps a live server on http://localhost:8123 instead. `preview/index.html` only imitates the Obsidian theme variables the components use, so final colors and spacing still need the dev vault.
+- To see a Svelte screen without Obsidian, run `npm run preview:shot -- <out.png> [WIDTHxHEIGHT] [SCALE] [--pull <title>]`: it renders `preview/` (sample data in `preview/fixtures.ts`) once in headless Chrome and exits. Pass a SCALE such as 3 to judge thin bars, borders or shadows. The shot pulls out the first book; `--pull` picks another book by title, and `--pull ""` pulls out none. `npm run preview` keeps a live server on http://localhost:8123 instead. `preview/index.html` only imitates the Obsidian theme variables the components use, so final colors and spacing still need the dev vault.
