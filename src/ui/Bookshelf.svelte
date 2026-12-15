@@ -309,6 +309,7 @@
 									</div>
 									<div class="face back-cover"></div>
 									<div class="face top"></div>
+									<div class="face floor-shadow"></div>
 								</div>
 							</div>
 						{:else}
@@ -367,15 +368,18 @@
 		/* 선반 판의 앞턱 두께와 책 뒤로 보이는 판 윗면의 깊이. */
 		--lip: 14px;
 		/* 책을 앞턱 끝에서 이만큼 안쪽에 세워 책 앞으로 판 윗면이 조금 보이게 한다. */
-		--setback: 5px;
-		--board-depth: 30px;
-		--rail: 30px;
+		--setback: 6px;
+		/*
+		 * 눈이 책보다 높아 책 뒤쪽 아래 모서리가 원근으로 약 46px(--eye-height 350px × (1 − 1000 / (1000 + --depth 150px)))
+		 * 올라가 보인다. 그 모서리가 판 윗면 위에 놓이도록 판 윗면을 --setback과 이 값을 더한 것보다 높게 그린다.
+		 */
+		--board-depth: 54px;
+		--rail: 38px;
 		--upright: 12px;
 		flex: 1 1 var(--shelves-min-width);
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--size-4-6);
 		padding: var(--size-4-4);
 	}
 	:global(.theme-dark) .armarium-bookshelf {
@@ -386,7 +390,12 @@
 		display: flex;
 		align-items: center;
 		gap: var(--size-4-2);
+		margin-bottom: var(--size-4-6);
 		color: var(--text-muted);
+	}
+	/* 선반을 사이 없이 쌓아 한 책장으로 보이게 한다. 위 선반의 판 앞턱 바로 밑에 다음 선반의 윗단이 붙는다. */
+	.armarium-shelf + .armarium-shelf .armarium-shelf-frame {
+		border-radius: 0;
 	}
 
 	/*
@@ -415,6 +424,12 @@
 	.armarium-shelf-label {
 		position: absolute;
 		top: calc(var(--rail) * -1 + 5px);
+		/* 이름판 위아래로 윗단 오크가 조금씩 보이게 높이를 맞춘다. */
+		height: calc(var(--rail) - 10px);
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
 		left: var(--size-4-4);
 		/* 긴 태그 이름도 윗단 안에 머물도록 자른다. */
 		max-width: calc(100% - 2 * var(--size-4-4));
@@ -422,23 +437,24 @@
 		white-space: nowrap;
 		text-overflow: ellipsis;
 		margin: 0;
-		padding: 1px 10px;
+		padding: 0 12px;
 		border: 1px solid var(--brass-dark);
 		border-radius: 2px;
-		background: linear-gradient(180deg, var(--brass-light), var(--brass) 55%, #8a6522);
+		/* 글자 뒤 놋쇠를 밝게 두어 짙은 글자와 대비가 크다. 아래쪽만 어두워져 금속 판으로 보인다. */
+		background: linear-gradient(180deg, #f3dc98, var(--brass-light) 45%, #c9a24f 85%, var(--brass));
 		box-shadow:
 			inset 0 1px 0 rgb(255 245 210 / 0.6),
 			0 1px 2px rgb(0 0 0 / 0.45);
-		color: #2b1d0a;
-		font-size: var(--font-ui-smaller);
-		font-weight: 600;
-		line-height: 1.5;
-		letter-spacing: 0.04em;
-		text-shadow: 0 1px 0 rgb(255 240 200 / 0.45);
+		color: #1f1404;
+		font-size: var(--font-ui-medium);
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: 0.02em;
+		text-shadow: 0 1px 0 rgb(255 246 215 / 0.7);
 	}
 	.armarium-shelf-label span {
-		font-weight: normal;
-		opacity: 0.75;
+		font-weight: 600;
+		color: #4a3410;
 	}
 	/*
 	 * 선반 판. 맨 아래가 앞턱이고 그 위가 책 뒤로 비스듬히 보이는 판 윗면이다. 윗면은 앞쪽이 빛을 받아 밝고
@@ -460,7 +476,9 @@
 			),
 			linear-gradient(
 				180deg,
-				rgb(0 0 0 / 0.55),
+				rgb(0 0 0 / 0.7),
+				rgb(0 0 0 / 0.3) 4px,
+				rgb(0 0 0 / 0.12) 40%,
 				transparent calc(100% - var(--lip)),
 				transparent calc(100% - var(--lip) + 2px),
 				rgb(0 0 0 / 0.08) calc(100% - 4px),
@@ -469,8 +487,8 @@
 			var(--oak-grain) 0 0 / 240px 60px,
 			linear-gradient(
 				180deg,
-				#6e4020,
-				var(--oak) calc(100% - var(--lip)),
+				#7a4822,
+				var(--oak-light) calc(100% - var(--lip)),
 				var(--oak-light) calc(100% - var(--lip)),
 				var(--oak)
 			);
@@ -484,8 +502,11 @@
 		z-index: 0;
 		display: flex;
 		align-items: flex-end;
-		/* 상자를 rotateY(-10deg)로 돌리면 표지 면이 옆으로 약 21px(--depth 120px × sin 10°) 튀어나오므로 그보다 넓게 띄운다. */
-		gap: var(--size-4-6);
+		/*
+		 * 실제 책장처럼 책을 붙여 꽂는다. 상자를 rotateY(-10deg)로 돌려 옆으로 튀어나온 앞표지 면은 나중에 그리는
+		 * 오른쪽 책이 덮으므로 맨 오른쪽 책의 앞표지만 보인다. 1px 틈으로 책과 책의 경계를 남긴다.
+		 */
+		gap: 1px;
 		min-height: calc(var(--max-height) + var(--size-4-6));
 		padding: var(--size-4-6) var(--size-4-6) calc(var(--lip) + var(--setback));
 		overflow-x: auto;
@@ -515,36 +536,34 @@
 		height: var(--height);
 		perspective: 1000px;
 		perspective-origin: 50% calc(var(--height) - var(--eye-height));
-		transition: width 0.4s ease;
+		transition:
+			width 0.4s ease,
+			margin 0.4s ease;
 	}
+	/* 꺼낸 책은 앞으로 당겨 원근으로 커지므로 이웃한 책에 겹치지 않게 양옆을 띄운다. */
 	.armarium-book-slot.pulled {
 		width: max(var(--thickness), var(--depth));
+		margin-inline: var(--size-4-6);
 	}
 	/*
-	 * 바닥 그림자. 위 앞쪽에서 오는 빛을 받아 책 밑동 둘레에 짙은 접촉 그림자가 지고, 앞표지 쪽으로 옅은 그림자가 번진다.
-	 * 흐림 필터 대신 그라디언트로 그려 책이 많아도 스크롤이 무겁지 않다. 책보다 먼저 그려 책 밑에 깔린다.
+	 * 꺼낸 책의 바닥 그림자. 들어 올린 책은 판에서 떨어져 밑에 넓고 옅은 그림자가 진다. 꽂힌 책의 그림자는 책 상자 안의
+	 * .floor-shadow 면이 그린다. 흐림 필터 대신 그라디언트로 그려 스크롤이 무겁지 않다. 책보다 먼저 그려 책 밑에 깔린다.
 	 */
 	.armarium-book-slot::before {
 		content: "";
 		position: absolute;
-		left: -6px;
-		/* 오른쪽으로 비스듬히 보이는 앞표지 면(--depth 120px × sin 10° ≈ 21px) 밑까지 그림자가 닿게 한다. */
-		right: -26px;
-		bottom: -3px;
-		height: 22px;
-		background:
-			radial-gradient(closest-side at 40% 85%, rgb(10 5 0 / 0.7), rgb(10 5 0 / 0.3) 55%, transparent),
-			radial-gradient(farthest-side at 55% 70%, rgb(10 5 0 / 0.25), transparent);
-		pointer-events: none;
-		transition:
-			left 0.4s ease,
-			right 0.4s ease;
-	}
-	.armarium-book-slot.pulled::before {
 		left: -12px;
 		right: -12px;
 		bottom: -8px;
 		height: 30px;
+		background:
+			radial-gradient(closest-side at 40% 85%, rgb(10 5 0 / 0.7), rgb(10 5 0 / 0.3) 55%, transparent),
+			radial-gradient(farthest-side at 55% 70%, rgb(10 5 0 / 0.25), transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.4s ease;
+	}
+	.armarium-book-slot.pulled::before {
 		opacity: 0.8;
 	}
 
@@ -744,5 +763,30 @@
 			linear-gradient(90deg, var(--book-color) 0 1.5px, transparent 1.5px calc(100% - 1.5px), var(--book-color) 0),
 			linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 40%),
 			repeating-linear-gradient(90deg, #f4eee1 0 1px, #e2d8c4 1px 2px);
+	}
+	/*
+	 * 꽂힌 책이 판 윗면에 닿은 자리의 접촉 그림자. 책 상자 안 바닥면 자리에 눕혀 두어 비스듬히 돌린 책의 바닥 모양을
+	 * 그대로 따른다. 앞뒤로 --spread만큼 넓혀 책등 앞 판 윗면에 그림자가 번진다. 왼쪽으로는 넓히지 않아 먼저 그린 왼쪽 책의
+	 * 책등을 덮지 않고, 오른쪽으로 넓힌 부분은 오른쪽 책이 덮거나 맨 오른쪽 책의 앞표지 밑에 깔린다.
+	 */
+	.floor-shadow {
+		--spread: 7px;
+		top: calc((var(--height) - var(--depth)) / 2 - var(--spread));
+		width: calc(var(--thickness) + var(--spread));
+		height: calc(var(--depth) + 2 * var(--spread));
+		transform: rotateX(90deg) translateZ(calc(var(--height) / -2));
+		background: linear-gradient(
+			180deg,
+			transparent,
+			rgb(10 5 0 / 0.75) var(--spread),
+			rgb(10 5 0 / 0.75) calc(100% - var(--spread)),
+			transparent
+		);
+		mask-image: linear-gradient(90deg, black calc(100% - var(--spread)), transparent);
+		pointer-events: none;
+		transition: opacity 0.4s ease;
+	}
+	.armarium-book.pulled .floor-shadow {
+		opacity: 0;
 	}
 </style>

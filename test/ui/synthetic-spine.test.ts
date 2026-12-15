@@ -39,69 +39,69 @@ describe("합성 책등 글자색", () => {
 });
 
 describe("합성 책등 글자 배치", () => {
-	it("폭이 12px(두께 15mm)보다 좁은 책에는 제목만 넣는다", () => {
-		expect(spineLayout({ title: "모순", widthPx: 11, hasDetails: true }).titleOnly).toBe(true);
-		expect(spineLayout({ title: "모순", widthPx: 12, hasDetails: true }).titleOnly).toBe(false);
+	it("폭이 15px(두께 15mm)보다 좁은 책에는 제목만 넣는다", () => {
+		expect(spineLayout({ title: "모순", widthPx: 14, hasDetails: true }).titleOnly).toBe(true);
+		expect(spineLayout({ title: "모순", widthPx: 15, hasDetails: true }).titleOnly).toBe(false);
 	});
 
-	it("짧은 제목은 두꺼운 책에서 12px까지 키우고 책이 얇으면 폭에 맞춰 줄인다", () => {
-		expect(spineLayout({ title: "모순", widthPx: 40, hasDetails: true }).fontSizePx).toBe(12);
-		expect(spineLayout({ title: "모순", widthPx: 16, hasDetails: true }).fontSizePx).toBe(10);
+	it("짧은 제목은 두꺼운 책에서 15px까지 키우고 책이 얇으면 폭에 맞춰 줄인다", () => {
+		expect(spineLayout({ title: "모순", widthPx: 50, hasDetails: true }).fontSizePx).toBe(15);
+		expect(spineLayout({ title: "모순", widthPx: 20, hasDetails: true }).fontSizePx).toBe(12);
 	});
 
-	it("제목이 길면 글자 크기를 줄이되 8px 아래로는 줄이지 않는다", () => {
-		expect(spineLayout({ title: "가".repeat(10), widthPx: 40, hasDetails: true }).fontSizePx).toBe(9);
-		expect(spineLayout({ title: "가".repeat(20), widthPx: 40, hasDetails: true }).fontSizePx).toBe(8);
-		expect(spineLayout({ title: "모순", widthPx: 8, hasDetails: true }).fontSizePx).toBe(8);
+	it("제목이 길면 글자 크기를 줄이되 10px 아래로는 줄이지 않는다", () => {
+		expect(spineLayout({ title: "가".repeat(10), widthPx: 50, hasDetails: true }).fontSizePx).toBe(12);
+		expect(spineLayout({ title: "가".repeat(20), widthPx: 50, hasDetails: true }).fontSizePx).toBe(10);
+		expect(spineLayout({ title: "모순", widthPx: 10, hasDetails: true }).fontSizePx).toBe(10);
 	});
 
 	it("옆으로 눕는 로마자는 한글보다 짧게 세어 같은 글자 수의 한글보다 크게 쓴다", () => {
-		expect(spineLayout({ title: "Clean Architecture", widthPx: 40, hasDetails: true }).fontSizePx).toBe(9);
-		expect(spineLayout({ title: "가".repeat(18), widthPx: 40, hasDetails: true }).fontSizePx).toBe(8);
+		expect(spineLayout({ title: "Clean Architecture", widthPx: 50, hasDetails: true }).fontSizePx).toBe(11);
+		expect(spineLayout({ title: "가".repeat(18), widthPx: 50, hasDetails: true }).fontSizePx).toBe(10);
 	});
 
 	it("저자가 없는 책은 두꺼워도 책등 높이를 모두 제목에 쓴다", () => {
-		expect(spineLayout({ title: "가".repeat(15), widthPx: 40, hasDetails: false })).toEqual({
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 50, hasDetails: false })).toEqual({
 			titleOnly: true,
-			fontSizePx: 10,
+			fontSizePx: 13,
 		});
-		expect(spineLayout({ title: "가".repeat(15), widthPx: 40, hasDetails: true })).toEqual({
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 50, hasDetails: true })).toEqual({
 			titleOnly: false,
-			fontSizePx: 8,
+			fontSizePx: 10,
 		});
 	});
 
 	it("낮은 책은 글자 영역이 줄어 제목 글자를 작게 쓴다", () => {
 		const title = "가".repeat(14);
-		expect(spineLayout({ title, widthPx: 40, hasDetails: false }).fontSizePx).toBe(11);
-		expect(spineLayout({ title, widthPx: 40, hasDetails: false, heightPx: 144 }).fontSizePx).toBe(9);
+		expect(spineLayout({ title, widthPx: 50, hasDetails: false }).fontSizePx).toBe(14);
+		expect(spineLayout({ title, widthPx: 50, hasDetails: false, heightPx: 180 }).fontSizePx).toBe(11);
 	});
 
 	it("제목만 넣는 책은 책등 높이를 모두 제목에 쓴다", () => {
-		expect(spineLayout({ title: "가".repeat(15), widthPx: 11, hasDetails: true })).toEqual({
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 14, hasDetails: true })).toEqual({
 			titleOnly: true,
-			fontSizePx: 8,
+			fontSizePx: 10,
 		});
-		expect(spineLayout({ title: "가".repeat(15), widthPx: 12, hasDetails: true })).toEqual({
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 15, hasDetails: true })).toEqual({
 			titleOnly: false,
-			fontSizePx: 8,
+			fontSizePx: 10,
 		});
 	});
 });
 
 describe("책 높이", () => {
 	it("높이를 모르는 책은 보통 책 높이 225mm로 그린다", () => {
-		expect(bookHeightPx(undefined)).toBe(180);
+		expect(bookHeightPx(undefined)).toBe(225);
 	});
 
 	it("책 높이(mm)를 두께와 같은 비율로 화면 높이(px)로 바꾼다", () => {
-		expect(bookHeightPx(215)).toBe(172);
-		expect(bookHeightPx(244)).toBe(195);
+		expect(bookHeightPx(215)).toBe(215);
+		expect(bookHeightPx(244)).toBe(244);
 	});
 
 	it("아주 작은 책과 아주 큰 책은 선반 높이 안에 들도록 자른다", () => {
-		expect(bookHeightPx(100)).toBe(120);
-		expect(bookHeightPx(400)).toBe(224);
+		expect(bookHeightPx(100)).toBe(150);
+		expect(bookHeightPx(400)).toBe(280);
 	});
 });
 
