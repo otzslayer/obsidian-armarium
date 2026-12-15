@@ -14,6 +14,15 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Closing a finished ticket
+
+When every acceptance criterion of a ticket is met, close it without asking:
+
+1. Tick every acceptance-criteria checkbox in the issue body (`gh issue view <n> --json body --jq .body`, replace `- [ ]` with `- [x]`, then `gh issue edit <n> --body-file <file>`).
+2. Close with a comment that lists the evidence: the implementing commit hashes, the test and typecheck results, and any check the user did by hand. Write the comment in Korean 개조식.
+
+A criterion that needs a manual check in Obsidian counts as met only after the user confirms it. Until then, leave the ticket open and its boxes unticked, and tell the user what is left to check.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
