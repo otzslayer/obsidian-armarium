@@ -48,7 +48,9 @@
 		align-items: flex-end;
 		gap: var(--size-4-2);
 	}
+	/* 여백과 테두리를 폭 안에 넣어야 width: 100%가 상세 패널 밖으로 넘치지 않는다. */
 	textarea {
+		box-sizing: border-box;
 		width: 100%;
 		resize: vertical;
 	}

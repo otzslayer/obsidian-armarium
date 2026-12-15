@@ -109,7 +109,9 @@
 		flex-direction: column;
 		gap: var(--size-4-2);
 	}
+	/* 여백과 테두리를 폭 안에 넣어야 width: 100%가 상세 패널 밖으로 넘치지 않는다. */
 	textarea {
+		box-sizing: border-box;
 		width: 100%;
 		resize: vertical;
 	}
@@ -119,10 +121,13 @@
 		align-items: center;
 		gap: var(--size-4-2);
 	}
+	/* 쪽 라벨은 상세 패널의 다른 라벨과 같은 크기와 색을 쓴다. */
 	label {
 		display: flex;
 		align-items: center;
-		gap: var(--size-4-1);
+		gap: var(--size-4-2);
+		color: var(--text-muted);
+		font-size: var(--font-ui-small);
 	}
 	input {
 		width: 5em;

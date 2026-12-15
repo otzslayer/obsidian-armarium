@@ -69,8 +69,10 @@
 </span>
 
 <style>
+	/* 좁은 상세 패널에서는 지우기 버튼이 별 아래로 내려가 패널을 가로로 넘치지 않는다. */
 	.armarium-rating {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--size-4-2);
 	}
