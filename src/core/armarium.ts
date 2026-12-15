@@ -53,13 +53,13 @@ export class Armarium {
 			if (existing) return { ok: false, reason: "duplicate-isbn", existingPath: existing };
 		}
 
-		const path = await this.availableNotePath(input.title, input.authors);
-		const frontmatter: Frontmatter = {
-			title: input.title,
-			author: input.authors,
-			publisher: input.publisher,
-			published_date: input.publishedDate,
-		};
+		// 제목 말고는 비워 둘 수 있다. 빈 값은 속성을 만들지 않아 아직 모르는 정보로 남긴다.
+		const authors = input.authors.map((a) => a.trim()).filter(Boolean);
+		const path = await this.availableNotePath(input.title, authors);
+		const frontmatter: Frontmatter = { title: input.title };
+		if (authors.length > 0) frontmatter.author = authors;
+		if (input.publisher.trim()) frontmatter.publisher = input.publisher.trim();
+		if (input.publishedDate.trim()) frontmatter.published_date = input.publishedDate.trim();
 		if (input.pages !== undefined) frontmatter.pages = input.pages;
 		if (isbn) frontmatter.isbn = isbn;
 		frontmatter.status = input.status;
@@ -76,7 +76,7 @@ export class Armarium {
 	/** 제목, 제목 (저자), 제목 (저자) 2, 3 … 순서로 비어 있는 첫 경로를 고른다. */
 	private async availableNotePath(title: string, authors: string[]): Promise<string> {
 		const base = toFileName(title);
-		const byline = authors.map((a) => a.trim()).filter(Boolean).join(", ");
+		const byline = authors.join(", ");
 		const withAuthor = byline ? `${base} (${toFileName(byline)})` : base;
 		for (const name of [base, withAuthor]) {
 			const path = `${BOOK_FOLDER}/${name}.md`;

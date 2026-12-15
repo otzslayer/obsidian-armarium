@@ -76,6 +76,15 @@ describe("책 직접 등록", () => {
 		expect(fm).not.toHaveProperty("pages");
 	});
 
+	it("저자, 출판사, 출간일을 비워 두면 그 속성 없이 등록된다", async () => {
+		await armarium.registerBook(book({ authors: [], publisher: " ", publishedDate: "" }));
+
+		const fm = vault.note("armarium/소년이 온다.md")?.frontmatter;
+		expect(fm).not.toHaveProperty("author");
+		expect(fm).not.toHaveProperty("publisher");
+		expect(fm).not.toHaveProperty("published_date");
+	});
+
 	it("ISBN은 하이픈과 공백을 뺀 문자열로 남는다", async () => {
 		await armarium.registerBook(book({ isbn: "979-11 6040 000 x" }));
 
