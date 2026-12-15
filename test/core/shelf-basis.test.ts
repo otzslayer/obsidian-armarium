@@ -40,11 +40,11 @@ describe("카테고리 선반", () => {
 		await addNote("코스모스", { category: "자연과학" });
 		await addNote("총, 균, 쇠", { category: "역사" });
 		await addNote("월간 잡지", { category: "잡지" });
-		await addNote("미술관", { category: "예술" });
+		await addNote("살림", { category: "가정 살림" });
 
 		expect(titlesOf(await armarium.listShelves("category")).map(([name]) => name)).toEqual([
 			"역사",
-			"예술",
+			"가정 살림",
 			"자연과학",
 			"잡지",
 		]);
@@ -82,10 +82,11 @@ describe("카테고리 선반", () => {
 
 	it("설정의 카테고리 목록이 비어 있으면 기본 목록 순서를 쓴다", async () => {
 		armarium = testArmarium({ vault, categories: () => [] });
-		await addNote("인문서", { category: "인문" });
-		await addNote("소설", { category: "소설/시/희곡" });
+		// 기본 목록에서는 청소년이 중고등학습서보다 앞이고, 가나다순으로는 뒤다.
+		await addNote("수학", { category: "중고등학습서" });
+		await addNote("성장 소설", { category: "청소년" });
 
-		expect(titlesOf(await armarium.listShelves("category")).map(([name]) => name)).toEqual(["소설/시/희곡", "인문"]);
+		expect(titlesOf(await armarium.listShelves("category")).map(([name]) => name)).toEqual(["청소년", "중고등학습서"]);
 	});
 });
 
