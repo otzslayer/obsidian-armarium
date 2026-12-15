@@ -180,9 +180,12 @@
 		].join("; ");
 	}
 
-	/** 책 버튼의 이름. 책장에는 진행률을 그리지 않으므로 화면 읽기 프로그램에는 이름으로 알린다. */
+	/**
+	 * 책 버튼의 이름. 책장에는 진행률을 그리지 않으므로 화면 읽기 프로그램에는 이름으로 알린다.
+	 * Obsidian 툴팁도 이 이름을 pre-wrap으로 보여 주므로 제목과 진행률을 줄바꿈으로 나눈다.
+	 */
 	function bookLabel(book: ShelfBook): string {
-		return book.progress === undefined ? book.title : `${book.title}, ${progressLabel(book.progress)}`;
+		return book.progress === undefined ? book.title : `${book.title}\n${progressLabel(book.progress)}`;
 	}
 
 	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
