@@ -49,7 +49,8 @@
 	.armarium-shelf-row {
 		display: flex;
 		align-items: flex-end;
-		gap: var(--size-4-3);
+		/* 상자를 rotateY로 돌리면 표지 면이 옆으로 튀어나오므로 그만큼 띄운다. */
+		gap: var(--size-4-6);
 		min-height: 200px;
 		padding: var(--size-4-4) var(--size-4-6) var(--size-4-2);
 		overflow-x: auto;

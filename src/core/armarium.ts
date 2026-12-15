@@ -8,7 +8,7 @@ export function isBookNotePath(path: string): boolean {
 	return path.startsWith(`${BOOK_FOLDER}/`) && path.endsWith(".md") && !path.slice(BOOK_FOLDER.length + 1).includes("/");
 }
 
-export type ReadingStatus ="want-to-read" | "reading" | "finished" | "abandoned";
+export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
 
 /** 지금 회차의 시작일과 종료일을 남기는 독서 상태인지. 읽고 싶음은 아직 회차가 없다. */
 export function hasReadingDates(status: ReadingStatus): boolean {

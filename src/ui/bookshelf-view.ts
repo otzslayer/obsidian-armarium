@@ -6,7 +6,9 @@ import Bookshelf from "./Bookshelf.svelte";
 export const BOOKSHELF_VIEW_TYPE = "armarium-bookshelf";
 
 export class BookshelfView extends ItemView {
-	private shelf: { setShelves: (shelves: Shelf[]) => void } | undefined;
+	private bookshelf: { setShelves: (shelves: Shelf[]) => void } | undefined;
+
+	private refreshCount = 0;
 
 	// 책 여러 권을 한꺼번에 고치거나 동기화로 파일이 몰려 바뀌어도 한 번만 다시 그린다.
 	private readonly scheduleRefresh = debounce(() => void this.refresh(), 300, true);
@@ -28,7 +30,7 @@ export class BookshelfView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.shelf = mount(Bookshelf, { target: this.contentEl });
+		this.bookshelf = mount(Bookshelf, { target: this.contentEl });
 		// 볼트를 불러올 때는 기존 파일마다 create 이벤트가 나므로 레이아웃이 준비된 뒤에 구독한다.
 		this.app.workspace.onLayoutReady(() => {
 			const onChange = (file: TAbstractFile, oldPath?: string) => {
@@ -44,14 +46,16 @@ export class BookshelfView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.scheduleRefresh.cancel();
-		if (this.shelf) await unmount(this.shelf);
-		this.shelf = undefined;
+		if (this.bookshelf) await unmount(this.bookshelf);
+		this.bookshelf = undefined;
 	}
 
 	private async refresh(): Promise<void> {
+		// 갱신이 겹치면 늦게 끝난 이전 갱신이 새 목록을 덮어쓰지 않도록 마지막 요청만 반영한다.
+		const request = ++this.refreshCount;
 		try {
 			const shelves = await this.armarium.listShelves();
-			this.shelf?.setShelves(shelves);
+			if (request === this.refreshCount) this.bookshelf?.setShelves(shelves);
 		} catch (error) {
 			console.error("Armarium: 책장을 그리지 못함", error);
 		}
