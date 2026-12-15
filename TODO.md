@@ -56,7 +56,10 @@
     - Armarium 설정에 "Google Books API 키 (선택)" 비밀 선택 칸이 보이는지
     - 키를 고른 뒤 `data.json`에 키 값이 아니라 비밀 이름만 남는지
     - YES24에 없는 원서를 검색하면 Google Books 결과가 보이는지
+      - 예: `9783791535548` (『Der kleine Hobbit』 독일어판). 2026-12-15에 YES24가 404를 돌려줌
     - Google Books 키를 비우면 같은 검색이 Open Library 결과를 보여 주는지
+      - Open Library 요청의 `User-Agent` 헤더는 curl로만 확인했고 `requestUrl`로는 확인하지 않음. 여기서 실패하면 그 헤더부터 의심함
+    - 연도만 있는 출간일(`published_date: "1999"`)이 속성 패널에서 문자열로 보이는지
     - 두 출처에서 등록한 책 노트에 쪽수, `cover`, `language`가 남고 `## 출처` 절이 없는지
     - 책장에서 두 출처의 표지가 불러와지는지
 - [ ] #5 리뷰에서 미룬 출처 어댑터 정리
