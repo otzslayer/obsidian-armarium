@@ -23,6 +23,11 @@
 				background: #ffffff;
 				color: #222222;
 			}
+			/* Obsidian 화면처럼 높이가 정해진 상자 안에서 그려야 height: 100% 같은 규칙이 실제와 같이 동작한다. */
+			#app {
+				height: 100vh;
+				overflow: auto;
+			}
 		</style>
 	</head>
 	<body>
