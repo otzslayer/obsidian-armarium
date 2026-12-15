@@ -506,23 +506,24 @@ function compareTitle(a: ShelfBook, b: ShelfBook): number {
 }
 
 /**
- * 책마다 놓일 선반 이름을 받아 이름별로 책을 모은다. 이름이 없는 책은 null 선반에 모은다.
+ * 책마다 놓일 선반 이름을 받아 선반 이름별로 책을 모은다. 이름이 없는 책은 null 선반에 모은다.
  * 책 하나가 같은 이름을 두 번 내도 그 선반에는 한 번만 놓는다.
  */
-function booksByName(books: ShelfBook[], namesOf: (book: ShelfBook) => string[]): Map<string | null, ShelfBook[]> {
-	const byName = new Map<string | null, ShelfBook[]>();
+function groupByShelfName(books: ShelfBook[], namesOf: (book: ShelfBook) => string[]): Map<string | null, ShelfBook[]> {
+	const booksOfShelf = new Map<string | null, ShelfBook[]>();
 	for (const book of books) {
 		const names = [...new Set(namesOf(book))];
-		for (const name of names.length > 0 ? names : [null]) byName.set(name, [...(byName.get(name) ?? []), book]);
+		for (const name of names.length > 0 ? names : [null])
+			booksOfShelf.set(name, [...(booksOfShelf.get(name) ?? []), book]);
 	}
-	return byName;
+	return booksOfShelf;
 }
 
 /** 앞에 놓을 이름 순서를 따르고, 그 밖의 이름은 가나다순으로 뒤에 놓는다. 이름 없는 선반은 맨 끝이다. */
-function shelfNames(byName: Map<string | null, ShelfBook[]>, leading: readonly string[]): (string | null)[] {
-	const names = [...byName.keys()].filter((name): name is string => name !== null);
+function shelfNames(booksOfShelf: Map<string | null, ShelfBook[]>, leading: readonly string[]): (string | null)[] {
+	const names = [...booksOfShelf.keys()].filter((name): name is string => name !== null);
 	const rest = names.filter((name) => !leading.includes(name)).sort((a, b) => a.localeCompare(b, "ko"));
-	return [...leading.filter((name) => byName.has(name)), ...rest, ...(byName.has(null) ? [null] : [])];
+	return [...leading.filter((name) => booksOfShelf.has(name)), ...rest, ...(booksOfShelf.has(null) ? [null] : [])];
 }
 
 export class Armarium {
@@ -790,16 +791,20 @@ export class Armarium {
 			})
 			.sort(compareTitle);
 		if (basis === "category") {
-			const byName = booksByName(books, (book) => (book.category ? [book.category] : []));
+			const booksOfShelf = groupByShelfName(books, (book) => (book.category ? [book.category] : []));
 			// 설정의 카테고리 목록 순서를 따르고, 목록에 없는 카테고리는 그 뒤에 놓는다.
-			return shelfNames(byName, categoryList(this.deps.categories())).map((category) => ({
+			return shelfNames(booksOfShelf, categoryList(this.deps.categories())).map((category) => ({
 				basis: "category" as const,
 				category,
-				books: byName.get(category) ?? [],
+				books: booksOfShelf.get(category) ?? [],
 			}));
 		}
-		const byName = booksByName(books, (book) => book.tags ?? []);
-		return shelfNames(byName, []).map((tag) => ({ basis: "tag" as const, tag, books: byName.get(tag) ?? [] }));
+		const booksOfShelf = groupByShelfName(books, (book) => book.tags ?? []);
+		return shelfNames(booksOfShelf, []).map((tag) => ({
+			basis: "tag" as const,
+			tag,
+			books: booksOfShelf.get(tag) ?? [],
+		}));
 	}
 
 	private statusShelves(notes: NoteFile[]): StatusShelf[] {
