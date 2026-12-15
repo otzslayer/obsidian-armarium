@@ -4,13 +4,15 @@
 		formatReadingRecord,
 		type ReadingAction,
 		type ReadingRecord,
+		type ReadingStatus,
 		type ShelfBook,
 	} from "../core/armarium";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
 	interface Props {
 		book: ShelfBook;
-		onReadingAction?: (action: ReadingAction) => Promise<void>;
+		/** 독서 상태를 바꿨으면 true를 돌려준다. */
+		onReadingAction?: (action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: () => void;
 	}
 
@@ -23,15 +25,27 @@
 		),
 	);
 	let applying = $state(false);
+	/**
+	 * 독서 상태를 바꾼 책과 바꾸기 전 상태. 명령이 끝나도 책장은 책 노트의 modify 이벤트를 받아 조금 늦게 다시 그려진다.
+	 * 그 사이 이전 상태의 버튼을 누르면 쓸 수 없는 명령이 되므로, 패널이 새 상태를 받을 때까지 버튼을 막는다.
+	 */
+	let waiting = $state<{ path: string; status: ReadingStatus } | undefined>();
+	const disabled = $derived(applying || (waiting?.path === book.path && waiting.status === book.status));
+
+	// 새 상태를 받았거나 다른 책을 꺼냈으면 기다림을 끝낸다. 남겨 두면 나중에 같은 상태로 돌아왔을 때 버튼이 막힌다.
+	$effect(() => {
+		if (waiting && (waiting.path !== book.path || waiting.status !== book.status)) waiting = undefined;
+	});
 
 	function recordText(record: ReadingRecord): string {
 		return record.startDate || record.endDate ? formatReadingRecord(record) : "날짜 없음";
 	}
 
 	async function apply(action: ReadingAction) {
+		const before = { path: book.path, status: book.status };
 		applying = true;
 		try {
-			await onReadingAction?.(action);
+			if (await onReadingAction?.(action)) waiting = before;
 		} finally {
 			applying = false;
 		}
@@ -74,7 +88,7 @@
 	</dl>
 	<div class="armarium-book-detail-buttons">
 		{#each actions as action (action)}
-			<button type="button" disabled={applying} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
+			<button type="button" {disabled} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
 		{/each}
 		<button type="button" class="mod-cta" onclick={() => onOpenNote?.()}>책 노트 열기</button>
 	</div>

@@ -7,7 +7,7 @@
 
 	interface Props {
 		loadCoverColor?: CoverColorLoader;
-		onReadingAction?: (path: string, action: ReadingAction) => Promise<void>;
+		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
 	}
 
@@ -45,15 +45,40 @@
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
 			togglePulled(book);
-		} else if (event.key === "Escape") {
-			pulledPath = undefined;
 		}
 	}
 
+	let layout = $state<HTMLElement>();
+
+	function slotOf(path: string): HTMLElement | null | undefined {
+		return layout?.querySelector<HTMLElement>(`.armarium-book-slot[data-path="${CSS.escape(path)}"]`);
+	}
+
 	/**
-	 * 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다.
-	 * 키보드로는 책에서 Esc를 누른다.
+	 * 책이나 상세 패널에 초점이 있을 때 Esc를 누르면 꺼낸 책을 제자리로 돌린다. 패널이 닫히면서 패널 버튼의 초점이
+	 * 사라지지 않도록 초점을 꺼냈던 책으로 옮긴다.
 	 */
+	function onLayoutKey(event: KeyboardEvent): void {
+		if (event.key !== "Escape" || !pulledPath) return;
+		if (document.activeElement?.closest(".armarium-book-detail")) {
+			slotOf(pulledPath)?.querySelector<HTMLElement>(".armarium-book")?.focus();
+		}
+		pulledPath = undefined;
+	}
+
+	/**
+	 * 독서 상태를 바꾸면 꺼낸 책이 다른 선반으로 옮겨 가 가로 스크롤 밖에 놓일 수 있어 그 책을 화면 안으로 가져온다.
+	 * 다른 책 노트가 바뀌어 책장을 다시 그릴 때는 사용자가 옮겨 둔 스크롤을 건드리지 않도록 독서 상태가 바뀔 때만 움직인다.
+	 */
+	let lastPulled: { path: string; status: string } | undefined;
+	$effect(() => {
+		const book = pulledBook;
+		const moved = book && lastPulled?.path === book.path && lastPulled.status !== book.status;
+		lastPulled = book && { path: book.path, status: book.status };
+		if (moved) slotOf(book.path)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+	});
+
+	/** 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다. */
 	function onLayoutClick(event: MouseEvent): void {
 		const target = event.target instanceof Element ? event.target : null;
 		if (!target?.closest(".armarium-book, .armarium-book-detail")) pulledPath = undefined;
@@ -92,7 +117,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="armarium-bookshelf-layout" onclick={onLayoutClick}>
+<div class="armarium-bookshelf-layout" bind:this={layout} onclick={onLayoutClick} onkeydown={onLayoutKey}>
 	<div class="armarium-bookshelf" style={boxStyle}>
 		{#each shelves as shelf (shelf.status)}
 			<section class="armarium-shelf">
@@ -101,7 +126,7 @@
 					{#each shelf.books as book (book.path)}
 						{@const pulled = book.path === pulledPath}
 						<!-- 두께와 책등 색 변수를 자리에 두어 자리 폭과 책 상자가 같은 값을 읽는다. -->
-						<div class="armarium-book-slot" class:pulled style={bookStyle(book)}>
+						<div class="armarium-book-slot" class:pulled style={bookStyle(book)} data-path={book.path}>
 							<div
 								class="armarium-book"
 								class:pulled
