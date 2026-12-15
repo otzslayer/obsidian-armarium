@@ -1,10 +1,18 @@
 import { Notice } from "obsidian";
-import { type CurrentPageResult, canApplyReadingAction, type ReadingActionResult } from "../core/armarium";
+import {
+	type CurrentPageResult,
+	canApplyReadingAction,
+	type ReadingAction,
+	type ReadingActionResult,
+} from "../core/armarium";
 import { errorMessage } from "../core/error-message";
 import { STATUS_LABELS } from "./status-labels";
 
 /** 독서 상태 명령을 실행하고 결과를 알림으로 보여 준다. */
-export async function readingActionWithNotice(apply: () => Promise<ReadingActionResult>): Promise<void> {
+export async function readingActionWithNotice(
+	action: ReadingAction,
+	apply: () => Promise<ReadingActionResult>,
+): Promise<void> {
 	let result: ReadingActionResult;
 	try {
 		result = await apply();
@@ -19,7 +27,7 @@ export async function readingActionWithNotice(apply: () => Promise<ReadingAction
 	}
 	if (result.reason === "not-book-note") {
 		new Notice("책 노트에서만 독서 상태를 바꿀 수 있습니다.");
-	} else if (result.status && canApplyReadingAction(result.status, "start-rereading")) {
+	} else if (action === "start-reading" && result.status && canApplyReadingAction(result.status, "start-rereading")) {
 		// 끝난 회차의 날짜를 덮어쓰지 않도록 읽기 시작 대신 다시 읽기를 쓰게 한다.
 		new Notice(`${STATUS_LABELS[result.status]}인 책입니다. "다시 읽기 시작" 명령을 쓰세요.`);
 	} else if (result.status) {

@@ -111,6 +111,14 @@ describe("다시 읽기 시작", () => {
 		},
 	);
 
+	it("끝난 책에 남아 있던 현재 쪽수는 새 회차로 넘기지 않는다", async () => {
+		await addBook({ status: "finished", end_date: "2023-02-10", current_page: 120 });
+
+		await armarium.applyReadingAction(PATH, "start-rereading");
+
+		expect(frontmatter()).not.toHaveProperty("current_page");
+	});
+
 	it("이미 지난 독서 기록이 있으면 뒤에 더한다", async () => {
 		await addBook({
 			status: "finished",

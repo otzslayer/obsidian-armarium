@@ -12,7 +12,8 @@ export class CurrentPageModal extends Modal {
 		app: App,
 		private readonly armarium: Armarium,
 		private readonly path: string,
-		private readonly values: { currentPage?: number; pages?: number },
+		/** 창을 열 때 책 노트에 적혀 있던 현재 쪽수와 책의 쪽수. */
+		private readonly initial: { currentPage?: number; pages?: number },
 	) {
 		super(app);
 	}
@@ -22,7 +23,7 @@ export class CurrentPageModal extends Modal {
 		this.form = mount(CurrentPageForm, {
 			target: this.contentEl,
 			props: {
-				...this.values,
+				...this.initial,
 				onSubmit: (page: number) => this.save(page),
 				onCancel: () => this.close(),
 			},

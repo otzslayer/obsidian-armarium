@@ -5,6 +5,7 @@ import {
 	canApplyReadingAction,
 	canSaveCurrentPage,
 	isBookNotePath,
+	isPageCount,
 	type ReadingAction,
 } from "./core/armarium";
 import { localToday } from "./local-date";
@@ -88,7 +89,9 @@ export default class ArmariumPlugin extends Plugin {
 				checkCallback: (checking) => {
 					const book = this.activeBookNote();
 					if (!book || !canApplyReadingAction(book.frontmatter.status, action)) return false;
-					if (!checking) void readingActionWithNotice(() => armarium.applyReadingAction(book.file.path, action));
+					if (!checking) {
+						void readingActionWithNotice(action, () => armarium.applyReadingAction(book.file.path, action));
+					}
 					return true;
 				},
 			});
@@ -102,8 +105,8 @@ export default class ArmariumPlugin extends Plugin {
 				if (!checking) {
 					const { current_page, pages } = book.frontmatter;
 					new CurrentPageModal(this.app, armarium, book.file.path, {
-						currentPage: typeof current_page === "number" ? current_page : undefined,
-						pages: typeof pages === "number" ? pages : undefined,
+						currentPage: isPageCount(current_page) ? current_page : undefined,
+						pages: isPageCount(pages) ? pages : undefined,
 					}).open();
 				}
 				return true;

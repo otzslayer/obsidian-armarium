@@ -184,7 +184,7 @@ function isThickness(value: unknown): value is number {
 }
 
 /** 쪽수는 양의 정수만 쓴다. 출처가 0이나 소수를 주기도 하고 직접 입력이 잘못될 수도 있다. */
-function isPageCount(value: unknown): value is number {
+export function isPageCount(value: unknown): value is number {
 	return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
@@ -441,6 +441,7 @@ export class Armarium {
 			if (action === "start-rereading") {
 				frontmatter.past_readings = [...textList(frontmatter.past_readings), pastReading(frontmatter)];
 				delete frontmatter.end_date;
+				delete frontmatter.current_page;
 			}
 			if (status === "reading") {
 				frontmatter.start_date = this.deps.today();
