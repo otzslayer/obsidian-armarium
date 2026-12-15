@@ -1,18 +1,29 @@
 <script lang="ts">
 	import { PAGE, type Quote } from "../core/armarium";
+	import type { DetailDrafts } from "./detail-drafts";
 	import { whileBusy } from "./while-busy";
 
 	interface Props {
+		/** 인용문을 옮겨 적는 책의 경로. 초안을 이 경로로 기억한다. */
+		path: string;
 		quotes?: Quote[];
+		drafts: DetailDrafts;
 		/** 추가했으면 true를 돌려준다. 없으면 목록만 보여 준다. */
 		onAdd?: (text: string, page: number) => Promise<boolean>;
 	}
 
-	let { quotes = [], onAdd }: Props = $props();
+	let { path, quotes = [], drafts, onAdd }: Props = $props();
 
-	let text = $state("");
-	let page = $state<number | null>(null);
+	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살린다.
+	// svelte-ignore state_referenced_locally
+	const initial = drafts.quote(path);
+	let text = $state(initial.text);
+	let page = $state(initial.page);
 	let adding = $state(false);
+
+	function keep() {
+		drafts.keepQuote(path, { text, page });
+	}
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
@@ -21,8 +32,9 @@
 		const quote = { text, page };
 		const added = await whileBusy(
 			(busy) => (adding = busy),
-			async () => onAdd?.(quote.text, quote.page),
+			() => drafts.addQuote(path, async () => (await onAdd?.(quote.text, quote.page)) ?? false),
 		);
+		// 저장소의 초안은 addQuote가 비웠으므로 입력란만 비운다.
 		if (added) {
 			text = "";
 			page = null;
@@ -43,11 +55,22 @@
 	{/if}
 	{#if onAdd}
 		<form onsubmit={add}>
-			<textarea rows="3" placeholder="옮겨 적을 문장" aria-label="인용문" bind:value={text} required></textarea>
+			<textarea
+				rows="3"
+				placeholder="옮겨 적을 문장"
+				aria-label="인용문"
+				bind:value={() => text, (value) => ((text = value), keep())}
+				required></textarea>
 			<div class="armarium-quote-add">
 				<label>
 					쪽
-					<input type="number" min={PAGE.min} step={PAGE.step} bind:value={page} required />
+					<input
+						type="number"
+						min={PAGE.min}
+						step={PAGE.step}
+						bind:value={() => page, (value) => ((page = value), keep())}
+						required
+					/>
 				</label>
 				<button type="submit" disabled={adding || page === null || !text.trim()}>인용문 추가</button>
 			</div>

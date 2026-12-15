@@ -27,6 +27,7 @@
 	import RatingStars from "./RatingStars.svelte";
 	import ReviewEditor from "./ReviewEditor.svelte";
 	import type { DetailPlacement } from "./bookshelf-layout";
+	import type { DetailDrafts } from "./detail-drafts";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 	import { whileBusy } from "./while-busy";
 
@@ -34,11 +35,14 @@
 		book: ShelfBook;
 		/** 책장 옆에 놓이는지, 꺼낸 책의 선반 아래에 놓이는지. */
 		placement?: DetailPlacement;
+		/** 저장하지 않은 리뷰와 인용문. 책장이 들고 있어 패널을 다시 그려도 남는다. */
+		drafts: DetailDrafts;
 	}
 
 	let {
 		book,
 		placement = "side",
+		drafts,
 		onReadingAction,
 		onOpenNote,
 		onSaveRating,
@@ -138,11 +142,21 @@
 	{#key book.path}
 		<section class="armarium-book-detail-section">
 			<h4>리뷰</h4>
-			<ReviewEditor review={book.review} onSave={onSaveReview && ((review) => onSaveReview(book.path, review))} />
+			<ReviewEditor
+				path={book.path}
+				review={book.review}
+				{drafts}
+				onSave={onSaveReview && ((review) => onSaveReview(book.path, review))}
+			/>
 		</section>
 		<section class="armarium-book-detail-section">
 			<h4>인용문</h4>
-			<QuoteSection quotes={book.quotes} onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))} />
+			<QuoteSection
+				path={book.path}
+				quotes={book.quotes}
+				{drafts}
+				onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))}
+			/>
 		</section>
 	{/key}
 	<div class="armarium-book-detail-buttons">

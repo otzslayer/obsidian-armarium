@@ -1,30 +1,41 @@
 <script lang="ts">
+	import type { DetailDrafts } from "./detail-drafts";
 	import { whileBusy } from "./while-busy";
 
 	interface Props {
+		/** 리뷰를 쓰는 책의 경로. 초안을 이 경로로 기억한다. */
+		path: string;
 		review?: string;
+		drafts: DetailDrafts;
 		/** 저장했으면 true를 돌려준다. */
 		onSave?: (review: string) => Promise<boolean>;
 	}
 
-	let { review, onSave }: Props = $props();
+	let { path, review, drafts, onSave }: Props = $props();
 
-	// 패널이 책마다 새로 만들므로 처음 받은 리뷰로 채운다. 책장이 다시 그려져도 쓰는 중인 글은 덮지 않는다.
+	// 패널이 책마다 새로 만들므로 처음 받은 리뷰로 채운다. 책장이 다시 그려져도 쓰는 중인 글은 덮지 않고,
+	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살린다.
 	// svelte-ignore state_referenced_locally
-	let draft = $state(review ?? "");
+	let draft = $state(drafts.review(path, review));
 	let saving = $state(false);
 	const changed = $derived(draft.trim() !== (review ?? ""));
+
+	function type(text: string) {
+		draft = text;
+		drafts.keepReview(path, text, review);
+	}
 
 	async function save() {
 		await whileBusy(
 			(busy) => (saving = busy),
-			async () => onSave?.(draft),
+			() => drafts.saveReview(path, async () => (await onSave?.(draft)) ?? false),
 		);
 	}
 </script>
 
 <div class="armarium-review">
-	<textarea rows="4" placeholder="이 책의 리뷰" aria-label="리뷰" bind:value={draft} readonly={!onSave}></textarea>
+	<textarea rows="4" placeholder="이 책의 리뷰" aria-label="리뷰" bind:value={() => draft, type} readonly={!onSave}
+	></textarea>
 	{#if onSave}
 		<button type="button" disabled={saving || !changed} onclick={save}>리뷰 저장</button>
 	{/if}

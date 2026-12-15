@@ -9,6 +9,7 @@
 		SHELVES_MIN_WIDTH_PX,
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
+	import { DetailDrafts } from "./detail-drafts";
 	import { SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
@@ -39,6 +40,11 @@
 		const keys = shelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
 		return keys.find((key) => key === pulledFrom) ?? keys[0];
 	});
+	/**
+	 * 상세 패널에 쓰다 만 리뷰와 인용문. 좁은 화면에서는 독서 상태를 바꾸거나 화면 폭이 배치 경계를 넘으면 패널을
+	 * 다시 그리므로 책장이 들고 있다. 책 노트에 영구 저장하지 않고 책장 화면을 닫으면 사라진다.
+	 */
+	const drafts = new DetailDrafts();
 	/** 불러오지 못한 표지 이미지 주소. 꺼낸 책의 표지 면을 색으로 칠한다. */
 	let failedCovers = $state<Record<string, true>>({});
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
@@ -285,7 +291,7 @@
 </div>
 
 {#snippet detail(book: ShelfBook, placement: DetailPlacement)}
-	<BookDetailPanel {book} {placement} {...detailActions} />
+	<BookDetailPanel {book} {placement} {drafts} {...detailActions} />
 {/snippet}
 
 <style>
