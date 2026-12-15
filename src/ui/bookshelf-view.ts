@@ -1,14 +1,20 @@
 import { debounce, ItemView, Notice, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
-import { type Armarium, isBookNotePath, type Shelf } from "../core/armarium";
+import { type Armarium, isBookNotePath, type Shelf, type ShelfBasis } from "../core/armarium";
 import Bookshelf from "./Bookshelf.svelte";
 import type { CoverColorLoader } from "./cover-color";
 import { readingActionWithNotice } from "./reading-notice";
 
 export const BOOKSHELF_VIEW_TYPE = "armarium-bookshelf";
 
+/** 플러그인 설정에 남는 선반 기준. set은 설정 파일에 저장한다. */
+export interface ShelfBasisSetting {
+	get: () => ShelfBasis;
+	set: (basis: ShelfBasis) => Promise<void>;
+}
+
 export class BookshelfView extends ItemView {
-	private bookshelf: { setShelves: (shelves: Shelf[]) => void } | undefined;
+	private bookshelf: { setShelves: (shelves: Shelf[], basis: ShelfBasis) => void } | undefined;
 
 	private refreshCount = 0;
 
@@ -19,6 +25,7 @@ export class BookshelfView extends ItemView {
 		leaf: WorkspaceLeaf,
 		private readonly armarium: Armarium,
 		private readonly loadCoverColor: CoverColorLoader,
+		private readonly shelfBasis: ShelfBasisSetting,
 	) {
 		super(leaf);
 		this.icon = "library";
@@ -41,6 +48,7 @@ export class BookshelfView extends ItemView {
 				onReadingAction: (path, action) =>
 					readingActionWithNotice(action, () => this.armarium.applyReadingAction(path, action)),
 				onOpenNote: (path) => void this.openNote(path),
+				onBasisChange: (basis) => void this.changeBasis(basis),
 			},
 		});
 		// 볼트를 불러올 때는 기존 파일마다 create 이벤트가 나므로 레이아웃이 준비된 뒤에 구독한다.
@@ -72,12 +80,19 @@ export class BookshelfView extends ItemView {
 		await this.app.workspace.getLeaf("tab").openFile(file);
 	}
 
+	/** 고른 선반 기준을 설정에 남기고 책장을 바로 다시 그린다. */
+	private async changeBasis(basis: ShelfBasis): Promise<void> {
+		await this.shelfBasis.set(basis);
+		await this.refresh();
+	}
+
 	private async refresh(): Promise<void> {
 		// 갱신이 겹치면 늦게 끝난 이전 갱신이 새 목록을 덮어쓰지 않도록 마지막 요청만 반영한다.
 		const request = ++this.refreshCount;
 		try {
-			const shelves = await this.armarium.listShelves();
-			if (request === this.refreshCount) this.bookshelf?.setShelves(shelves);
+			const basis = this.shelfBasis.get();
+			const shelves = await this.armarium.listShelves(basis);
+			if (request === this.refreshCount) this.bookshelf?.setShelves(shelves, basis);
 		} catch (error) {
 			console.error("Armarium: 책장을 그리지 못함", error);
 		}

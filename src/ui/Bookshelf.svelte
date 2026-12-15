@@ -1,25 +1,38 @@
 <script lang="ts">
-	import type { ReadingAction, Shelf, ShelfBook } from "../core/armarium";
+	import type { ReadingAction, Shelf, ShelfBasis, ShelfBook } from "../core/armarium";
 	import BookDetailPanel from "./BookDetailPanel.svelte";
 	import type { CoverColorLoader } from "./cover-color";
-	import { STATUS_LABELS } from "./status-labels";
+	import { SHELF_BASIS_LABELS, shelfKey, shelfLabel } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
 	interface Props {
 		loadCoverColor?: CoverColorLoader;
 		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
+		/** 선반 기준을 고르면 부른다. 새 기준의 선반은 setShelves로 받는다. */
+		onBasisChange?: (basis: ShelfBasis) => void;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote }: Props = $props();
+	let { loadCoverColor, onReadingAction, onOpenNote, onBasisChange }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
+	let basis = $state<ShelfBasis>("status");
 	/**
 	 * 꺼낸 책의 경로. 책 객체 대신 경로를 두어, 독서 상태를 바꿔 선반이 다시 그려져도 같은 책을 꺼낸 채로 두고
 	 * 책 노트가 사라지면 꺼낸 책도 없어진다.
 	 */
 	let pulledPath = $state<string | undefined>();
+	/** 책을 꺼낸 선반의 키. 태그 선반에서는 책 하나가 여러 선반에 놓여 어느 자리의 책을 꺼냈는지도 알아야 한다. */
+	let pulledFrom = $state<string | undefined>();
 	const pulledBook = $derived(shelves.flatMap((shelf) => shelf.books).find((book) => book.path === pulledPath));
+	/**
+	 * 꺼낸 책이 보이는 선반. 꺼낸 선반에 그 책이 남아 있으면 그 선반이고, 독서 상태를 바꿔 다른 선반으로 옮겨 갔으면
+	 * 그 책이 놓인 첫 선반이다.
+	 */
+	const pulledShelfKey = $derived.by(() => {
+		const keys = shelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
+		return keys.find((key) => key === pulledFrom) ?? keys[0];
+	});
 	/** 불러오지 못한 표지 이미지 주소. 꺼낸 책의 표지 면을 색으로 칠한다. */
 	let failedCovers = $state<Record<string, true>>({});
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
@@ -37,21 +50,38 @@
 		return (book.coverUrl && coverColors[book.coverUrl]) || DEFAULT_SPINE_COLOR;
 	}
 
-	function togglePulled(book: ShelfBook): void {
-		pulledPath = pulledPath === book.path ? undefined : book.path;
+	function isPulled(shelf: Shelf, book: ShelfBook): boolean {
+		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
-	function onBookKey(event: KeyboardEvent, book: ShelfBook): void {
+	function togglePulled(shelf: Shelf, book: ShelfBook): void {
+		const pulled = isPulled(shelf, book);
+		pulledPath = pulled ? undefined : book.path;
+		pulledFrom = pulled ? undefined : shelfKey(shelf);
+	}
+
+	function onBookKey(event: KeyboardEvent, shelf: Shelf, book: ShelfBook): void {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
-			togglePulled(book);
+			togglePulled(shelf, book);
 		}
+	}
+
+	/** 기준을 바꾸면 선반이 모두 바뀌므로 꺼낸 책을 제자리로 돌린다. */
+	function onBasisSelect(event: Event & { currentTarget: HTMLSelectElement }): void {
+		basis = event.currentTarget.value as ShelfBasis;
+		pulledPath = undefined;
+		onBasisChange?.(basis);
 	}
 
 	let layout = $state<HTMLElement>();
 
-	function slotOf(path: string): HTMLElement | null | undefined {
-		return layout?.querySelector<HTMLElement>(`.armarium-book-slot[data-path="${CSS.escape(path)}"]`);
+	/** 꺼낸 책의 자리. */
+	function pulledSlot(): HTMLElement | null | undefined {
+		if (pulledPath === undefined || pulledShelfKey === undefined) return undefined;
+		return layout?.querySelector<HTMLElement>(
+			`.armarium-book-slot[data-shelf="${CSS.escape(pulledShelfKey)}"][data-path="${CSS.escape(pulledPath)}"]`,
+		);
 	}
 
 	/**
@@ -61,7 +91,7 @@
 	function onLayoutKey(event: KeyboardEvent): void {
 		if (event.key !== "Escape" || !pulledPath) return;
 		if (document.activeElement?.closest(".armarium-book-detail")) {
-			slotOf(pulledPath)?.querySelector<HTMLElement>(".armarium-book")?.focus();
+			pulledSlot()?.querySelector<HTMLElement>(".armarium-book")?.focus();
 		}
 		pulledPath = undefined;
 	}
@@ -75,7 +105,7 @@
 		const book = pulledBook;
 		const moved = book && lastPulled?.path === book.path && lastPulled.status !== book.status;
 		lastPulled = book && { path: book.path, status: book.status };
-		if (moved) slotOf(book.path)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+		if (moved) pulledSlot()?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
 	});
 
 	/** 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다. */
@@ -111,22 +141,32 @@
 	].join("; ");
 
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
-	export function setShelves(next: Shelf[]): void {
+	export function setShelves(next: Shelf[], nextBasis: ShelfBasis): void {
 		shelves = next;
+		basis = nextBasis;
 	}
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="armarium-bookshelf-layout" bind:this={layout} onclick={onLayoutClick} onkeydown={onLayoutKey}>
 	<div class="armarium-bookshelf" style={boxStyle}>
-		{#each shelves as shelf (shelf.status)}
+		<label class="armarium-shelf-basis">
+			선반 기준
+			<select class="dropdown" value={basis} onchange={onBasisSelect}>
+				{#each Object.entries(SHELF_BASIS_LABELS) as [value, label] (value)}
+					<option {value}>{label}</option>
+				{/each}
+			</select>
+		</label>
+		{#each shelves as shelf (shelfKey(shelf))}
+			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
-				<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
+				<h3 class="armarium-shelf-label">{shelfLabel(shelf)} <span>{shelf.books.length}</span></h3>
 				<div class="armarium-shelf-row">
 					{#each shelf.books as book (book.path)}
-						{@const pulled = book.path === pulledPath}
+						{@const pulled = isPulled(shelf, book)}
 						<!-- 두께와 책등 색 변수를 자리에 두어 자리 폭과 책 상자가 같은 값을 읽는다. -->
-						<div class="armarium-book-slot" class:pulled style={bookStyle(book)} data-path={book.path}>
+						<div class="armarium-book-slot" class:pulled style={bookStyle(book)} data-shelf={key} data-path={book.path}>
 							<div
 								class="armarium-book"
 								class:pulled
@@ -134,8 +174,8 @@
 								tabindex="0"
 								aria-pressed={pulled}
 								title={book.title}
-								onclick={() => togglePulled(book)}
-								onkeydown={(event) => onBookKey(event, book)}
+								onclick={() => togglePulled(shelf, book)}
+								onkeydown={(event) => onBookKey(event, shelf, book)}
 							>
 								{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
 									{@const url = book.spine.url}
@@ -186,6 +226,8 @@
 					{/each}
 				</div>
 			</section>
+		{:else}
+			<p class="armarium-shelf-empty">책이 없습니다</p>
 		{/each}
 	</div>
 	{#if pulledBook}
@@ -213,6 +255,12 @@
 		flex-direction: column;
 		gap: var(--size-4-6);
 		padding: var(--size-4-4);
+	}
+	.armarium-shelf-basis {
+		display: flex;
+		align-items: center;
+		gap: var(--size-4-2);
+		color: var(--text-muted);
 	}
 	.armarium-shelf-label {
 		margin: 0 0 var(--size-4-2);

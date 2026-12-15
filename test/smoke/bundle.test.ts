@@ -160,7 +160,7 @@ describe("빌드한 플러그인 번들", () => {
 	it("책장 화면은 선반 네 개를 그리고 책등에 제목을 보여 준다", async () => {
 		const creator = viewCreators.get("armarium-bookshelf");
 		if (!creator) throw new Error("책장 화면이 등록되지 않았습니다.");
-		const view = creator({ app: fakeApp }) as FakeItemView & { onOpen(): Promise<void> };
+		const view = creator({ app: fakeApp }) as FakeItemView & { onOpen(): Promise<void>; onClose(): Promise<void> };
 
 		await view.onOpen();
 		await settle();
@@ -168,6 +168,8 @@ describe("빌드한 플러그인 번들", () => {
 		const labels = [...view.contentEl.querySelectorAll("h3")].map((h) => h.firstChild?.textContent?.trim());
 		expect(labels).toEqual(["읽는 중", "읽고 싶음", "다 읽음", "중단"]);
 		expect(view.contentEl.querySelector(".spine-title")?.textContent).toBe("소년이 온다");
+		// 책장의 선반 기준 선택 상자가 다음 시험의 등록 창 선택 상자보다 먼저 잡히지 않도록 책장을 닫는다.
+		await view.onClose();
 	});
 
 	it("등록 창은 읽고 싶음으로 열리고 읽는 중을 고르면 날짜 입력란이 나타난다", async () => {
