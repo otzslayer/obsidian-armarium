@@ -260,6 +260,19 @@ describe("출처 책 정보의 공통 규칙", () => {
 		return vault.note("armarium/Get Your Hands Dirty on Clean Architecture.md")?.frontmatter;
 	}
 
+	it("출처가 준 제목, 저자, 출판사의 앞뒤 공백과 빈 값은 남기지 않는다", async () => {
+		const fm = await registerGoogle({
+			title: "  Get Your Hands Dirty on Clean Architecture ",
+			authors: [" Tom Hombergs ", ""],
+			publisher: "  ",
+			subtitle: "",
+			coverUrl: " ",
+		});
+
+		expect(fm).toMatchObject({ title: "Get Your Hands Dirty on Clean Architecture", author: ["Tom Hombergs"] });
+		for (const key of ["publisher", "subtitle", "cover"]) expect(fm).not.toHaveProperty(key);
+	});
+
 	it.each([0, -3, 12.5, Number.NaN])("양수 정수가 아닌 쪽수는 남기지 않는다: %s", async (pages) => {
 		expect(await registerGoogle({ pages })).not.toHaveProperty("pages");
 	});

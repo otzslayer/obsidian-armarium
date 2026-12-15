@@ -112,7 +112,7 @@ describe("Google Books 상세 조회", () => {
 				"https://books.google.com/books/content?id=5wBQEp6ruIAC&printsec=frontcover&img=1&zoom=3&source=gbs_api",
 			link: "https://books.google.com/books?id=5wBQEp6ruIAC",
 		});
-		expect(book).not.toHaveProperty("category");
+		expect(book.category).toBeUndefined();
 	});
 
 	it("소개글의 HTML 태그를 지운다", async () => {
@@ -129,7 +129,7 @@ describe("Google Books 상세 조회", () => {
 
 		const book = await source.detail("liRYAwAACAAJ");
 
-		expect(book).not.toHaveProperty("coverUrl");
+		expect(book.coverUrl).toBeUndefined();
 		expect(book).toMatchObject({ language: "de", pages: 397, isbn: "9783791535548", publishedDate: "1995" });
 	});
 });

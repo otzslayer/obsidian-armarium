@@ -184,7 +184,7 @@ export class Armarium {
 		const authors = book.authors.map((a) => a.trim()).filter(Boolean);
 		const translators = (book.translators ?? []).map((t) => t.trim()).filter(Boolean);
 		const path = await this.availableNotePath(book.title, authors);
-		const frontmatter: Frontmatter = { title: book.title };
+		const frontmatter: Frontmatter = { title: book.title.trim() };
 		const text = (key: string, value: string | undefined) => {
 			if (value?.trim()) frontmatter[key] = value.trim();
 		};

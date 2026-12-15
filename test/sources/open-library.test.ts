@@ -109,7 +109,7 @@ describe("Open Library 상세 조회", () => {
 			link: "https://openlibrary.org/books/OL7408140M",
 		});
 		expect(book.description).toMatch(/^Ward Cunningham Straight from the programming trenches/);
-		expect(book).not.toHaveProperty("category");
+		expect(book.category).toBeUndefined();
 	});
 
 	it("글 객체로 온 소개글도 문자열로 꺼낸다", async () => {
@@ -134,8 +134,8 @@ describe("Open Library 상세 조회", () => {
 
 		const book = await source.detail("OL51809608M");
 
-		expect(book).not.toHaveProperty("coverUrl");
-		expect(book).not.toHaveProperty("pages");
+		expect(book.coverUrl).toBeUndefined();
+		expect(book.pages).toBeUndefined();
 		expect(book.authors).toEqual(["Tom Hombergs", "Gernot Starke"]);
 	});
 

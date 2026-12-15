@@ -44,19 +44,14 @@ function coverOf(url: string | undefined): string | undefined {
 	return cover.toString();
 }
 
-function nonEmpty(value: string | undefined): string | undefined {
-	const text = (value ?? "").trim();
-	return text || undefined;
-}
-
 function candidateOf({ id, volumeInfo: info }: Volume): BookCandidate {
 	const candidate: BookCandidate = {
 		source: "google-books",
 		sourceId: id,
-		title: nonEmpty(info.title) ?? "",
+		title: info.title ?? "",
 		authors: info.authors ?? [],
-		publisher: nonEmpty(info.publisher) ?? "",
-		publishedDate: nonEmpty(info.publishedDate) ?? "",
+		publisher: info.publisher ?? "",
+		publishedDate: info.publishedDate ?? "",
 	};
 	const cover = coverOf(info.imageLinks?.thumbnail);
 	if (cover) candidate.coverUrl = cover;
@@ -66,26 +61,21 @@ function candidateOf({ id, volumeInfo: info }: Volume): BookCandidate {
 function sourceBookOf({ id, volumeInfo: info }: Volume): SourceBook {
 	const isbn = (type: string) => info.industryIdentifiers?.find((i) => i.type === type)?.identifier;
 	// pageCount는 전자책 기준일 수 있어 인쇄본 쪽수를 먼저 쓴다.
-	const pages = info.printedPageCount || info.pageCount || undefined;
-	const fields: Partial<SourceBook> = {
-		subtitle: nonEmpty(info.subtitle),
-		isbn: isbn("ISBN_13") ?? isbn("ISBN_10"),
-		pages,
-		language: nonEmpty(info.language),
-		description: toPlainText(info.description),
-		coverUrl: coverOf(info.imageLinks?.medium ?? info.imageLinks?.thumbnail),
-	};
 	return {
 		source: "google-books",
 		sourceId: id,
-		title: nonEmpty(info.title) ?? "",
+		title: info.title ?? "",
+		subtitle: info.subtitle,
 		authors: info.authors ?? [],
 		translators: [],
-		publisher: nonEmpty(info.publisher) ?? "",
-		publishedDate: nonEmpty(info.publishedDate) ?? "",
+		publisher: info.publisher ?? "",
+		publishedDate: info.publishedDate ?? "",
+		isbn: isbn("ISBN_13") ?? isbn("ISBN_10"),
+		pages: info.printedPageCount || info.pageCount,
+		language: info.language,
+		description: toPlainText(info.description),
+		coverUrl: coverOf(info.imageLinks?.medium ?? info.imageLinks?.thumbnail),
 		link: `https://books.google.com/books?id=${encodeURIComponent(id)}`,
-		// 값이 없는 선택 필드는 키를 만들지 않는다.
-		...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
 	};
 }
 

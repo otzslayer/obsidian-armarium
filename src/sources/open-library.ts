@@ -96,18 +96,13 @@ function toDate(value: string | undefined): string {
 	return /\b(\d{4})\b/.exec(text)?.[1] ?? "";
 }
 
-function nonEmpty(value: string | undefined): string | undefined {
-	const text = (value ?? "").trim();
-	return text || undefined;
-}
-
 function candidateOf(edition: SearchEdition, authors: string[]): BookCandidate {
 	const candidate: BookCandidate = {
 		source: "open-library",
 		sourceId: editionId(edition.key),
-		title: nonEmpty(edition.title) ?? "",
+		title: edition.title ?? "",
 		authors,
-		publisher: nonEmpty(edition.publisher?.[0]) ?? "",
+		publisher: edition.publisher?.[0] ?? "",
 		publishedDate: toDate(edition.publish_date?.[0]),
 	};
 	if (edition.cover_i) candidate.coverUrl = `${COVER_URL}/${edition.cover_i}-M.jpg`;
@@ -117,27 +112,23 @@ function candidateOf(edition: SearchEdition, authors: string[]): BookCandidate {
 function sourceBookOf(details: EditionDetails): SourceBook {
 	const id = editionId(details.key);
 	const description = typeof details.description === "string" ? details.description : details.description?.value;
-	const language = ISO_639_1[(details.languages?.[0]?.key ?? "").replace(/^\/languages\//, "")];
-	const fields: Partial<SourceBook> = {
-		subtitle: nonEmpty(details.subtitle),
-		isbn: nonEmpty(details.isbn_13?.[0] ?? details.isbn_10?.[0]),
-		pages: details.number_of_pages === undefined ? undefined : Number(details.number_of_pages),
-		language,
-		originalTitle: nonEmpty(details.translation_of),
-		description: nonEmpty(description),
-		coverUrl: details.covers?.[0] && details.covers[0] > 0 ? `${COVER_URL}/${details.covers[0]}-L.jpg` : undefined,
-	};
+	const cover = details.covers?.[0];
 	return {
 		source: "open-library",
 		sourceId: id,
-		title: nonEmpty(details.title) ?? "",
-		authors: (details.authors ?? []).map((a) => nonEmpty(a.name)).filter((name): name is string => !!name),
+		title: details.title ?? "",
+		subtitle: details.subtitle,
+		authors: (details.authors ?? []).map((a) => a.name ?? ""),
 		translators: [],
-		publisher: nonEmpty(details.publishers?.[0]) ?? "",
+		publisher: details.publishers?.[0] ?? "",
 		publishedDate: toDate(details.publish_date),
+		isbn: details.isbn_13?.[0] ?? details.isbn_10?.[0],
+		pages: details.number_of_pages === undefined ? undefined : Number(details.number_of_pages),
+		language: ISO_639_1[(details.languages?.[0]?.key ?? "").replace(/^\/languages\//, "")],
+		originalTitle: details.translation_of,
+		description,
+		coverUrl: cover && cover > 0 ? `${COVER_URL}/${cover}-L.jpg` : undefined,
 		link: `${BASE_URL}/books/${id}`,
-		// 값이 없는 선택 필드는 키를 만들지 않는다.
-		...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
 	};
 }
 

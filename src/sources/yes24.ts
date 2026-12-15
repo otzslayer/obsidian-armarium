@@ -147,28 +147,24 @@ function productLink(item: Yes24DetailItem): string {
 function sourceBookOf(item: Yes24DetailItem): SourceBook {
 	const { authors, translators } = parseContributors(item.author);
 	const { category, language } = classify(item.goodsSortNm);
-	const fields: Partial<SourceBook> = {
+	return {
+		source: "yes24",
+		sourceId: String(item.itemId),
+		title: nonEmpty(item.title) ?? "",
 		subtitle: nonEmpty(item.subTitle),
+		authors,
+		translators,
+		publisher: nonEmpty(item.publisher) ?? "",
+		publishedDate: toDate(item.publishDate),
 		isbn: nonEmpty(item.isbn13),
 		pages: item.pages ?? undefined,
+		language,
 		originalTitle: item.originalTranslation === "원제" ? nonEmpty(item.originalTitle) : undefined,
 		description: toPlainText(item.contentDetail?.bookIntroduction),
 		toc: toPlainText(item.contentDetail?.tableOfContents),
 		category,
 		coverUrl: nonEmpty(item.cover),
-	};
-	return {
-		source: "yes24",
-		sourceId: String(item.itemId),
-		title: nonEmpty(item.title) ?? "",
-		authors,
-		translators,
-		publisher: nonEmpty(item.publisher) ?? "",
-		publishedDate: toDate(item.publishDate),
-		language,
 		link: productLink(item),
-		// 값이 없는 선택 필드는 키를 만들지 않는다.
-		...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
 	};
 }
 
