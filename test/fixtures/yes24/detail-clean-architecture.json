@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=120413897&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:12+09:00",
+			"query": "?searchType=ItemId&query=120413897&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 120413897,
+				"title": "Get Your Hands Dirty on Clean Architecture: Build 'clean' applications with code examples in Java",
+				"subTitle": "Build 'clean' applications with code examples in Java",
+				"author": "Hombergs, Tom",
+				"goodsType": "외서",
+				"goodsSortNm": "외국도서-컴퓨터외서",
+				"adultYn": "N",
+				"publisher": "Packt Publishing",
+				"isbn10": "180512837X",
+				"isbn13": "9781805128373",
+				"shopPrice": 19000.0,
+				"salePrice": 19000.0,
+				"publishDate": "20230714",
+				"itemStatus": "판매중",
+				"yesPoint": 0,
+				"salePoint": 0,
+				"fixedBookPriceYn": "N",
+				"originalTitle": "",
+				"originalTranslation": "",
+				"pages": 168,
+				"weight": 0,
+				"width": 190,
+				"length": 235,
+				"height": 9,
+				"itemFormat": null,
+				"starScore": 0,
+				"cover": "https://image.yes24.com/goods/120413897/L",
+				"sideCover": "https://image.yes24.com/goods/120413897/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/120413897/BACK/L",
+				"link": "https://www.yes24.com/product/goods/120413897",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/120413897",
+				"upDown": null,
+				"ebookId": null,
+				"eBookLink": null,
+				"contentDetail": {
+					"bookIntroduction": "Gain insight into how Hexagonal Architecture can help to increase maintainability.\r\n\r\nKey Features\r\n- Explore ways to make your software flexible, extensible, and adaptable\r\n- Learn new concepts that you can easily blend with your own software development style\r\n- Develop the mindset of making conscious architecture decisions\r\n\r\nBook Description\r\nBuilding for maintainability is key to keep development costs low (and developers happy).",
+					"bookSummary": null,
+					"tableOfContents": "Maintainability\r\nWhat's Wrong with Layers?\r\nInverting Dependencies\r\nOrganizing Code\r\nImplementing a Use Case\r\nImplementing a Web Adapter\r\nImplementing a Persistence Adapter\r\nTesting Architecture Elements\r\nMapping between Boundaries\r\nAssembling the Application\r\nTaking Shortcuts Consciously\r\nEnforcing Architecture Boundaries\r\nManaging Multiple Bounded Contexts\r\nA Component-Based Approach to Software Architecture\r\nDeciding on an Architecture Style"
+				},
+				"series": []
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

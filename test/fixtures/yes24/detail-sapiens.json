@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=23030284&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:11+09:00",
+			"query": "?searchType=ItemId&query=23030284&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 23030284,
+				"title": "사피엔스",
+				"subTitle": "유인원에서 사이보그까지, 인간 역사의 대담하고 위대한 질문",
+				"author": "유발 하라리 저/조현욱 역/이태수 감수",
+				"goodsType": "도서",
+				"goodsSortNm": "국내도서-인문",
+				"adultYn": "N",
+				"publisher": "김영사",
+				"isbn10": "8934972467",
+				"isbn13": "9788934972464",
+				"shopPrice": 26800.0,
+				"salePrice": 24120.0,
+				"publishDate": "20151123",
+				"itemStatus": "판매중",
+				"yesPoint": 1340,
+				"salePoint": 183255,
+				"fixedBookPriceYn": "Y",
+				"originalTitle": "Sapiens: A Brief History of Humankind",
+				"originalTranslation": "원제",
+				"pages": 636,
+				"weight": 968,
+				"width": 152,
+				"length": 215,
+				"height": 35,
+				"itemFormat": null,
+				"starScore": 9.5,
+				"cover": "https://image.yes24.com/goods/23030284/L",
+				"sideCover": "https://image.yes24.com/goods/23030284/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/23030284/BACK/L",
+				"link": "https://www.yes24.com/product/goods/23030284",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/23030284",
+				"upDown": null,
+				"ebookId": 117165912,
+				"eBookLink": "https://www.yes24.com/product/goods/117165912",
+				"contentDetail": {
+					"bookIntroduction": "출간 10주년·200쇄·115만부 기념\r\n유발 하라리 특별 서문 수록\r\n“인공지능의 시대, 우리가 알아야 할 것은 코딩보다 인간의 마음.”\r\n\r\n인간의 역사와 미래에 대한 가장 논쟁적이고 대담한 대서사\r\n문명의 배를 타고 진화의 바다를 항해한 인류는 이제 어디로 나아갈 것인가!\r\n“당신은 이 책을 사랑할 수밖에 없다.” (제레드 다이아몬드)\r\n\r\n‘천재 사상가’(뉴욕타임스) 유발 하라리의 대표작 『사피엔스』. 이제 불황이라는 수식어가 전혀 어색하지 않은 국내 출판시장에서도 『사피엔스』는 인문교양 분야의 트렌드를 주도하며 2023년 1월 기준 ‘200쇄 발행·115만부 판매’라는 놀라운 기록을 거두고 있다. 인류 역사와 미래를 종횡무진 가로지르는 『사피엔스』의 통찰은 불확실하고 복잡한 세계를 이해하고 대비하는 데 반드시 필요하다. 책 서두에는 2011년 원서 출간 이후 10년을 돌아보고 위기 상황을 맞은 인류에게 건네는 제언이 특별 서문으로 수록되었다.",
+					"bookSummary": null,
+					"tableOfContents": "출간 10주년 기념 특별 서문_ 인공지능의 시대, 새로운 이야기가 필요하다\r\n서문_ 한국의 독자들에게\r\n역사연대표\r\n\r\n<b>제1부 인지혁명</b>\r\n\r\n1. 별로 중요치 않은 동물\r\n2. 지식의 나무\r\n3. 아담과 이브가 보낸 어느 날\r\n4. 대홍수\r\n\r\n<b>제2부 농업혁명</b>\r\n\r\n5. 역사상 최대의 사기\r\n6. 피라미드 건설하기\r\n7. 메모리 과부하\r\n8. 역사에 정의는 없다\r\n\r\n<b>제3부 인류의 통합</b>\r\n\r\n9. 역사의 화살\r\n10. 돈의 향기\r\n11. 제국의 비전\r\n12. 종교의 법칙\r\n13. 성공의 비결\r\n\r\n<b>제4부 과학혁명</b>\r\n\r\n14. 무지의 발견\r\n15. 과학과 제국의 결혼\r\n16. 자본주의 교리\r\n17. 산업의 바퀴\r\n18. 끝없는 혁명\r\n19. 그리고 그들은 행복하게 살았다\r\n20. 호모 사피엔스의 종말\r\n\r\n후기_ 신이 된 동물\r\n옮긴이의 말\r\n참고문헌\r\n찾아보기"
+				},
+				"series": []
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

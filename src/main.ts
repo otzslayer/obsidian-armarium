@@ -1,16 +1,40 @@
-import { Plugin } from "obsidian";
+import { Notice, Plugin } from "obsidian";
 import { Armarium } from "./core/armarium";
 import { localToday } from "./local-date";
+import { obsidianHttp } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
+import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
+import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { RegisterBookModal } from "./ui/register-book-modal";
+import { SearchBookModal } from "./ui/search-book-modal";
 
 export default class ArmariumPlugin extends Plugin {
+	settings: ArmariumSettings = { ...DEFAULT_SETTINGS };
+
 	async onload(): Promise<void> {
-		const armarium = new Armarium({ vault: new ObsidianVault(this.app), today: () => localToday() });
+		this.settings = { ...DEFAULT_SETTINGS, ...((await this.loadData()) as Partial<ArmariumSettings> | null) };
+		this.addSettingTab(new ArmariumSettingTab(this.app, this, this.settings, () => this.saveData(this.settings)));
+
+		const armarium = new Armarium({
+			vault: new ObsidianVault(this.app),
+			source: new Yes24Source(obsidianHttp, () => this.yes24Key() ?? ""),
+			today: () => localToday(),
+		});
 
 		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium));
 
+		this.addCommand({
+			id: "search-and-register-book",
+			name: "책 검색해서 등록",
+			callback: () => {
+				if (!this.yes24Key()) {
+					new Notice("책을 검색하려면 설정에서 YES24 API 키를 넣어야 합니다.");
+					return;
+				}
+				new SearchBookModal(this.app, armarium).open();
+			},
+		});
 		this.addCommand({
 			id: "register-book-manually",
 			name: "책 직접 등록",
@@ -22,6 +46,12 @@ export default class ArmariumPlugin extends Plugin {
 			callback: () => void this.openBookshelf(),
 		});
 		this.addRibbonIcon("library", "책장 열기", () => void this.openBookshelf());
+	}
+
+	/** 설정에서 고른 비밀의 값. 고르지 않았거나 비어 있으면 null이다. */
+	private yes24Key(): string | null {
+		const name = this.settings.yes24SecretName;
+		return name ? this.app.secretStorage.getSecret(name) || null : null;
 	}
 
 	/** 이미 열린 책장이 있으면 새로 만들지 않고 그 탭을 앞으로 가져온다. */

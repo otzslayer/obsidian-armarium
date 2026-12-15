@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Armarium, type ManualBookInput } from "../../src/core/armarium";
+import { MemorySource } from "../fakes/memory-source";
 import { MemoryVault } from "../fakes/memory-vault";
 
 const TODAY = "2026-12-15";
@@ -23,7 +24,7 @@ describe("책 직접 등록", () => {
 
 	beforeEach(() => {
 		vault = new MemoryVault();
-		armarium = new Armarium({ vault, today: () => TODAY });
+		armarium = new Armarium({ vault, source: new MemorySource([]), today: () => TODAY });
 	});
 
 	it("읽고 싶음 책을 등록하면 armarium 폴더에 제목 이름의 책 노트가 생긴다", async () => {

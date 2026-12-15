@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=1457563&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:12+09:00",
+			"query": "?searchType=ItemId&query=1457563&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 1457563,
+				"title": "어린 왕자",
+				"subTitle": "",
+				"author": "생텍쥐페리 글,그림/박성창 역",
+				"goodsType": "도서",
+				"goodsSortNm": "국내도서-어린이",
+				"adultYn": "N",
+				"publisher": "비룡소",
+				"isbn10": "8949140861",
+				"isbn13": "9788949140865",
+				"shopPrice": 14000.0,
+				"salePrice": 12600.0,
+				"publishDate": "20050125",
+				"itemStatus": "판매중",
+				"yesPoint": 700,
+				"salePoint": 2613,
+				"fixedBookPriceYn": "Y",
+				"originalTitle": "Le Petit Prince",
+				"originalTranslation": "원제",
+				"pages": 150,
+				"weight": 311,
+				"width": 156,
+				"length": 215,
+				"height": 20,
+				"itemFormat": "양장",
+				"starScore": 9.6,
+				"cover": "https://image.yes24.com/goods/1457563/L",
+				"sideCover": "https://image.yes24.com/goods/1457563/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/1457563/BACK/L",
+				"link": "https://www.yes24.com/product/goods/1457563",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/1457563",
+				"upDown": null,
+				"ebookId": 7290567,
+				"eBookLink": "https://www.yes24.com/product/goods/7290567",
+				"contentDetail": {
+					"bookIntroduction": "\"사막이 아름다운 것은 그것이 어딘가에 우물을 감추고 있기 때문이야.\" 어린 왕자가 들려주는 보이지 않는 삶의 비밀 이야기. 세대가 바뀌어도 새로운 감동을 주는 영원한 명작....",
+					"bookSummary": null,
+					"tableOfContents": null
+				},
+				"series": [{ "seriesId": 7168, "seriesName": "비룡소 클래식" }]
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}

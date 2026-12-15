@@ -1,0 +1,64 @@
+{
+	"success": true,
+	"message": "성공",
+	"data": {
+		"meta": {
+			"apiTitle": "상품 상세 조회",
+			"apiLink": "https://apis.yes24.com/v1/goods/itemDetail?searchType=ItemId&query=191884785&detail=Y",
+			"logoUrl": "https://image.yes24.com/sysimage/apis/openapi/images/logoN4.svg",
+			"pubDate": "2026-12-15T15:46:13+09:00",
+			"query": "?searchType=ItemId&query=191884785&detail=Y",
+			"version": "v1"
+		},
+		"items": [
+			{
+				"sortOrder": 1,
+				"itemId": 191884785,
+				"title": "Norwegian Wood",
+				"subTitle": "The guide to chopping, stacking and drying wood the Scandinavian way",
+				"author": "Mytting, Lars/Ferguson, Robert(TRN)",
+				"goodsType": "직수입양서",
+				"goodsSortNm": "외국도서-가정과 생활",
+				"adultYn": "N",
+				"publisher": "Quercus Publishing",
+				"isbn10": "1529447542",
+				"isbn13": "9781529447545",
+				"shopPrice": 56220.0,
+				"salePrice": 46100.0,
+				"publishDate": "20261022",
+				"itemStatus": "판매중",
+				"yesPoint": 2310,
+				"salePoint": 0,
+				"fixedBookPriceYn": "N",
+				"originalTitle": "",
+				"originalTranslation": "",
+				"pages": 256,
+				"weight": 0,
+				"width": 153,
+				"length": 236,
+				"height": 0,
+				"itemFormat": null,
+				"starScore": 0,
+				"cover": "https://image.yes24.com/goods/191884785/L",
+				"sideCover": "https://image.yes24.com/goods/191884785/SIDE/L",
+				"backCover": "https://image.yes24.com/goods/191884785/BACK/L",
+				"link": "https://www.yes24.com/product/goods/191884785",
+				"addOnLink": "",
+				"mobileLink": "https://m.yes24.com/goods/detail/191884785",
+				"upDown": null,
+				"ebookId": null,
+				"eBookLink": null,
+				"contentDetail": {
+					"bookIntroduction": "The phenomenal bestseller - 175,000 copies sold - Everything you wanted to know about chopping, stacking and drying wood.",
+					"bookSummary": null,
+					"tableOfContents": null
+				},
+				"series": []
+			}
+		],
+		"currentPage": 1,
+		"pageSize": 1,
+		"totalCount": 1
+	},
+	"errorCode": null
+}
