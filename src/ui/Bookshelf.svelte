@@ -9,9 +9,10 @@
 		loadCoverColor?: CoverColorLoader;
 		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
+		onDeleteBook?: (book: ShelfBook) => Promise<void>;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote }: Props = $props();
+	let { loadCoverColor, onReadingAction, onOpenNote, onDeleteBook }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	/**
@@ -190,10 +191,12 @@
 	</div>
 	{#if pulledBook}
 		{@const path = pulledBook.path}
+		{@const book = pulledBook}
 		<BookDetailPanel
 			book={pulledBook}
 			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
 			onOpenNote={onOpenNote && (() => onOpenNote(path))}
+			onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
 		/>
 	{/if}
 </div>
