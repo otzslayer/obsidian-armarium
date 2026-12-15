@@ -1,0 +1,78 @@
+{
+	"OLID:OL9032793M": {
+		"bib_key": "OLID:OL9032793M",
+		"info_url": "http://openlibrary.org/books/OL9032793M/Der_Kleine_Hobbit",
+		"preview": "borrow",
+		"preview_url": "https://archive.org/details/derkleinehobbit0000tolk",
+		"thumbnail_url": "https://covers.openlibrary.org/b/id/14626130-S.jpg",
+		"details": {
+			"publishers": ["Deutscher Taschenbuch Verlag"],
+			"identifiers": {
+				"goodreads": ["838647"],
+				"librarything": ["3206242"],
+				"dnb": ["957741197"]
+			},
+			"weight": "8.2 ounces",
+			"covers": [14626130],
+			"physical_format": "Paperback",
+			"key": "/books/OL9032793M",
+			"authors": [
+				{
+					"key": "/authors/OL26320A",
+					"name": "J.R.R. Tolkien"
+				}
+			],
+			"subjects": ["Language readers"],
+			"source_records": [
+				"amazon:3423202777:gs:527905696:175128",
+				"ia:derkleinehobbit0000tolk",
+				"amazon:3423202777",
+				"promise:bwb_daily_pallets_2022-07-28"
+			],
+			"title": "Der Kleine Hobbit",
+			"number_of_pages": 331,
+			"languages": [
+				{
+					"key": "/languages/ger"
+				}
+			],
+			"publish_date": "2004-11",
+			"works": [
+				{
+					"key": "/works/OL27482W"
+				}
+			],
+			"type": {
+				"key": "/type/edition"
+			},
+			"physical_dimensions": "7.6 x 4.8 x 0.9 inches",
+			"local_id": ["urn:bwbsku:O8-BNT-750"],
+			"ocaid": "derkleinehobbit0000tolk",
+			"isbn_10": ["3423202777"],
+			"isbn_13": ["9783423202770"],
+			"oclc_numbers": ["76054952"],
+			"classifications": {},
+			"lc_classifications": ["PR6039.O43 H62 1999"],
+			"publish_places": ["Munchen"],
+			"copyright_date": "1997",
+			"edition_name": "11. Auflage",
+			"translation_of": "Hobbit",
+			"translated_from": [
+				{
+					"key": "/languages/eng"
+				}
+			],
+			"pagination": "331p.",
+			"latest_revision": 21,
+			"revision": 21,
+			"created": {
+				"type": "/type/datetime",
+				"value": "2008-04-30T09:38:13.731961"
+			},
+			"last_modified": {
+				"type": "/type/datetime",
+				"value": "2024-05-20T13:37:00.659540"
+			}
+		}
+	}
+}

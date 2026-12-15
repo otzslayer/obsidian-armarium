@@ -1,0 +1,401 @@
+{
+	"numFound": 133,
+	"start": 0,
+	"numFoundExact": true,
+	"num_found": 133,
+	"documentation_url": "https://openlibrary.org/dev/docs/api/search",
+	"q": "the pragmatic programmer",
+	"offset": null,
+	"docs": [
+		{
+			"author_name": ["Andrew Hunt", "Dave Thomas"],
+			"key": "/works/OL5748544W",
+			"title": "The Pragmatic Programmer",
+			"editions": {
+				"numFound": 11,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL7408140M",
+						"title": "The Pragmatic Programmer",
+						"subtitle": "From Journeyman to Master",
+						"cover_i": 15136784,
+						"publisher": ["Addison-Wesley"],
+						"publish_date": ["1999"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Dave Thomas", "Chad Fowler", "Andy Hunt"],
+			"key": "/works/OL5861186W",
+			"title": "Programming Ruby",
+			"editions": {
+				"numFound": 3,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL8582700M",
+						"title": "Programming Ruby",
+						"subtitle": "The Pragmatic Programmers' Guide",
+						"cover_i": 15134818,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["2006"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Dave Thomas", "Andy Hunt"],
+			"key": "/works/OL15321223W",
+			"title": "Programming Ruby",
+			"editions": {
+				"numFound": 2,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL7408609M",
+						"title": "Programming Ruby",
+						"subtitle": "The Pragmatic Programmer's Guide",
+						"cover_i": 135950,
+						"publisher": ["Addison-Wesley Professional"],
+						"publish_date": ["December 15, 2000"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Alex Miller", "Stuart Halloway", "Aaron Bedra"],
+			"key": "/works/OL19542820W",
+			"title": "Programming Clojure (The Pragmatic Programmers)",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26833523M",
+						"title": "Programming Clojure (The Pragmatic Programmers)",
+						"cover_i": 8508846,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["Mar 05, 2018"]
+					}
+				]
+			}
+		},
+		{
+			"key": "/works/OL17756740W",
+			"title": "Programming Ruby 1.9 : the pragmatic programmers' guide",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26354641M",
+						"title": "Programming Ruby 1.9",
+						"subtitle": "the pragmatic programmers' guide",
+						"cover_i": 15135305,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["2010"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Noel Rappin", "Dave Thomas"],
+			"key": "/works/OL36463736W",
+			"title": "Programming Ruby 3. 2",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL49277376M",
+						"title": "Programming Ruby 3. 2",
+						"subtitle": "The Pragmatic Programmers' Guide",
+						"publisher": ["O'Reilly Media, Incorporated"],
+						"publish_date": ["2023"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Ulisses Almeida"],
+			"key": "/works/OL19542742W",
+			"title": "Learn Functional Programming with Elixir",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26833445M",
+						"title": "Learn Functional Programming with Elixir",
+						"subtitle": "New Foundations for a New World",
+						"cover_i": 8508766,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["Mar 05, 2018"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Irb Media"],
+			"key": "/works/OL37878689W",
+			"title": "Summary of David Thomas's the Pragmatic Programmer",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL51130822M",
+						"title": "Summary of David Thomas's the Pragmatic Programmer",
+						"publisher": ["IRB MEDIA"],
+						"publish_date": ["2024"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Irb Media"],
+			"key": "/works/OL38039989W",
+			"title": "Summary of David Thomas's the Pragmatic Programmer",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL51629063M",
+						"title": "Summary of David Thomas's the Pragmatic Programmer",
+						"publisher": ["IRB MEDIA"],
+						"publish_date": ["2024"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Dave Thomas"],
+			"key": "/works/OL17467464W",
+			"title": "Programming Ruby 1.9 & 2.0",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26052918M",
+						"title": "Programming Ruby 1.9 & 2.0",
+						"subtitle": "The Pragmatic Programmers Guide",
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["2013"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["David Thomas"],
+			"key": "/works/OL15321203W",
+			"title": "Der Pragmatische Programmierer",
+			"editions": {
+				"numFound": 2,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL35670026M",
+						"title": "Der Pragmatische Programmierer",
+						"subtitle": "Ihr Weg zur Meisterschaft",
+						"cover_i": 12373303,
+						"publisher": ["Carl Hanser Verlag"],
+						"publish_date": ["2021"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Chad Fowler"],
+			"key": "/works/OL16135310W",
+			"title": "The passionate programmer",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL25019226M",
+						"title": "The passionate programmer",
+						"subtitle": "creating a remarkable career in software development",
+						"cover_i": 15135642,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["2011"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Chris Pine"],
+			"key": "/works/OL8845265W",
+			"title": "Learn to Program",
+			"editions": {
+				"numFound": 2,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26227774M",
+						"title": "Learn to Program (Pragmatic Programmers)",
+						"publisher": ["The Pragmatic Bookshelf"],
+						"publish_date": ["2009"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Joe Kutner"],
+			"key": "/works/OL19548203W",
+			"title": "The Healthy Programmer",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26838768M",
+						"title": "The Healthy Programmer",
+						"subtitle": "Get Fit, Feel Better, and Keep Coding",
+						"cover_i": 15136659,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["2013"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Andy Hunt", "Dave Thomas", "Matt Hargett"],
+			"key": "/works/OL5748546W",
+			"title": "Pragmatic unit testing",
+			"editions": {
+				"numFound": 4,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL8582697M",
+						"title": "Pragmatic Unit Testing in C# with Nunit (Pragmatic Programmers)",
+						"cover_i": 740140,
+						"publisher": ["The Pragmatic Programmers"],
+						"publish_date": ["May 2004"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Andy Hunt", "Dave Thomas"],
+			"key": "/works/OL16925488W",
+			"title": "Pragmatic unit testing in Java with JUnit",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL8582696M",
+						"title": "Pragmatic Unit Testing in Java with JUnit",
+						"cover_i": 740138,
+						"publisher": ["The Pragmatic Programmers"],
+						"publish_date": ["September 2003"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Venkat Subramaniam"],
+			"key": "/works/OL19548202W",
+			"title": "Programming Groovy 2: Dynamic Productivity for the Java Developer (Pragmatic Programmers)",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL26838767M",
+						"title": "Programming Groovy 2: Dynamic Productivity for the Java Developer (Pragmatic Programmers)",
+						"cover_i": 8514883,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["Jul 25, 2013"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["James Gray"],
+			"key": "/works/OL3966531W",
+			"title": "TextMate",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL8592980M",
+						"title": "TextMate",
+						"subtitle": "Power Editing for the Mac (Pragmatic Programmers)",
+						"cover_i": 743626,
+						"publisher": ["Pragmatic Bookshelf"],
+						"publish_date": ["February 22, 2007"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Dave Thomas", "Andrew Hunt"],
+			"key": "/works/OL5861184W",
+			"title": "Pragmatic version control with CVS",
+			"editions": {
+				"numFound": 2,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL8582695M",
+						"title": "Pragmatic Version Control Using CVS",
+						"cover_i": 15135296,
+						"publisher": ["The Pragmatic Programmers"],
+						"publish_date": ["2003"]
+					}
+				]
+			}
+		},
+		{
+			"author_name": ["Colin B. Grant"],
+			"key": "/works/OL18610517W",
+			"title": "Beyond universal pragmatics",
+			"editions": {
+				"numFound": 1,
+				"start": 0,
+				"numFoundExact": true,
+				"docs": [
+					{
+						"key": "/books/OL23971855M",
+						"title": "Beyond universal pragmatics",
+						"subtitle": "studies in the philosophy of communication",
+						"cover_i": 13460572,
+						"publisher": [
+							"Peter Lang",
+							"Peter Lang Gmbh, Internationaler Verlag Der Wissenschaften",
+							"Peter Lang AG, Internationaler Verlag der Wissenschaften"
+						],
+						"publish_date": ["2010"]
+					}
+				]
+			}
+		}
+	]
+}

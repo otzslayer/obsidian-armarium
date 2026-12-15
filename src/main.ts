@@ -4,6 +4,7 @@ import { localToday } from "./local-date";
 import { obsidianHttp } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
 import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
+import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { RegisterBookModal } from "./ui/register-book-modal";
@@ -18,7 +19,7 @@ export default class ArmariumPlugin extends Plugin {
 
 		const armarium = new Armarium({
 			vault: new ObsidianVault(this.app),
-			sources: [new Yes24Source(obsidianHttp, () => this.yes24Key() ?? "")],
+			sources: [new Yes24Source(obsidianHttp, () => this.yes24Key() ?? ""), new OpenLibrarySource(obsidianHttp)],
 			today: () => localToday(),
 		});
 

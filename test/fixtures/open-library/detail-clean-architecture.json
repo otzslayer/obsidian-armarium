@@ -1,0 +1,52 @@
+{
+	"OLID:OL51809608M": {
+		"bib_key": "OLID:OL51809608M",
+		"info_url": "http://openlibrary.org/books/OL51809608M/Get_Your_Hands_Dirty_on_Clean_Architecture",
+		"preview": "noview",
+		"preview_url": "http://openlibrary.org/books/OL51809608M/Get_Your_Hands_Dirty_on_Clean_Architecture",
+		"details": {
+			"type": {
+				"key": "/type/edition"
+			},
+			"authors": [
+				{
+					"key": "/authors/OL9523711A",
+					"name": "Tom Hombergs"
+				},
+				{
+					"key": "/authors/OL3171977A",
+					"name": "Gernot Starke"
+				}
+			],
+			"isbn_13": ["9781805125914"],
+			"languages": [
+				{
+					"key": "/languages/eng"
+				}
+			],
+			"pagination": "168",
+			"publish_date": "2023",
+			"publishers": ["de Gruyter GmbH, Walter"],
+			"source_records": ["bwb:9781805125914"],
+			"title": "Get Your Hands Dirty on Clean Architecture",
+			"subtitle": "Build 'clean' Applications with Code Examples in Java",
+			"full_title": "Get Your Hands Dirty on Clean Architecture Build 'clean' Applications with Code Examples in Java",
+			"works": [
+				{
+					"key": "/works/OL25219878W"
+				}
+			],
+			"key": "/books/OL51809608M",
+			"latest_revision": 1,
+			"revision": 1,
+			"created": {
+				"type": "/type/datetime",
+				"value": "2024-06-17T17:55:29.541123"
+			},
+			"last_modified": {
+				"type": "/type/datetime",
+				"value": "2024-06-17T17:55:29.541123"
+			}
+		}
+	}
+}
