@@ -14,7 +14,8 @@ const MIN_ALPHA = 128;
  * 비슷한 색끼리 묶어 가장 많은 묶음의 평균색을 쓴다. 불투명한 픽셀이 없으면 undefined를 돌려준다.
  */
 export function representativeColor(pixels: Uint8ClampedArray): Rgb | undefined {
-	const buckets = new Map<number, { count: number; r: number; g: number; b: number }>();
+	type Bucket = Rgb & { count: number };
+	const buckets = new Map<number, Bucket>();
 	for (let i = 0; i + 3 < pixels.length; i += 4) {
 		if (pixels[i + 3] < MIN_ALPHA) continue;
 		const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
@@ -26,7 +27,7 @@ export function representativeColor(pixels: Uint8ClampedArray): Rgb | undefined 
 		bucket.b += b;
 		buckets.set(key, bucket);
 	}
-	let largest: { count: number; r: number; g: number; b: number } | undefined;
+	let largest: Bucket | undefined;
 	for (const bucket of buckets.values()) if (!largest || bucket.count > largest.count) largest = bucket;
 	if (!largest) return undefined;
 	const { count, r, g, b } = largest;
@@ -59,12 +60,15 @@ export function spineWidthPx(thicknessMm: number): number {
 	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, Math.round(thicknessMm * PX_PER_MM)));
 }
 
-/** 책 높이(Bookshelf.svelte의 --height 180px)에서 위아래 여백 8px씩을 뺀 글자 영역의 높이. */
+/** 책 높이(Bookshelf.svelte의 --height 180px)에서 위아래 여백(.synthetic-spine의 padding 8px)을 뺀 글자 영역의 높이. */
 const SPINE_TEXT_PX = 164;
 /** 저자와 출판사를 함께 넣을 때 제목이 쓰는 높이의 비율. 나머지는 저자와 출판사가 나눠 쓴다. */
 const TITLE_SHARE = 0.6;
-/** 이보다 좁은 책등은 저자와 출판사를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 두께 20mm에 해당한다. */
-const TITLE_ONLY_BELOW_PX = 16;
+/**
+ * 이보다 얇은 책은 저자와 출판사를 넣으면 제목이 너무 작아지므로 제목만 넣는다. 쪽수로 추정한 300쪽짜리
+ * 단행본(18mm)에도 저자가 보이도록 그보다 얇게 잡았다.
+ */
+const TITLE_ONLY_BELOW_MM = 15;
 const MAX_FONT_PX = 12;
 /** 이보다 작은 글자는 읽기 어려워 더 줄이지 않고 넘치는 부분은 말줄임표로 자른다. */
 const MIN_FONT_PX = 8;
@@ -78,9 +82,20 @@ export interface SpineLayout {
 	fontSizePx: number;
 }
 
-/** 합성 책등의 제목 글자 크기와 저자, 출판사를 넣을지를 제목 길이와 책등 폭으로 정한다. */
-export function spineLayout(title: string, widthPx: number): SpineLayout {
-	const titleOnly = widthPx < TITLE_ONLY_BELOW_PX;
+/**
+ * 합성 책등의 제목 글자 크기와 저자, 출판사를 넣을지를 제목 길이와 책등 폭으로 정한다.
+ * hasDetails는 책에 얹을 저자나 출판사가 있는지이고, 없으면 책등 높이를 모두 제목에 쓴다.
+ */
+export function spineLayout({
+	title,
+	widthPx,
+	hasDetails,
+}: {
+	title: string;
+	widthPx: number;
+	hasDetails: boolean;
+}): SpineLayout {
+	const titleOnly = !hasDetails || widthPx < TITLE_ONLY_BELOW_MM * PX_PER_MM;
 	const length = [...title].reduce((sum, char) => sum + (/[\x20-\x7e]/.test(char) ? LATIN_EM : 1), 0);
 	const height = titleOnly ? SPINE_TEXT_PX : SPINE_TEXT_PX * TITLE_SHARE;
 	const widthLimit = Math.min(MAX_FONT_PX, widthPx - SIDE_GAP_PX);

@@ -25,8 +25,8 @@
 	function bookStyle(book: ShelfBook): string {
 		const style = `--thickness: ${spineWidthPx(book.thickness)}px`;
 		if (!isSynthetic(book)) return style;
-		const { r, g, b } = spineColor(book);
-		return `${style}; --book-color: rgb(${r} ${g} ${b}); --spine-text: ${textColorOn({ r, g, b })}`;
+		const color = spineColor(book);
+		return `${style}; --book-color: rgb(${color.r} ${color.g} ${color.b}); --spine-text: ${textColorOn(color)}`;
 	}
 
 	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
@@ -56,7 +56,11 @@
 							{@const url = book.spine.url}
 							<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
 						{:else}
-							{@const layout = spineLayout(book.title, spineWidthPx(book.thickness))}
+							{@const layout = spineLayout({
+								title: book.title,
+								widthPx: spineWidthPx(book.thickness),
+								hasDetails: Boolean(book.authors || book.publisher),
+							})}
 							<div
 								class="face spine synthetic-spine"
 								class:with-details={!layout.titleOnly}
@@ -120,6 +124,7 @@
 	 * 각 책이 자기 perspective를 가져서 스크롤 위치와 관계없이 같은 모습으로 보인다.
 	 */
 	.armarium-book {
+		/* --height와 .synthetic-spine의 padding을 바꾸면 synthetic-spine.ts의 SPINE_TEXT_PX도, --depth를 바꾸면 MAX_SPINE_PX도 맞춘다. */
 		--height: 180px;
 		--depth: 120px;
 		--book-color: var(--color-accent);
@@ -151,6 +156,8 @@
 		align-items: center;
 		gap: 6px;
 		padding: 8px 0;
+		/* 아주 얇은 책등에서는 최소 글자 크기 8px이 폭보다 넓을 수 있어 옆으로 넘친 글자를 자른다. */
+		overflow: hidden;
 		color: var(--spine-text);
 		line-height: 1;
 	}

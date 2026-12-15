@@ -39,28 +39,46 @@ describe("합성 책등 글자색", () => {
 });
 
 describe("합성 책등 글자 배치", () => {
-	it("폭이 16px보다 좁은 책에는 제목만 넣는다", () => {
-		expect(spineLayout("모순", 15).titleOnly).toBe(true);
-		expect(spineLayout("모순", 16).titleOnly).toBe(false);
+	it("폭이 12px(두께 15mm)보다 좁은 책에는 제목만 넣는다", () => {
+		expect(spineLayout({ title: "모순", widthPx: 11, hasDetails: true }).titleOnly).toBe(true);
+		expect(spineLayout({ title: "모순", widthPx: 12, hasDetails: true }).titleOnly).toBe(false);
 	});
 
 	it("짧은 제목은 두꺼운 책에서 12px까지 키우고 책이 얇으면 폭에 맞춰 줄인다", () => {
-		expect(spineLayout("모순", 40).fontSizePx).toBe(12);
-		expect(spineLayout("모순", 16).fontSizePx).toBe(10);
+		expect(spineLayout({ title: "모순", widthPx: 40, hasDetails: true }).fontSizePx).toBe(12);
+		expect(spineLayout({ title: "모순", widthPx: 16, hasDetails: true }).fontSizePx).toBe(10);
 	});
 
 	it("제목이 길면 글자 크기를 줄이되 8px 아래로는 줄이지 않는다", () => {
-		expect(spineLayout("가".repeat(10), 40).fontSizePx).toBe(9);
-		expect(spineLayout("가".repeat(20), 40).fontSizePx).toBe(8);
-		expect(spineLayout("모순", 8).fontSizePx).toBe(8);
+		expect(spineLayout({ title: "가".repeat(10), widthPx: 40, hasDetails: true }).fontSizePx).toBe(9);
+		expect(spineLayout({ title: "가".repeat(20), widthPx: 40, hasDetails: true }).fontSizePx).toBe(8);
+		expect(spineLayout({ title: "모순", widthPx: 8, hasDetails: true }).fontSizePx).toBe(8);
 	});
 
 	it("옆으로 눕는 로마자는 한글보다 짧게 세어 같은 글자 수의 한글보다 크게 쓴다", () => {
-		expect(spineLayout("Clean Architecture", 40).fontSizePx).toBe(9);
-		expect(spineLayout("가".repeat(18), 40).fontSizePx).toBe(8);
+		expect(spineLayout({ title: "Clean Architecture", widthPx: 40, hasDetails: true }).fontSizePx).toBe(9);
+		expect(spineLayout({ title: "가".repeat(18), widthPx: 40, hasDetails: true }).fontSizePx).toBe(8);
+	});
+
+	it("저자와 출판사가 없는 책은 두꺼워도 책등 높이를 모두 제목에 쓴다", () => {
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 40, hasDetails: false })).toEqual({
+			titleOnly: true,
+			fontSizePx: 10,
+		});
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 40, hasDetails: true })).toEqual({
+			titleOnly: false,
+			fontSizePx: 8,
+		});
 	});
 
 	it("제목만 넣는 책은 책등 높이를 모두 제목에 쓴다", () => {
-		expect(spineLayout("가".repeat(15), 15)).toEqual({ titleOnly: true, fontSizePx: 9 });
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 11, hasDetails: true })).toEqual({
+			titleOnly: true,
+			fontSizePx: 8,
+		});
+		expect(spineLayout({ title: "가".repeat(15), widthPx: 12, hasDetails: true })).toEqual({
+			titleOnly: false,
+			fontSizePx: 8,
+		});
 	});
 });
