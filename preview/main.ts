@@ -1,5 +1,5 @@
 import { mount } from "svelte";
-import type { ReadingAction, ReadingStatus, Shelf } from "../src/core/armarium";
+import type { ReadingAction, ReadingStatus, Shelf, ShelfBook } from "../src/core/armarium";
 import Bookshelf from "../src/ui/Bookshelf.svelte";
 import { coverColorLoader } from "../src/ui/cover-color";
 import { PREVIEW_SHELVES } from "./fixtures";
@@ -42,6 +42,13 @@ const bookshelf = mount(Bookshelf, {
 				bookshelf.setShelves(shelves);
 			}, REFRESH_DELAY_MS);
 			return true;
+		},
+		// 플러그인은 확인 창을 거친 뒤 책 노트를 지운다. 미리보기에는 Obsidian 창이 없어 확인 없이 책장에서 빼기만 한다.
+		onDeleteBook: async (book: ShelfBook) => {
+			setTimeout(() => {
+				shelves = shelves.map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => b.path !== book.path) }));
+				bookshelf.setShelves(shelves);
+			}, REFRESH_DELAY_MS);
 		},
 	},
 });
