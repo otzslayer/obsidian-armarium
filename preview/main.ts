@@ -58,6 +58,9 @@ const bookshelf = mount(Bookshelf, {
 			return true;
 		},
 		// 평점, 리뷰, 인용문 규칙은 핵심 모듈 테스트가 확인하므로 미리보기는 꺼낸 책 값만 바꾼다.
+		// 미리보기 책에는 쪽수가 없어 300쪽 책으로 보고 진행률만 바꾼다.
+		onSaveCurrentPage: async (path: string, page: number) =>
+			updateBook(path, (b) => ({ ...b, progress: Math.min(1, page / 300) })),
 		onSaveRating: async (path: string, rating: number | undefined) => updateBook(path, (b) => ({ ...b, rating })),
 		onSaveReview: async (path: string, review: string) =>
 			updateBook(path, (b) => ({ ...b, review: review.trim() || undefined })),

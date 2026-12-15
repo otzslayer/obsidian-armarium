@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { PAGE, type Quote } from "../core/armarium";
 	import type { DetailDrafts } from "./detail-drafts";
+	import Icon from "./Icon.svelte";
 	import { whileBusy } from "./while-busy";
 
 	interface Props {
-		/** 입력란의 이름이 될 보이는 제목의 id. aria-label은 Obsidian이 툴팁으로 띄운다. */
+		/** 절 제목의 id. 입력란의 이름으로 쓴다. aria-label은 Obsidian이 툴팁으로 띄운다. */
 		labelId: string;
 		/** 인용문을 옮겨 적는 책의 경로. 초안을 이 경로로 기억한다. */
 		path: string;
@@ -16,15 +17,32 @@
 
 	let { labelId, path, quotes = [], drafts, onAdd }: Props = $props();
 
-	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살린다.
+	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살리고, 초안이 남았으면 입력란을 연 채로 그린다.
 	// svelte-ignore state_referenced_locally
 	const initial = drafts.quote(path);
 	let text = $state(initial.text);
 	let page = $state(initial.page);
+	// svelte-ignore state_referenced_locally
+	let open = $state(drafts.hasQuote(path));
+	/** 사용자가 버튼으로 입력란을 열었는지. 이때만 입력란에 초점을 옮긴다. */
+	let openedByUser = $state(false);
 	let adding = $state(false);
 
 	function keep() {
 		drafts.keepQuote(path, { text, page });
+	}
+
+	function openForm() {
+		openedByUser = true;
+		open = true;
+	}
+
+	/** 쓰던 인용문을 버리고 입력란을 닫는다. */
+	function cancel() {
+		text = "";
+		page = null;
+		keep();
+		open = false;
 	}
 
 	async function add(event: SubmitEvent) {
@@ -36,35 +54,41 @@
 			(busy) => (adding = busy),
 			() => drafts.addQuote(path, async () => (await onAdd?.(quote.text, quote.page)) ?? false),
 		);
-		// 저장소의 초안은 addQuote가 비웠으므로 입력란만 비운다.
+		// 저장소의 초안은 addQuote가 비웠으므로 입력란만 비우고 닫는다.
 		if (added) {
 			text = "";
 			page = null;
+			open = false;
 		}
+	}
+
+	function focusOnOpen(node: HTMLTextAreaElement, focus: boolean) {
+		if (focus) node.focus();
 	}
 </script>
 
 <div class="armarium-quotes">
-	{#if quotes.length > 0}
-		<ul>
-			{#each quotes as quote, index (index)}
-				<li>
-					<blockquote>{quote.text}</blockquote>
-					{#if quote.page !== undefined}<span class="armarium-quote-page">p. {quote.page}</span>{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	{#if onAdd}
+	<div class="armarium-section-head">
+		<h4 id={labelId}>
+			인용문{#if quotes.length > 0}<span class="armarium-quote-count">{quotes.length}</span>{/if}
+		</h4>
+		{#if onAdd && !open}
+			<button type="button" class="clickable-icon armarium-icon-button" aria-label="인용문 추가" onclick={openForm}>
+				<Icon name="plus" />
+			</button>
+		{/if}
+	</div>
+	{#if open}
 		<form onsubmit={add}>
 			<textarea
 				rows="3"
 				placeholder="옮겨 적을 문장"
 				aria-labelledby={labelId}
 				bind:value={() => text, (value) => ((text = value), keep())}
+				use:focusOnOpen={openedByUser}
 				required></textarea>
-			<div class="armarium-quote-add">
-				<label>
+			<div class="armarium-edit-row">
+				<label class="armarium-quote-page-input">
 					쪽
 					<input
 						type="number"
@@ -74,9 +98,24 @@
 						required
 					/>
 				</label>
-				<button type="submit" disabled={adding || page === null || !text.trim()}>인용문 추가</button>
+				<button type="button" class="armarium-quiet-button" onclick={cancel}>취소</button>
+				<button type="submit" class="mod-cta" disabled={adding || page === null || !text.trim()}>추가</button>
 			</div>
 		</form>
+	{/if}
+	{#if quotes.length > 0}
+		<ul>
+			{#each quotes as quote, index (index)}
+				<li>
+					<blockquote>{quote.text}</blockquote>
+					{#if quote.page !== undefined}<span class="armarium-quote-page">p. {quote.page}</span>{/if}
+				</li>
+			{/each}
+		</ul>
+	{:else if onAdd && !open}
+		<button type="button" class="armarium-placeholder" onclick={openForm}>옮겨 적을 문장 추가</button>
+	{:else if !onAdd}
+		<p class="armarium-empty">아직 인용문이 없습니다.</p>
 	{/if}
 </div>
 
@@ -84,15 +123,25 @@
 	.armarium-quotes {
 		display: flex;
 		flex-direction: column;
-		gap: var(--size-4-3);
+	}
+	.armarium-quote-count {
+		margin-left: var(--size-4-2);
+		font-weight: normal;
 	}
 	ul {
 		display: flex;
 		flex-direction: column;
-		gap: var(--size-4-2);
+		gap: var(--size-4-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	/* 쪽수는 인용문 오른쪽 위에 작게 붙여 목록 높이를 줄인다. */
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: var(--size-4-2);
 	}
 	blockquote {
 		margin: 0;
@@ -101,15 +150,15 @@
 		white-space: pre-wrap;
 	}
 	.armarium-quote-page {
-		display: block;
-		padding-left: var(--size-4-2);
 		color: var(--text-muted);
 		font-size: var(--font-ui-smaller);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: var(--size-4-2);
+		margin-bottom: var(--size-4-3);
 	}
 	/* 여백과 테두리를 폭 안에 넣어야 width: 100%가 상세 패널 밖으로 넘치지 않는다. */
 	textarea {
@@ -117,21 +166,16 @@
 		width: 100%;
 		resize: vertical;
 	}
-	.armarium-quote-add {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--size-4-2);
-	}
-	/* 쪽 라벨은 상세 패널의 다른 라벨과 같은 크기와 색을 쓴다. */
-	label {
+	/* 쪽 라벨은 상세 패널의 다른 라벨과 같은 크기와 색을 쓰고, 버튼을 오른쪽으로 민다. */
+	.armarium-quote-page-input {
 		display: flex;
 		align-items: center;
 		gap: var(--size-4-2);
+		margin-right: auto;
 		color: var(--text-muted);
 		font-size: var(--font-ui-small);
 	}
 	input {
-		width: 5em;
+		width: 4.5em;
 	}
 </style>
