@@ -390,7 +390,8 @@ function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
 	if (originalTitle) book.originalTitle = originalTitle;
 	const categoryName = textOf(category);
 	if (categoryName) book.category = categoryName;
-	const tagList = textList(tags);
+	// 손으로 같은 태그를 두 번 적은 책 노트도 있어 읽을 때만 중복을 뺀다. 책 노트는 그대로 둔다.
+	const tagList = [...new Set(textList(tags))];
 	if (tagList.length > 0) book.tags = tagList;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
