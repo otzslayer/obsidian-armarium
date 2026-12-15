@@ -1,4 +1,4 @@
-import type { BookSummary, ClaudePort } from "../core/claude-port";
+import { AUTO_TAG_COUNT, type BookSummary, type ClaudePort } from "../core/claude-port";
 import type { HttpPost } from "../sources/http";
 
 const MESSAGES_URL = "https://api.anthropic.com/v1/messages";
@@ -11,7 +11,7 @@ const CATEGORY_SYSTEM =
 
 const TAGS_SYSTEM = [
 	"You tag books by subject for a personal library.",
-	"Create 5 to 10 English tags in kebab-case (lowercase ASCII letters, digits and hyphens, no leading #).",
+	`Create ${AUTO_TAG_COUNT.min} to ${AUTO_TAG_COUNT.max} English tags in kebab-case (lowercase ASCII letters, digits and hyphens, no leading #).`,
 	"Each tag names a subject, field, method or theme of the book. Do not tag the title, author, publisher or format.",
 	"When an existing tag in the vault means the same subject, reuse it exactly instead of making a near-duplicate.",
 ].join(" ");

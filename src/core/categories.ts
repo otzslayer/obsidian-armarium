@@ -30,3 +30,9 @@ export const DEFAULT_CATEGORIES: readonly string[] = [
 	"여행",
 	"IT 모바일",
 ];
+
+/** 카테고리 목록의 앞뒤 공백을 떼고 빈 이름과 중복을 버린다. 남는 이름이 없으면 기본 목록을 쓴다. */
+export function categoryList(names: readonly string[]): string[] {
+	const categories = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+	return categories.length > 0 ? categories : [...DEFAULT_CATEGORIES];
+}

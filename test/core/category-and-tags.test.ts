@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Armarium } from "../../src/core/armarium";
+import { DEFAULT_CATEGORIES } from "../../src/core/categories";
 import type { SourceBook } from "../../src/core/metadata-source";
 import { MemoryClaude } from "../fakes/memory-claude";
 import { MemorySource } from "../fakes/memory-source";
@@ -153,21 +154,27 @@ describe("등록할 때 카테고리와 태그 붙이기", () => {
 		]);
 	});
 
-	it("카테고리 목록이 비어 있으면 카테고리를 묻지 않고 태그만 만든다", async () => {
+	it.each([
+		[
+			[" 인문 ", "인문", "", "IT 모바일"],
+			["인문", "IT 모바일"],
+		],
+		[[], DEFAULT_CATEGORIES],
+	])("카테고리 목록의 공백과 중복을 정리하고 비어 있으면 기본 목록을 쓴다: %j", async (categories, expected) => {
 		const vault = new MemoryVault();
-		const claude = new MemoryClaude({ category: "IT 모바일", tags: ["clean-code"] });
+		const claude = new MemoryClaude({ category: "IT 모바일" });
 		const armarium = new Armarium({
 			vault,
 			sources: [new MemorySource("yes24", [CLEAN_ARCHITECTURE])],
 			claude,
-			categories: () => [],
+			categories: () => categories,
 			today: () => "2026-12-15",
 		});
 
 		await armarium.registerFromSource(CLEAN_ARCHITECTURE, { status: "want-to-read" });
 
-		expect(claude.categoryRequests).toEqual([]);
-		expect(vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter).toMatchObject({ tags: ["clean-code"] });
+		expect(claude.categoryRequests.map((r) => r.categories)).toEqual([expected]);
+		expect(vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter.category).toBe("IT 모바일");
 	});
 
 	it("Claude 호출이 실패하면 카테고리와 태그 없이 책 노트를 만들고 실패 사유를 돌려준다", async () => {
@@ -179,7 +186,7 @@ describe("등록할 때 카테고리와 태그 붙이기", () => {
 		expect(result).toEqual({
 			ok: true,
 			path: CLEAN_ARCHITECTURE_PATH,
-			classificationError: "Claude API 키를 설정하지 않았습니다.",
+			categoryAndTagsError: "Claude API 키를 설정하지 않았습니다.",
 		});
 		const fm = vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter;
 		expect(fm).not.toHaveProperty("category");
@@ -226,7 +233,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 	it("카테고리가 빈 책에는 Claude가 고른 카테고리를 채우고 태그를 더한다", async () => {
 		const { vault, armarium } = await setupNote({}, { category: "IT 모바일", tags: ["clean-code"] });
 
-		const result = await armarium.regenerateClassification(PATH);
+		const result = await armarium.regenerateCategoryAndTags(PATH);
 
 		expect(result).toEqual({ ok: true, category: "IT 모바일", addedTags: ["clean-code"] });
 		expect(vault.note(PATH)?.frontmatter).toMatchObject({ category: "IT 모바일", tags: ["clean-code"] });
@@ -235,7 +242,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 	it("리뷰와 인용문은 Claude에 넘기지 않는다", async () => {
 		const { claude, armarium } = await setupNote({}, { category: "IT 모바일" });
 
-		await armarium.regenerateClassification(PATH);
+		await armarium.regenerateCategoryAndTags(PATH);
 
 		const book = {
 			title: "Get Your Hands Dirty on Clean Architecture",
@@ -250,7 +257,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 	it("이미 있는 카테고리는 바꾸지 않고 Claude에게 카테고리를 묻지 않는다", async () => {
 		const { vault, claude, armarium } = await setupNote({ category: "인문" }, { category: "IT 모바일" });
 
-		const result = await armarium.regenerateClassification(PATH);
+		const result = await armarium.regenerateCategoryAndTags(PATH);
 
 		expect(result).toEqual({ ok: true, category: "인문", addedTags: [] });
 		expect(claude.categoryRequests).toEqual([]);
@@ -263,7 +270,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 			{ tags: ["clean-code", "hexagonal-architecture"] },
 		);
 
-		const result = await armarium.regenerateClassification(PATH);
+		const result = await armarium.regenerateCategoryAndTags(PATH);
 
 		expect(result).toEqual({ ok: true, category: "IT 모바일", addedTags: ["hexagonal-architecture"] });
 		expect(vault.note(PATH)?.frontmatter.tags).toEqual(["to-reread", "clean-code", "hexagonal-architecture"]);
@@ -272,7 +279,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 	it("글자 하나로 적은 태그 속성도 지우지 않는다", async () => {
 		const { vault, armarium } = await setupNote({ category: "IT 모바일", tags: "to-reread" }, { tags: ["clean-code"] });
 
-		await armarium.regenerateClassification(PATH);
+		await armarium.regenerateCategoryAndTags(PATH);
 
 		expect(vault.note(PATH)?.frontmatter.tags).toEqual(["to-reread", "clean-code"]);
 	});
@@ -280,7 +287,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 	it("본문은 바꾸지 않는다", async () => {
 		const { vault, armarium } = await setupNote({}, { category: "IT 모바일", tags: ["clean-code"] });
 
-		await armarium.regenerateClassification(PATH);
+		await armarium.regenerateCategoryAndTags(PATH);
 
 		expect(vault.note(PATH)?.body).toBe("## 인용\n\n> [!quote] p. 14\n> 인용문\n");
 	});
@@ -289,7 +296,7 @@ describe("카테고리와 태그 다시 만들기", () => {
 		const { vault, claude, armarium } = await setupNote({ tags: ["to-reread"] }, { category: "IT 모바일" });
 		claude.failWith(new Error("Claude 호출 한도를 넘었습니다."));
 
-		await expect(armarium.regenerateClassification(PATH)).rejects.toThrow("Claude 호출 한도");
+		await expect(armarium.regenerateCategoryAndTags(PATH)).rejects.toThrow("Claude 호출 한도");
 		expect(vault.note(PATH)?.frontmatter).toEqual({ ...NOTE, tags: ["to-reread"] });
 	});
 
@@ -297,8 +304,8 @@ describe("카테고리와 태그 다시 만들기", () => {
 		const { vault, claude, armarium } = setup();
 		await vault.createNote("notes/일기.md", { title: "일기" }, "");
 
-		expect(await armarium.regenerateClassification("notes/일기.md")).toEqual({ ok: false, reason: "not-book-note" });
-		expect(await armarium.regenerateClassification("armarium/없는 책.md")).toEqual({
+		expect(await armarium.regenerateCategoryAndTags("notes/일기.md")).toEqual({ ok: false, reason: "not-book-note" });
+		expect(await armarium.regenerateCategoryAndTags("armarium/없는 책.md")).toEqual({
 			ok: false,
 			reason: "not-book-note",
 		});

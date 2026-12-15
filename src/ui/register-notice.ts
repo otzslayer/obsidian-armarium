@@ -1,5 +1,6 @@
 import { Notice } from "obsidian";
 import type { RegenerateResult, RegisterResult } from "../core/armarium";
+import { errorMessage } from "../error-message";
 
 /** 등록 명령을 실행하고 결과를 알림으로 보여 준다. 등록했으면 true를 돌려준다. */
 export async function registerWithNotice(register: () => Promise<RegisterResult>): Promise<boolean> {
@@ -8,16 +9,16 @@ export async function registerWithNotice(register: () => Promise<RegisterResult>
 		result = await register();
 	} catch (error) {
 		console.error("Armarium: 책 등록 실패", error);
-		new Notice(`책을 등록하지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+		new Notice(`책을 등록하지 못했습니다: ${errorMessage(error)}`);
 		return false;
 	}
 	if (result.ok) {
-		if (result.classificationError === undefined) {
+		if (result.categoryAndTagsError === undefined) {
 			new Notice(`책을 등록했습니다: ${result.path}`);
 		} else {
 			// 카테고리와 태그 없이 등록한 책은 "카테고리와 태그 다시 만들기"로 채울 수 있다고 알려 준다.
 			new Notice(
-				`책을 등록했지만 카테고리와 태그를 붙이지 못했습니다: ${result.classificationError}\n` +
+				`책을 등록했지만 카테고리와 태그를 붙이지 못했습니다: ${result.categoryAndTagsError}\n` +
 					'나중에 "카테고리와 태그 다시 만들기" 명령으로 채울 수 있습니다.',
 				10_000,
 			);
@@ -43,7 +44,7 @@ export async function regenerateWithNotice(regenerate: () => Promise<RegenerateR
 		result = await regenerate();
 	} catch (error) {
 		console.error("Armarium: 카테고리와 태그 다시 만들기 실패", error);
-		new Notice(`카테고리와 태그를 만들지 못했습니다: ${error instanceof Error ? error.message : String(error)}`);
+		new Notice(`카테고리와 태그를 만들지 못했습니다: ${errorMessage(error)}`);
 		return;
 	} finally {
 		progress.hide();

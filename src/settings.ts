@@ -1,5 +1,5 @@
 import { type App, PluginSettingTab, SecretComponent, Setting, type Plugin } from "obsidian";
-import { DEFAULT_CATEGORIES } from "./core/categories";
+import { categoryList, DEFAULT_CATEGORIES } from "./core/categories";
 
 /** data.json에 남는 설정. 키 값은 비밀 저장소에 있고 여기에는 비밀의 이름만 남긴다. */
 export interface ArmariumSettings {
@@ -88,22 +88,9 @@ export class ArmariumSettingTab extends PluginSettingTab {
 			.addTextArea((text) => {
 				text.inputEl.rows = 10;
 				text.setValue(this.settings.categories.join("\n")).onChange(async (value) => {
-					this.settings.categories = categoryList(value);
+					this.settings.categories = categoryList(value.split("\n"));
 					await this.save();
 				});
 			});
 	}
-}
-
-/** 줄마다 앞뒤 공백을 떼고 빈 줄과 중복을 버린다. 모두 지우면 기본 목록으로 돌아간다. */
-function categoryList(text: string): string[] {
-	const categories = [
-		...new Set(
-			text
-				.split("\n")
-				.map((line) => line.trim())
-				.filter(Boolean),
-		),
-	];
-	return categories.length > 0 ? categories : [...DEFAULT_CATEGORIES];
 }

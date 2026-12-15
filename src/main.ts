@@ -63,7 +63,7 @@ export default class ArmariumPlugin extends Plugin {
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!file || !isBookNotePath(file.path)) return false;
-				if (!checking) void regenerateWithNotice(() => armarium.regenerateClassification(file.path));
+				if (!checking) void regenerateWithNotice(() => armarium.regenerateCategoryAndTags(file.path));
 				return true;
 			},
 		});
