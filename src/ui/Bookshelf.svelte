@@ -1,6 +1,13 @@
 <script lang="ts">
 	import type { ReadingAction, Shelf, ShelfBasis, ShelfBook } from "../core/armarium";
+	import { tick } from "svelte";
 	import BookDetailPanel from "./BookDetailPanel.svelte";
+	import {
+		DETAIL_PANEL_WIDTH_PX,
+		type DetailPlacement,
+		detailPlacement,
+		SHELVES_MIN_WIDTH_PX,
+	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
 	import { SHELF_BASIS_LABELS, shelfKey, shelfLabel } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
@@ -67,10 +74,14 @@
 		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
-	function togglePulled(shelf: Shelf, book: ShelfBook): void {
+	async function togglePulled(shelf: Shelf, book: ShelfBook): Promise<void> {
 		const pulled = isPulled(shelf, book);
 		pulledPath = pulled ? undefined : book.path;
 		pulledFrom = pulled ? undefined : shelfKey(shelf);
+		if (pulled || placement !== "below-shelf") return;
+		// 선반 아래에 생긴 패널이 화면 밑으로 벗어나면 선반 이름이 화면 위에 오도록 올려 꺼낸 책과 패널 윗부분을 함께 보여 준다.
+		await tick();
+		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 	}
 
 	function onBookKey(event: KeyboardEvent, shelf: Shelf, book: ShelfBook): void {
@@ -88,6 +99,9 @@
 	}
 
 	let layout = $state<HTMLElement>();
+	/** 책장 화면의 폭. 창 폭이 아니라 화면 폭을 따라야 데스크톱에서 화면을 좁게 나눴을 때도 같은 배치가 된다. */
+	let layoutWidth = $state(0);
+	const placement = $derived(detailPlacement(layoutWidth));
 
 	/** 꺼낸 책의 자리. */
 	function pulledSlot(): HTMLElement | null | undefined {
@@ -153,6 +167,12 @@
 		`--min-font: ${BOOK_BOX.minFontPx}px`,
 	].join("; ");
 
+	/** 배치를 정하는 detailPlacement와 같은 폭을 CSS가 쓰도록 넘긴다. */
+	const layoutStyle = [
+		`--shelves-min-width: ${SHELVES_MIN_WIDTH_PX}px`,
+		`--detail-width: ${DETAIL_PANEL_WIDTH_PX}px`,
+	].join("; ");
+
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[], nextBasis: ShelfBasis): void {
 		shelves = next;
@@ -161,7 +181,14 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="armarium-bookshelf-layout" bind:this={layout} onclick={onLayoutClick} onkeydown={onLayoutKey}>
+<div
+	class="armarium-bookshelf-layout"
+	style={layoutStyle}
+	bind:this={layout}
+	bind:clientWidth={layoutWidth}
+	onclick={onLayoutClick}
+	onkeydown={onLayoutKey}
+>
 	<div class="armarium-bookshelf" style={boxStyle}>
 		<label class="armarium-shelf-basis">
 			선반 기준
@@ -238,36 +265,45 @@
 						<p class="armarium-shelf-empty">책이 없습니다</p>
 					{/each}
 				</div>
+				{#if placement === "below-shelf" && pulledBook && key === pulledShelfKey}
+					{@render detail(pulledBook, placement)}
+				{/if}
 			</section>
 		{:else}
 			<p class="armarium-shelf-empty">책이 없습니다</p>
 		{/each}
 	</div>
-	{#if pulledBook}
-		{@const path = pulledBook.path}
-		{@const book = pulledBook}
-		<BookDetailPanel
-			book={pulledBook}
-			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
-			onOpenNote={onOpenNote && (() => onOpenNote(path))}
-			onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
-			onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
-			onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
-			onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
-		/>
+	{#if placement === "side" && pulledBook}
+		{@render detail(pulledBook, placement)}
 	{/if}
 </div>
 
+{#snippet detail(book: ShelfBook, placement: DetailPlacement)}
+	{@const path = book.path}
+	<BookDetailPanel
+		{book}
+		{placement}
+		onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
+		onOpenNote={onOpenNote && (() => onOpenNote(path))}
+		onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
+		onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
+		onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
+		onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
+	/>
+{/snippet}
+
 <style>
-	/* 좁은 화면에서는 상세 패널이 책장 아래로 내려간다. */
+	/*
+	 * 선반과 상세 패널이 나란히 들어가지 않는 좁은 화면에서는 패널을 꺼낸 책의 선반 아래에 둔다(detailPlacement).
+	 * 줄바꿈으로 패널을 내리면 패널의 여백만큼 경계가 detailPlacement와 어긋나므로 줄바꿈하지 않는다.
+	 */
 	/* 책장 아래 빈 곳을 눌러도 꺼낸 책이 돌아가도록 화면 높이를 채운다. */
 	.armarium-bookshelf-layout {
 		display: flex;
-		flex-wrap: wrap;
 		min-height: 100%;
 	}
 	.armarium-bookshelf {
-		flex: 1 1 360px;
+		flex: 1 1 var(--shelves-min-width);
 		min-width: 0;
 		display: flex;
 		flex-direction: column;

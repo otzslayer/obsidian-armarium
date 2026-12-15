@@ -136,6 +136,12 @@ function chooseStatus(select: HTMLSelectElement, value: string): void {
 
 describe("빌드한 플러그인 번들", () => {
 	beforeAll(async () => {
+		// 책장 화면이 폭을 재는 ResizeObserver는 Obsidian 데스크톱과 모바일 모두 있지만 jsdom에는 없다.
+		globalThis.ResizeObserver ??= class {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+		};
 		if (!existsSync(BUNDLE)) throw new Error("main.js가 없습니다. npm run build를 먼저 실행하세요.");
 		pluginData = { yes24SecretName: "yes24" };
 		const Plugin = loadBundle().default;
