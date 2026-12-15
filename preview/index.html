@@ -5,6 +5,12 @@
 		<title>Armarium 책장 미리보기</title>
 		<!-- 컴포넌트가 쓰는 Obsidian 기본 라이트 테마 변수만 흉내 낸다. 실제 색과 간격은 개발용 볼트에서 확인한다. -->
 		<style>
+			/* Obsidian 앱 CSS처럼 모든 요소의 폭에 여백과 테두리를 넣어 계산한다. */
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
 			body {
 				--size-4-1: 4px;
 				--size-4-2: 8px;
