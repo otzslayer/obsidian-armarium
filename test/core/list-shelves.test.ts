@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Armarium, isBookNotePath } from "../../src/core/armarium";
 import type { Frontmatter } from "../../src/core/vault-port";
+import { MemoryClaude } from "../fakes/memory-claude";
 import { MemorySource } from "../fakes/memory-source";
 import { MemoryVault } from "../fakes/memory-vault";
 
@@ -10,7 +11,13 @@ describe("선반 목록 계산", () => {
 
 	beforeEach(() => {
 		vault = new MemoryVault();
-		armarium = new Armarium({ vault, sources: [new MemorySource("yes24", [])], today: () => "2026-12-15" });
+		armarium = new Armarium({
+			vault,
+			sources: [new MemorySource("yes24", [])],
+			claude: new MemoryClaude(),
+			categories: () => [],
+			today: () => "2026-12-15",
+		});
 	});
 
 	async function addNote(name: string, frontmatter: Frontmatter): Promise<void> {

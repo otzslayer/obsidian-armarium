@@ -25,6 +25,23 @@ export class MemoryVault implements VaultPort {
 		this.notes.set(path, { frontmatter: structuredClone(frontmatter), body });
 	}
 
+	async updateFrontmatter(path: string, changes: Frontmatter): Promise<void> {
+		const note = this.notes.get(path);
+		if (!note) throw new Error(`없는 파일: ${path}`);
+		Object.assign(note.frontmatter, structuredClone(changes));
+	}
+
+	/** 책 노트 밖에서 쓰는 태그. 볼트의 다른 노트 본문에 있는 태그를 흉내 낸다. */
+	readonly otherTags: string[] = [];
+
+	async listTags(): Promise<string[]> {
+		const tags = [...this.notes.values()].flatMap((note) => {
+			const value = note.frontmatter.tags;
+			return Array.isArray(value) ? value.map(String) : typeof value === "string" ? [value] : [];
+		});
+		return [...new Set([...tags, ...this.otherTags])];
+	}
+
 	note(path: string): StoredNote | undefined {
 		return this.notes.get(path);
 	}

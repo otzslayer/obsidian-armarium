@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Armarium } from "../../src/core/armarium";
 import type { SourceBook } from "../../src/core/metadata-source";
+import { MemoryClaude } from "../fakes/memory-claude";
 import { MemorySource } from "../fakes/memory-source";
 import { MemoryVault } from "../fakes/memory-vault";
 
@@ -46,7 +47,13 @@ describe("출처에서 책 검색과 등록", () => {
 	beforeEach(() => {
 		vault = new MemoryVault();
 		source = new MemorySource("yes24", [SAPIENS, CLEAN_ARCHITECTURE]);
-		armarium = new Armarium({ vault, sources: [source], today: () => "2026-12-15" });
+		armarium = new Armarium({
+			vault,
+			sources: [source],
+			claude: new MemoryClaude(),
+			categories: () => [],
+			today: () => "2026-12-15",
+		});
 	});
 
 	it("검색어 앞뒤 공백을 지워 출처에서 검색한다", async () => {
@@ -182,7 +189,13 @@ describe("출처 순서", () => {
 		const google = new MemorySource("google-books", googleBooks);
 		const openLibrary = new MemorySource("open-library", openLibraryBooks);
 		const vault = new MemoryVault();
-		const armarium = new Armarium({ vault, sources: [yes24, google, openLibrary], today: () => "2026-12-15" });
+		const armarium = new Armarium({
+			vault,
+			sources: [yes24, google, openLibrary],
+			claude: new MemoryClaude(),
+			categories: () => [],
+			today: () => "2026-12-15",
+		});
 		return { armarium, vault, yes24, google, openLibrary };
 	}
 
@@ -261,7 +274,13 @@ describe("출처 책 정보의 공통 규칙", () => {
 	async function registerGoogle(overrides: Partial<SourceBook>) {
 		const vault = new MemoryVault();
 		const google = new MemorySource("google-books", [{ ...HOMBERGS_GOOGLE, ...overrides }]);
-		const armarium = new Armarium({ vault, sources: [google], today: () => "2026-12-15" });
+		const armarium = new Armarium({
+			vault,
+			sources: [google],
+			claude: new MemoryClaude(),
+			categories: () => [],
+			today: () => "2026-12-15",
+		});
 		await armarium.registerFromSource(HOMBERGS_GOOGLE, { status: "want-to-read" });
 		return vault.note("armarium/Get Your Hands Dirty on Clean Architecture.md")?.frontmatter;
 	}

@@ -1,13 +1,27 @@
 import { type App, PluginSettingTab, SecretComponent, Setting, type Plugin } from "obsidian";
+import { DEFAULT_CATEGORIES } from "./core/categories";
 
 /** data.json에 남는 설정. 키 값은 비밀 저장소에 있고 여기에는 비밀의 이름만 남긴다. */
 export interface ArmariumSettings {
 	yes24SecretName: string;
 	/** 비워 두면 Google Books를 건너뛰고 YES24 다음에 바로 Open Library를 검색한다. */
 	googleBooksSecretName: string;
+	claudeSecretName: string;
+	/** 카테고리와 태그를 만들 Claude 모델. 비워 두면 기본 모델을 쓴다. */
+	claudeModel: string;
+	/** 출처가 카테고리를 주지 않은 책에 Claude가 고를 카테고리 목록(ADR-0002). */
+	categories: string[];
 }
 
-export const DEFAULT_SETTINGS: ArmariumSettings = { yes24SecretName: "", googleBooksSecretName: "" };
+export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
+
+export const DEFAULT_SETTINGS: ArmariumSettings = {
+	yes24SecretName: "",
+	googleBooksSecretName: "",
+	claudeSecretName: "",
+	claudeModel: DEFAULT_CLAUDE_MODEL,
+	categories: [...DEFAULT_CATEGORIES],
+};
 
 export class ArmariumSettingTab extends PluginSettingTab {
 	constructor(
@@ -43,5 +57,53 @@ export class ArmariumSettingTab extends PluginSettingTab {
 					await this.save();
 				}),
 			);
+		new Setting(this.containerEl)
+			.setName("Claude API 키")
+			.setDesc(
+				"책을 등록할 때 Claude가 카테고리를 고르고 태그를 붙이는 데 씁니다. 비워 두면 카테고리와 태그 없이 등록합니다.",
+			)
+			.addComponent((el) =>
+				new SecretComponent(this.app, el).setValue(this.settings.claudeSecretName).onChange(async (name) => {
+					this.settings.claudeSecretName = name ?? "";
+					await this.save();
+				}),
+			);
+		new Setting(this.containerEl)
+			.setName("Claude 모델")
+			.setDesc(`카테고리와 태그를 만들 모델입니다. 비워 두면 ${DEFAULT_CLAUDE_MODEL}을 씁니다.`)
+			.addText((text) =>
+				text
+					.setPlaceholder(DEFAULT_CLAUDE_MODEL)
+					.setValue(this.settings.claudeModel)
+					.onChange(async (value) => {
+						this.settings.claudeModel = value.trim();
+						await this.save();
+					}),
+			);
+		new Setting(this.containerEl)
+			.setName("카테고리 목록")
+			.setDesc(
+				"한 줄에 하나씩 적습니다. 원서처럼 YES24 국내도서 분류가 없는 책은 Claude가 이 목록에서 하나를 고릅니다. 비우면 기본 목록으로 돌아갑니다.",
+			)
+			.addTextArea((text) => {
+				text.inputEl.rows = 10;
+				text.setValue(this.settings.categories.join("\n")).onChange(async (value) => {
+					this.settings.categories = categoryList(value);
+					await this.save();
+				});
+			});
 	}
+}
+
+/** 줄마다 앞뒤 공백을 떼고 빈 줄과 중복을 버린다. 모두 지우면 기본 목록으로 돌아간다. */
+function categoryList(text: string): string[] {
+	const categories = [
+		...new Set(
+			text
+				.split("\n")
+				.map((line) => line.trim())
+				.filter(Boolean),
+		),
+	];
+	return categories.length > 0 ? categories : [...DEFAULT_CATEGORIES];
 }

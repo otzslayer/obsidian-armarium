@@ -1,3 +1,4 @@
+import type { BookSummary, ClaudePort } from "./claude-port";
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "./metadata-source";
 import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
@@ -53,7 +54,8 @@ type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "pub
 	> & { yes24Id?: string };
 
 export type RegisterResult =
-	| { ok: true; path: string }
+	/** classificationError는 Claude 호출이 실패해 카테고리와 태그 없이 등록했을 때의 사유다. */
+	| { ok: true; path: string; classificationError?: string }
 	| { ok: false; reason: "duplicate-isbn"; existingPath: string }
 	| { ok: false; reason: "invalid-title" };
 
@@ -71,6 +73,10 @@ const SHELF_ORDER = Object.keys(SHELF_SORT_DATE) as ReadingStatus[];
 
 /** 책장이 그릴 책등. 실제 책등 이미지가 있으면 그 이미지를, 없으면 표지 색과 책 정보로 만든 합성 책등을 쓴다. */
 export type SpineChoice = { kind: "image"; url: string } | { kind: "synthetic" };
+
+/** 카테고리와 태그 다시 만들기의 결과. addedTags는 이번에 새로 더한 태그만 담는다. */
+export type RegenerateResult =
+	{ ok: true; category?: string; addedTags: string[] } | { ok: false; reason: "not-book-note" };
 
 export interface ShelfBook {
 	path: string;
@@ -93,6 +99,9 @@ export interface ArmariumDeps {
 	vault: VaultPort;
 	/** 검색할 순서대로 놓은 출처. */
 	sources: MetadataSourcePort[];
+	claude: ClaudePort;
+	/** 설정에서 편집한 카테고리 목록. 출처가 카테고리를 주지 않은 책은 Claude가 이 목록에서 고른다(ADR-0002). */
+	categories: () => string[];
 	/** 오늘 날짜를 로컬 기준 YYYY-MM-DD로 돌려준다. */
 	today: () => string;
 }
@@ -142,6 +151,18 @@ function shelfThickness(frontmatter: Frontmatter): number {
 	return DEFAULT_THICKNESS_MM;
 }
 
+/** 태그는 영어 kebab-case로만 남긴다. 한 책에 붙이는 자동 태그는 10개까지다. */
+const TAG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MAX_AUTO_TAGS = 10;
+
+/** Claude가 만든 태그에서 앞의 #과 공백을 떼고 소문자로 바꾼 뒤 kebab-case가 아닌 태그와 중복을 버린다. */
+function autoTags(tags: string[]): string[] {
+	const normalized = tags
+		.map((tag) => tag.trim().replace(/^#/, "").toLowerCase())
+		.filter((tag) => TAG_PATTERN.test(tag));
+	return [...new Set(normalized)].slice(0, MAX_AUTO_TAGS);
+}
+
 /** Obsidian 파일 이름과 링크에서 쓸 수 없는 문자를 공백으로 바꾸고 공백을 하나로 줄인다. */
 function toFileName(text: string): string {
 	return text
@@ -171,6 +192,11 @@ function textOf(value: unknown): string | undefined {
 	return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+/** 속성 패널에서 목록 대신 글자 하나로 고쳐 적은 값도 목록으로 읽는다. 빈 값은 버린다. */
+function textList(value: unknown): string[] {
+	return (Array.isArray(value) ? value : [value]).map(textOf).filter((v): v is string => v !== undefined);
+}
+
 /** 책 노트 속성을 책장에 놓을 책으로 바꾼다. 손으로 고친 속성도 있어 값의 형식을 다시 확인한다. */
 function shelfBookOf(note: NoteFile): ShelfBook {
 	const { spine, author, cover } = note.frontmatter;
@@ -181,8 +207,7 @@ function shelfBookOf(note: NoteFile): ShelfBook {
 		spine: spineUrl ? { kind: "image", url: spineUrl } : { kind: "synthetic" },
 		thickness: shelfThickness(note.frontmatter),
 	};
-	// 속성 패널에서 목록 대신 글자 하나로 고쳐 적은 저자도 읽는다.
-	const authors = (Array.isArray(author) ? author : [author]).map(textOf).filter((a): a is string => a !== undefined);
+	const authors = textList(author);
 	if (authors.length > 0) book.authors = authors;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
@@ -268,7 +293,23 @@ export class Armarium {
 		text("original_title", book.originalTitle);
 		text("description", book.description);
 		text("toc", book.toc);
-		text("category", book.category);
+		const summary: BookSummary = {
+			title: book.title.trim(),
+			authors,
+			category: book.category?.trim() || undefined,
+			description: book.description?.trim() || undefined,
+			toc: book.toc?.trim() || undefined,
+		};
+		// Claude 호출이 실패해도 등록은 막지 않는다. 출처가 준 카테고리만 남기고 사유를 알린다.
+		let classificationError: string | undefined;
+		let classified: { category?: string; tags: string[] } = { category: summary.category, tags: [] };
+		try {
+			classified = await this.classify(summary);
+		} catch (error) {
+			classificationError = error instanceof Error ? error.message : String(error);
+		}
+		text("category", classified.category);
+		if (classified.tags.length > 0) frontmatter.tags = classified.tags;
 		text("yes24_id", book.yes24Id);
 		text("cover", book.coverUrl);
 		text("spine", book.spineUrl);
@@ -281,7 +322,50 @@ export class Armarium {
 		}
 		frontmatter.created = this.deps.today();
 		await this.deps.vault.createNote(path, frontmatter, body);
-		return { ok: true, path };
+		return classificationError === undefined ? { ok: true, path } : { ok: true, path, classificationError };
+	}
+
+	/**
+	 * 책 노트의 카테고리와 태그를 Claude로 다시 만든다. 카테고리는 비어 있을 때만 채워서 직접 고친 값을 지키고,
+	 * 태그는 새 태그를 뒤에 더하기만 한다. Claude 호출이 실패하면 책 노트를 바꾸지 않고 오류를 던진다.
+	 */
+	async regenerateClassification(path: string): Promise<RegenerateResult> {
+		const note = isBookNotePath(path)
+			? (await this.deps.vault.listNotes(BOOK_FOLDER)).find((n) => n.path === path)
+			: undefined;
+		if (!note) return { ok: false, reason: "not-book-note" };
+
+		const fm = note.frontmatter;
+		const current = textOf(fm.category);
+		const { category, tags } = await this.classify({
+			title: bookTitle(note),
+			authors: textList(fm.author),
+			category: current,
+			description: textOf(fm.description),
+			toc: textOf(fm.toc),
+		});
+		const existing = textList(fm.tags);
+		const addedTags = tags.filter((tag) => !existing.includes(tag));
+
+		const changes: Frontmatter = {};
+		if (category && category !== current) changes.category = category;
+		if (addedTags.length > 0) changes.tags = [...existing, ...addedTags];
+		if (Object.keys(changes).length > 0) await this.deps.vault.updateFrontmatter(path, changes);
+		return { ok: true, category, addedTags };
+	}
+
+	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */
+	private async classify(book: BookSummary): Promise<{ category?: string; tags: string[] }> {
+		let category = book.category;
+		const categories = this.deps.categories();
+		// 목록을 모두 지웠으면 고를 카테고리가 없으므로 묻지 않는다.
+		if (!category && categories.length > 0) {
+			const chosen = (await this.deps.claude.chooseCategory(book, categories)).trim();
+			// Claude가 목록 밖의 이름을 지어내면 남기지 않고 미분류로 둔다.
+			if (categories.includes(chosen)) category = chosen;
+		}
+		const tags = await this.deps.claude.makeTags({ ...book, category }, await this.deps.vault.listTags());
+		return { category, tags: autoTags(tags) };
 	}
 
 	async listShelves(): Promise<Shelf[]> {
