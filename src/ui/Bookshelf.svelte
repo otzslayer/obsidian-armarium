@@ -68,7 +68,7 @@
 							{@const layout = spineLayout({
 								title: book.title,
 								widthPx: spineWidthPx(book.thickness),
-								hasDetails: Boolean(book.authors || book.publisher),
+								hasDetails: Boolean(book.authors),
 							})}
 							<div
 								class="face spine synthetic-spine"
@@ -78,9 +78,6 @@
 								<span class="spine-title">{book.title}</span>
 								{#if !layout.titleOnly && book.authors}
 									<span class="spine-author">{book.authors.join(", ")}</span>
-								{/if}
-								{#if !layout.titleOnly && book.publisher}
-									<span class="spine-publisher">{book.publisher}</span>
 								{/if}
 							</div>
 						{/if}
@@ -155,7 +152,7 @@
 	.spine {
 		transform: translateZ(calc(var(--depth) / 2));
 	}
-	/* 위에서부터 제목과 저자를 세로로 잇고 출판사는 아래 끝에 붙인다. 넘치는 글자는 말줄임표로 자른다. */
+	/* 위에서부터 제목과 저자를 세로로 잇는다. 넘치는 글자는 말줄임표로 자른다. */
 	.synthetic-spine {
 		display: flex;
 		flex-direction: column;
@@ -174,8 +171,7 @@
 		object-fit: fill;
 	}
 	.spine-title,
-	.spine-author,
-	.spine-publisher {
+	.spine-author {
 		flex: 0 1 auto;
 		min-height: 0;
 		writing-mode: vertical-rl;
@@ -192,13 +188,9 @@
 	.with-details .spine-title {
 		max-height: var(--title-share);
 	}
-	.spine-author,
-	.spine-publisher {
+	/* 저자는 제목이 쓰고 남은 자리를 쓴다. */
+	.spine-author {
 		font-size: max(var(--min-font), calc(1em - 2px));
-	}
-	/* 저자와 출판사는 제목이 쓰고 남은 자리를 함께 나눠 쓴다. */
-	.spine-publisher {
-		margin-top: auto;
 	}
 	.fore-edge {
 		transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));

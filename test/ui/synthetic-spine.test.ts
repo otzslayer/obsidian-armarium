@@ -60,7 +60,7 @@ describe("합성 책등 글자 배치", () => {
 		expect(spineLayout({ title: "가".repeat(18), widthPx: 40, hasDetails: true }).fontSizePx).toBe(8);
 	});
 
-	it("저자와 출판사가 없는 책은 두꺼워도 책등 높이를 모두 제목에 쓴다", () => {
+	it("저자가 없는 책은 두꺼워도 책등 높이를 모두 제목에 쓴다", () => {
 		expect(spineLayout({ title: "가".repeat(15), widthPx: 40, hasDetails: false })).toEqual({
 			titleOnly: true,
 			fontSizePx: 10,

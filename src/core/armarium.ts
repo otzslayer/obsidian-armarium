@@ -77,7 +77,6 @@ export interface ShelfBook {
 	title: string;
 	/** 합성 책등에 얹는 저자. 저자가 없으면 속성을 두지 않는다. */
 	authors?: string[];
-	publisher?: string;
 	/** 합성 책등의 배경색을 뽑을 표지 이미지 주소. */
 	coverUrl?: string;
 	spine: SpineChoice;
@@ -174,7 +173,7 @@ function textOf(value: unknown): string | undefined {
 
 /** 책 노트 속성을 책장에 놓을 책으로 바꾼다. 손으로 고친 속성도 있어 값의 형식을 다시 확인한다. */
 function shelfBookOf(note: NoteFile): ShelfBook {
-	const { spine, author, publisher, cover } = note.frontmatter;
+	const { spine, author, cover } = note.frontmatter;
 	const spineUrl = textOf(spine);
 	const book: ShelfBook = {
 		path: note.path,
@@ -185,8 +184,6 @@ function shelfBookOf(note: NoteFile): ShelfBook {
 	// 속성 패널에서 목록 대신 글자 하나로 고쳐 적은 저자도 읽는다.
 	const authors = (Array.isArray(author) ? author : [author]).map(textOf).filter((a): a is string => a !== undefined);
 	if (authors.length > 0) book.authors = authors;
-	const publisherText = textOf(publisher);
-	if (publisherText) book.publisher = publisherText;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
 	return book;

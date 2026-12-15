@@ -86,7 +86,7 @@ describe("선반 목록 계산", () => {
 		});
 	});
 
-	it("합성 책등에 쓸 저자, 출판사, 표지 주소를 함께 돌려주고 비어 있는 값은 돌려주지 않는다", async () => {
+	it("합성 책등에 쓸 저자와 표지 주소를 함께 돌려주고 비어 있는 값은 돌려주지 않는다", async () => {
 		await addNote("소년이 온다", {
 			title: "소년이 온다",
 			status: "reading",
@@ -95,7 +95,7 @@ describe("선반 목록 계산", () => {
 			cover: "https://image.yes24.com/goods/13137546/L",
 		});
 		// 속성 패널에서 저자를 목록이 아닌 글자로 고쳐 적었거나 값을 지운 노트.
-		await addNote("가", { title: "가", status: "reading", author: "김영하", publisher: " ", cover: null });
+		await addNote("가", { title: "가", status: "reading", author: "김영하", cover: null });
 		await addNote("나", { title: "나", status: "reading", author: [" ", null] });
 
 		const [reading] = await armarium.listShelves();
@@ -106,11 +106,9 @@ describe("선반 목록 계산", () => {
 			expect.objectContaining({
 				title: "소년이 온다",
 				authors: ["한강"],
-				publisher: "창비",
 				coverUrl: "https://image.yes24.com/goods/13137546/L",
 			}),
 		]);
-		expect(reading.books[0]).not.toHaveProperty("publisher");
 		expect(reading.books[0]).not.toHaveProperty("coverUrl");
 		expect(reading.books[1]).not.toHaveProperty("authors");
 	});
