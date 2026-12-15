@@ -16,3 +16,4 @@ A metadata source adapter (`src/sources/`) turns one source's response format in
 - In the adapter: reading that source's own encoding, e.g. splitting YES24's `goodsSortNm` or role markers in `author`, filtering YES24 products that are not print books.
 - In the core: rules every source must follow, e.g. which category list is allowed, whether a note gets a YES24 attribution, ISBN duplicate checks.
 - Flag a rule that a second source (Google Books, Open Library) would have to copy into its own adapter. That copy is the drift the section above warns about.
+- When a `SourceBook` field comment fixes a format (a date shape, a language code), the core checks that format before the value reaches a book note. Flag a new field or a changed comment whose format only adapters uphold: e.g. #5 first shipped `publishedDate` documented as YYYY-MM-DD while two adapters returned `1999`.
