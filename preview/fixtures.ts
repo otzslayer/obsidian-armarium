@@ -103,6 +103,19 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 export const PREVIEW_SHELVES: Shelf[] = [
 	onShelf("reading", [...SPINE_BOOKS, ...SYNTHETIC_BOOKS]),
 	onShelf("want-to-read", WANT_TO_READ_TITLES.map(book)),
-	onShelf("finished", ["희랍어 시간", "바람이 분다, 가라", "1984"].map(book)),
+	onShelf("finished", [
+		{
+			...book("희랍어 시간"),
+			// 평점, 리뷰, 인용문을 채운 책. --pull "희랍어 시간"으로 꺼내 본다.
+			authors: ["한강"],
+			rating: 4.5,
+			review: "말을 잃어 가는 사람과 빛을 잃어 가는 사람이 서로에게 닿는 이야기.",
+			quotes: [
+				{ page: 14, text: "침묵은 말보다 먼저 왔다." },
+				{ page: 102, text: "그는 눈을 감았다.\n그리고 오래 기다렸다." },
+			],
+		},
+		...["바람이 분다, 가라", "1984"].map(book),
+	]),
 	onShelf("abandoned", []),
 ];

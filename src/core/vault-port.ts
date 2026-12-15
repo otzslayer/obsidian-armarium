@@ -3,6 +3,8 @@ export type Frontmatter = Record<string, unknown>;
 export interface NoteFile {
 	path: string;
 	frontmatter: Frontmatter;
+	/** frontmatter를 뺀 본문. */
+	body: string;
 }
 
 /**
@@ -19,6 +21,8 @@ export interface VaultPort {
 	 * 읽은 뒤 오래 기다렸다가 쓰는 동안 사용자가 고친 속성을 덮어쓰지 않도록 읽기와 쓰기를 한 번에 한다.
 	 */
 	updateFrontmatter(path: string, update: (frontmatter: Frontmatter) => void): Promise<void>;
+	/** 노트의 지금 본문을 update에 넘겨 돌려받은 본문으로 저장한다. frontmatter는 그대로 둔다. */
+	updateBody(path: string, update: (body: string) => string): Promise<void>;
 	/** 볼트 전체에서 쓰는 태그. 앞의 #은 떼고 돌려준다. */
 	listTags(): Promise<string[]>;
 }

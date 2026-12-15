@@ -9,9 +9,12 @@
 		loadCoverColor?: CoverColorLoader;
 		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
+		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
+		onSaveReview?: (path: string, review: string) => Promise<boolean>;
+		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote }: Props = $props();
+	let { loadCoverColor, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	/**
@@ -194,6 +197,9 @@
 			book={pulledBook}
 			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
 			onOpenNote={onOpenNote && (() => onOpenNote(path))}
+			onSaveRating={onSaveRating && ((rating) => onSaveRating(path, rating))}
+			onSaveReview={onSaveReview && ((review) => onSaveReview(path, review))}
+			onAddQuote={onAddQuote && ((text, page) => onAddQuote(path, text, page))}
 		/>
 	{/if}
 </div>

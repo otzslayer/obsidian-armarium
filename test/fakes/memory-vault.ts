@@ -13,7 +13,7 @@ export class MemoryVault implements VaultPort {
 		const prefix = `${folder}/`;
 		return [...this.notes.entries()]
 			.filter(([path]) => path.startsWith(prefix) && !path.slice(prefix.length).includes("/"))
-			.map(([path, note]) => ({ path, frontmatter: note.frontmatter }));
+			.map(([path, note]) => ({ path, frontmatter: note.frontmatter, body: note.body }));
 	}
 
 	async exists(path: string): Promise<boolean> {
@@ -29,6 +29,12 @@ export class MemoryVault implements VaultPort {
 		const note = this.notes.get(path);
 		if (!note) throw new Error(`없는 파일: ${path}`);
 		update(note.frontmatter);
+	}
+
+	async updateBody(path: string, update: (body: string) => string): Promise<void> {
+		const note = this.notes.get(path);
+		if (!note) throw new Error(`없는 파일: ${path}`);
+		note.body = update(note.body);
 	}
 
 	/** 책 노트 밖에서 쓰는 태그. 볼트의 다른 노트 본문에 있는 태그를 흉내 낸다. */

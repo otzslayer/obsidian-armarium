@@ -1,12 +1,16 @@
 <script lang="ts">
 	import {
 		canApplyReadingAction,
+		canRate,
 		formatReadingRecord,
 		type ReadingAction,
 		type ReadingRecord,
 		type ReadingStatus,
 		type ShelfBook,
 	} from "../core/armarium";
+	import QuoteSection from "./QuoteSection.svelte";
+	import RatingStars from "./RatingStars.svelte";
+	import ReviewEditor from "./ReviewEditor.svelte";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
 	interface Props {
@@ -14,9 +18,13 @@
 		/** 독서 상태를 바꿨으면 true를 돌려준다. */
 		onReadingAction?: (action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: () => void;
+		/** 아래 셋은 저장했으면 true를 돌려준다. */
+		onSaveRating?: (rating: number | undefined) => Promise<boolean>;
+		onSaveReview?: (review: string) => Promise<boolean>;
+		onAddQuote?: (text: string, page: number) => Promise<boolean>;
 	}
 
-	let { book, onReadingAction, onOpenNote }: Props = $props();
+	let { book, onReadingAction, onOpenNote, onSaveRating, onSaveReview, onAddQuote }: Props = $props();
 
 	/** 지금 독서 상태에서 쓸 수 있는 명령만 버튼으로 보여 준다. 날짜는 핵심 모듈이 명령에 맞춰 바꾼다. */
 	const actions = $derived(
@@ -85,7 +93,23 @@
 				</ol>
 			</dd>
 		{/if}
+		<!-- 평점은 다 읽음이나 중단인 책에만 매긴다. 다시 읽는 중인 책의 이전 평점은 보여 주기만 한다. -->
+		{#if canRate(book.status) || book.rating !== undefined}
+			<dt>평점</dt>
+			<dd><RatingStars rating={book.rating} onSave={canRate(book.status) ? onSaveRating : undefined} /></dd>
+		{/if}
 	</dl>
+	<!-- 다른 책을 꺼내면 쓰던 리뷰와 인용문이 그 책으로 넘어가지 않도록 입력란을 새로 만든다. -->
+	{#key book.path}
+		<section class="armarium-book-detail-section">
+			<h4>리뷰</h4>
+			<ReviewEditor review={book.review} onSave={onSaveReview} />
+		</section>
+		<section class="armarium-book-detail-section">
+			<h4>인용문</h4>
+			<QuoteSection quotes={book.quotes} onAdd={onAddQuote} />
+		</section>
+	{/key}
 	<div class="armarium-book-detail-buttons">
 		{#each actions as action (action)}
 			<button type="button" {disabled} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
@@ -131,6 +155,15 @@
 	}
 	.armarium-book-detail-readings li {
 		white-space: nowrap;
+	}
+	.armarium-book-detail-section {
+		margin: 0 0 var(--size-4-4);
+	}
+	.armarium-book-detail-section h4 {
+		margin: 0 0 var(--size-4-2);
+		color: var(--text-muted);
+		font-size: var(--font-ui-small);
+		font-weight: normal;
 	}
 	.armarium-book-detail-buttons {
 		display: flex;
