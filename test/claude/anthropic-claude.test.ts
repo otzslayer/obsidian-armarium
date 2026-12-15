@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AnthropicClaude } from "../../src/claude/anthropic-claude";
 import type { BookSummary } from "../../src/core/claude-port";
@@ -22,6 +24,14 @@ interface SentRequest {
 	};
 }
 
+// 정상 응답은 어댑터가 보낸 요청으로 실제 Messages API에서 받아 저장한 본문이다.
+const FIXTURES = join(__dirname, "../fixtures/claude");
+
+function fixture(name: string): { status: number; json: unknown } {
+	return { status: 200, json: JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) };
+}
+
+/** 오류 경로 시험용으로 손으로 만든 응답. */
 function message(json: unknown, stopReason = "end_turn") {
 	return {
 		status: 200,
@@ -51,7 +61,7 @@ function claudeWith(response: { status: number; json: unknown }, apiKey = "sk-te
 
 describe("Claude API 어댑터", () => {
 	it("카테고리 목록을 응답 스키마의 선택지로 넘기고 고른 카테고리를 돌려준다", async () => {
-		const { claude, sent } = claudeWith(message({ category: "IT 모바일" }));
+		const { claude, sent } = claudeWith(fixture("category"));
 
 		const category = await claude.chooseCategory(BOOK, ["인문", "IT 모바일"]);
 
@@ -69,11 +79,18 @@ describe("Claude API 어댑터", () => {
 	});
 
 	it("볼트의 기존 태그를 함께 넘기고 만든 태그를 돌려준다", async () => {
-		const { claude, sent } = claudeWith(message({ tags: ["software-architecture", "clean-code"] }));
+		const { claude, sent } = claudeWith(fixture("tags"));
 
 		const tags = await claude.makeTags({ ...BOOK, category: "IT 모바일" }, ["software-architecture", "productivity"]);
 
-		expect(tags).toEqual(["software-architecture", "clean-code"]);
+		expect(tags).toEqual([
+			"software-architecture",
+			"clean-architecture",
+			"hexagonal-architecture",
+			"domain-driven-design",
+			"layered-architecture",
+			"software-design",
+		]);
 		const content = sent[0].body.messages[0].content;
 		expect(content).toContain("IT 모바일");
 		expect(content).toContain("software-architecture, productivity");
