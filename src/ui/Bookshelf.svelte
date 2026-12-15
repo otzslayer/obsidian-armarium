@@ -303,7 +303,7 @@
 		{#each shelves as shelf (shelfKey(shelf))}
 			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
-				<!-- 선반을 감싼 오크 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->
+				<!-- 선반을 감싼 월넛 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->
 				<div class="armarium-shelf-frame">
 					<h3 class="armarium-shelf-label">{shelfLabel(shelf)} <span>{shelf.books.length}</span></h3>
 					<div class="armarium-shelf-board" aria-hidden="true"></div>
@@ -474,28 +474,30 @@
 		outline: none;
 	}
 	/*
-	 * 뉴욕 공립 도서관 로즈 열람실의 화이트 오크 책장을 본뜬 색이다(docs/research/2026-12-15-bookshelf-design.md).
-	 * 책장은 테마와 관계없이 같은 오크색인 물건으로 그리고, 선반 안쪽 그늘만 테마에 맞춰 바꾼다.
+	 * 서재의 무광 월넛 책장을 본뜬 색이다. 처음에는 로즈 열람실의 화이트 오크를 따랐으나
+	 * (docs/research/2026-12-15-bookshelf-design.md) 밝은 주황빛이 가볍게 보여 채도와 명도를 낮췄다.
+	 * 책장은 테마와 관계없이 같은 월넛색인 물건으로 그리고, 선반 안쪽 그늘만 테마에 맞춰 바꾼다.
 	 */
 	.armarium-bookshelf {
-		--oak-light: #c98a4b;
-		--oak: #a8682e;
-		--oak-dark: #7a4520;
-		--oak-edge: #e0a867;
-		--brass-light: #e3c477;
-		--brass: #a87f2e;
-		--brass-dark: #6b5636;
-		--shelf-back-top: #2e190c;
-		--shelf-back-bottom: #4a2a16;
-		/* 오크 결. 가로 주파수를 낮춘 잡음이 나뭇결 줄무늬가 된다. 타일 하나를 모든 판재가 함께 쓴다. */
-		--oak-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-		--oak-grain-vertical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+		--wood-light: #6e4b32;
+		--wood: #553823;
+		--wood-dark: #34210f;
+		--wood-edge: #8f6a4b;
+		/* 오래 손이 닿아 광이 죽은 놋쇠. 글자 뒤는 밝게 두어 짙은 음각 글자와 대비를 지킨다. */
+		--brass-light: #c9ad74;
+		--brass: #9a7d48;
+		--brass-dark: #4d3b1f;
+		--shelf-back-top: #170d06;
+		--shelf-back-bottom: #2a190e;
+		/* 월넛 결. 가로 주파수를 낮춘 잡음이 나뭇결 줄무늬가 된다. 타일 하나를 모든 판재가 함께 쓴다. */
+		--wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+		--wood-grain-vertical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 		/* 천 장정의 올. 회색 잡음을 책 색 위에 soft-light로 얹어 밝은 색과 어두운 색 모두에 결이 보인다. */
 		--cloth-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='c' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
 		/* 각 책을 보는 눈의 높이(선반 바닥에서). 가장 큰 책보다 높아서 책머리가 조금 보인다. */
 		--eye-height: calc(var(--max-height) + 70px);
 		/* 선반 판의 앞턱 두께와 책 뒤로 보이는 판 윗면의 깊이. */
-		--lip: 14px;
+		--lip: 20px;
 		/* 책을 앞턱 끝에서 이만큼 안쪽에 세워 책 앞으로 판 윗면이 조금 보이게 한다. */
 		--setback: 6px;
 		/*
@@ -514,8 +516,8 @@
 		padding: var(--size-4-4);
 	}
 	:global(.theme-dark) .armarium-bookshelf {
-		--shelf-back-top: #120904;
-		--shelf-back-bottom: #24130a;
+		--shelf-back-top: #0b0603;
+		--shelf-back-bottom: #1a0f08;
 	}
 	.armarium-shelf-basis {
 		display: flex;
@@ -528,9 +530,49 @@
 	.armarium-shelf + .armarium-shelf .armarium-shelf-frame {
 		border-radius: 0;
 	}
+	/*
+	 * 맨 위 선반에는 기둥 밖으로 조금 나온 몰딩을, 맨 아래 선반에는 받침을 단다. 상자가 아니라 바닥에 선 가구로 보이게 한다.
+	 * 몰딩은 윗단 위로, 받침은 판 앞턱 밑으로 붙인다.
+	 */
+	.armarium-shelf:first-of-type .armarium-shelf-frame::before,
+	.armarium-shelf:last-of-type .armarium-shelf-frame::after {
+		content: "";
+		position: absolute;
+		left: calc(var(--upright) * -1 - 6px);
+		right: calc(var(--upright) * -1 - 6px);
+		border-radius: 2px;
+		pointer-events: none;
+	}
+	.armarium-shelf:first-of-type .armarium-shelf-frame {
+		margin-top: 12px;
+	}
+	.armarium-shelf:first-of-type .armarium-shelf-frame::before {
+		bottom: calc(100% + var(--rail));
+		height: 12px;
+		background: linear-gradient(
+			180deg,
+			var(--wood-edge),
+			var(--wood-light) 2px,
+			var(--wood) 55%,
+			var(--wood-dark) calc(100% - 2px),
+			rgb(0 0 0 / 0.6)
+		);
+		box-shadow: 0 2px 3px rgb(10 5 0 / 0.5);
+	}
+	.armarium-shelf:last-of-type .armarium-shelf-frame {
+		margin-bottom: 18px;
+	}
+	.armarium-shelf:last-of-type .armarium-shelf-frame::after {
+		top: 100%;
+		height: 18px;
+		background:
+			linear-gradient(180deg, rgb(0 0 0 / 0.55), transparent 5px),
+			linear-gradient(180deg, var(--wood), var(--wood-dark));
+		box-shadow: 0 3px 5px rgb(10 5 0 / 0.45);
+	}
 
 	/*
-	 * 오크 기둥과 윗단은 테두리 영역에, 그늘진 뒤판은 안쪽 영역에 칠한다. 안쪽 그림자는 테두리 안쪽에 생기므로
+	 * 나무 기둥과 윗단은 테두리 영역에, 그늘진 뒤판은 안쪽 영역에 칠한다. 안쪽 그림자는 테두리 안쪽에 생기므로
 	 * 윗단 밑과 기둥 옆에 지는 그늘이 된다.
 	 */
 	.armarium-shelf-frame {
@@ -540,22 +582,29 @@
 		border-bottom: 0;
 		border-radius: 3px 3px 0 0;
 		background:
-			radial-gradient(70% 55% at 50% 0%, rgb(255 196 120 / 0.2), transparent 70%) padding-box,
+			radial-gradient(70% 55% at 50% 0%, rgb(255 190 120 / 0.13), transparent 70%) padding-box,
 			linear-gradient(180deg, var(--shelf-back-top), var(--shelf-back-bottom)) padding-box,
-			var(--oak-grain-vertical) 0 0 / 60px 240px border-box,
-			linear-gradient(90deg, var(--oak-dark), var(--oak) 1.5%, var(--oak-light) 50%, var(--oak) 98.5%, var(--oak-dark))
+			var(--wood-grain-vertical) 0 0 / 60px 240px border-box,
+			linear-gradient(
+					90deg,
+					var(--wood-dark),
+					var(--wood) 1.5%,
+					var(--wood-light) 50%,
+					var(--wood) 98.5%,
+					var(--wood-dark)
+				)
 				border-box;
 		box-shadow:
 			inset 0 14px 16px -8px rgb(0 0 0 / 0.75),
 			inset 8px 0 12px -8px rgb(0 0 0 / 0.6),
 			inset -8px 0 12px -8px rgb(0 0 0 / 0.6),
-			0 1px 0 var(--oak-dark);
+			0 1px 0 var(--wood-dark);
 	}
 	/* 윗단에 붙은 놋쇠 이름판. */
 	.armarium-shelf-label {
 		position: absolute;
 		top: calc(var(--rail) * -1 + 5px);
-		/* 이름판 위아래로 윗단 오크가 조금씩 보이게 높이를 맞춘다. */
+		/* 이름판 위아래로 윗단 나무가 조금씩 보이게 높이를 맞춘다. */
 		height: calc(var(--rail) - 10px);
 		box-sizing: border-box;
 		display: flex;
@@ -571,21 +620,23 @@
 		padding: 0 12px;
 		border: 1px solid var(--brass-dark);
 		border-radius: 2px;
-		/* 글자 뒤 놋쇠를 밝게 두어 짙은 글자와 대비가 크다. 아래쪽만 어두워져 금속 판으로 보인다. */
-		background: linear-gradient(180deg, #f3dc98, var(--brass-light) 45%, #c9a24f 85%, var(--brass));
+		/* 무광 놋쇠라 밝기 차를 작게 두고, 아래쪽만 조금 어두워져 금속 판으로 보인다. */
+		background: linear-gradient(180deg, #d2b87f, var(--brass-light) 40%, #b3965c 90%, var(--brass));
 		box-shadow:
-			inset 0 1px 0 rgb(255 245 210 / 0.6),
-			0 1px 2px rgb(0 0 0 / 0.45);
-		color: #1f1404;
-		font-size: var(--font-ui-medium);
-		font-weight: 700;
+			inset 0 1px 0 rgb(255 240 200 / 0.35),
+			inset 0 -1px 0 rgb(60 40 10 / 0.3),
+			0 1px 2px rgb(0 0 0 / 0.55);
+		/* 글자를 판에 새긴 듯 아래쪽에만 밝은 테를 둔다. */
+		color: #24180a;
+		font-size: var(--font-ui-small);
+		font-weight: 600;
 		line-height: 1.2;
-		letter-spacing: 0.02em;
-		text-shadow: 0 1px 0 rgb(255 246 215 / 0.7);
+		letter-spacing: 0.06em;
+		text-shadow: 0 1px 0 rgb(255 238 195 / 0.45);
 	}
 	.armarium-shelf-label span {
-		font-weight: 600;
-		color: #4a3410;
+		font-variant-numeric: tabular-nums;
+		color: #47361a;
 	}
 	/*
 	 * 선반 판. 맨 아래가 앞턱이고 그 위가 책 뒤로 비스듬히 보이는 판 윗면이다. 윗면은 앞쪽이 빛을 받아 밝고
@@ -601,8 +652,8 @@
 			linear-gradient(
 				180deg,
 				transparent calc(100% - var(--lip)),
-				var(--oak-edge) calc(100% - var(--lip)),
-				var(--oak-edge) calc(100% - var(--lip) + 1px),
+				var(--wood-edge) calc(100% - var(--lip)),
+				var(--wood-edge) calc(100% - var(--lip) + 1px),
 				transparent calc(100% - var(--lip) + 1px)
 			),
 			linear-gradient(
@@ -615,13 +666,13 @@
 				rgb(0 0 0 / 0.08) calc(100% - 4px),
 				rgb(0 0 0 / 0.35)
 			),
-			var(--oak-grain) 0 0 / 240px 60px,
+			var(--wood-grain) 0 0 / 240px 60px,
 			linear-gradient(
 				180deg,
-				#7a4822,
-				var(--oak-light) calc(100% - var(--lip)),
-				var(--oak-light) calc(100% - var(--lip)),
-				var(--oak)
+				var(--wood-dark),
+				var(--wood-light) calc(100% - var(--lip)),
+				var(--wood-light) calc(100% - var(--lip)),
+				var(--wood)
 			);
 		box-shadow: 0 6px 8px -4px rgb(20 10 0 / 0.55);
 	}
