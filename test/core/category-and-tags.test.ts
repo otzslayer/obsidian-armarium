@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { Armarium } from "../../src/core/armarium";
 import { DEFAULT_CATEGORIES } from "../../src/core/categories";
 import type { SourceBook } from "../../src/core/metadata-source";
 import { MemoryClaude } from "../fakes/memory-claude";
 import { MemorySource } from "../fakes/memory-source";
+import { testArmarium } from "../fakes/armarium";
 import { MemoryVault } from "../fakes/memory-vault";
 
 const CATEGORIES = ["인문", "IT 모바일", "소설/시/희곡"];
@@ -41,12 +41,11 @@ const CLEAN_ARCHITECTURE: SourceBook = {
 function setup(answer: { category?: string; tags?: string[] } = {}) {
 	const vault = new MemoryVault();
 	const claude = new MemoryClaude(answer);
-	const armarium = new Armarium({
+	const armarium = testArmarium({
 		vault,
 		sources: [new MemorySource("yes24", [SAPIENS, CLEAN_ARCHITECTURE])],
 		claude,
 		categories: () => CATEGORIES,
-		today: () => "2026-12-15",
 	});
 	return { vault, claude, armarium };
 }
@@ -163,12 +162,11 @@ describe("등록할 때 카테고리와 태그 붙이기", () => {
 	])("카테고리 목록의 공백과 중복을 정리하고 비어 있으면 기본 목록을 쓴다: %j", async (categories, expected) => {
 		const vault = new MemoryVault();
 		const claude = new MemoryClaude({ category: "IT 모바일" });
-		const armarium = new Armarium({
+		const armarium = testArmarium({
 			vault,
 			sources: [new MemorySource("yes24", [CLEAN_ARCHITECTURE])],
 			claude,
 			categories: () => categories,
-			today: () => "2026-12-15",
 		});
 
 		await armarium.registerFromSource(CLEAN_ARCHITECTURE, { status: "want-to-read" });
