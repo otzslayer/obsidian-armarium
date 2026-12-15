@@ -25,7 +25,7 @@
 		onSaveRating?: (rating: number | undefined) => Promise<boolean>;
 		onSaveReview?: (review: string) => Promise<boolean>;
 		onAddQuote?: (text: string, page: number) => Promise<boolean>;
-		/** 확인을 받은 뒤 책 노트를 휴지통으로 보낸다. 책 노트가 사라지면 책장이 패널을 닫는다. */
+		/** 확인을 받은 뒤 Obsidian의 삭제한 파일 설정에 따라 책 노트를 지운다. 책 노트가 사라지면 책장이 패널을 닫는다. */
 		onDeleteBook?: () => Promise<void>;
 	}
 

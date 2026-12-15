@@ -12,5 +12,5 @@ export async function deleteBookWithNotice(remove: () => Promise<DeleteBookResul
 		new Notice(`책을 삭제하지 못했습니다: ${errorMessage(error)}`);
 		return;
 	}
-	new Notice(result.ok ? "책 노트를 휴지통으로 보냈습니다." : "책 노트를 찾지 못했습니다.");
+	new Notice(result.ok ? '책 노트를 Obsidian의 "삭제한 파일" 설정에 따라 지웠습니다.' : "책 노트를 찾지 못했습니다.");
 }

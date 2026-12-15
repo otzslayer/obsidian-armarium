@@ -18,7 +18,7 @@ class DeleteBookModal extends Modal {
 
 	onOpen(): void {
 		this.setTitle("책 삭제");
-		this.contentEl.createEl("p", { text: `"${this.title}" 책 노트를 휴지통으로 보냅니다.` });
+		this.contentEl.createEl("p", { text: `"${this.title}" 책 노트를 Obsidian의 "삭제한 파일" 설정에 따라 지웁니다.` });
 		const buttons = this.contentEl.createDiv({ cls: "modal-button-container" });
 		buttons.createEl("button", { text: "삭제", cls: "mod-warning" }).addEventListener("click", () => {
 			this.confirmed = true;
