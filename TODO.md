@@ -28,11 +28,14 @@
   - 641~673px에서는 패널 바깥 폭 때문에 선반 영역이 360px보다 조금 좁아짐
   - 책장이 책 경로별로 초안을 기억해 패널을 다시 그려도 되살림. 저장이나 추가에 성공하면 비움
   - 641~673px 문제는 전역 border-box가 없는 preview에서만 생겼음. 패널에 border-box를 지정해 바깥 폭을 280px로 맞춤
-- [ ] preview에 Obsidian의 전역 `*{box-sizing:border-box}` 규칙 흉내 내기
+- [x] preview에 Obsidian의 전역 `*{box-sizing:border-box}` 규칙 흉내 내기
   - Obsidian 앱 CSS에는 이 규칙이 있지만 `preview/index.html`에는 없어 여백 있는 요소의 폭이 Obsidian과 다르게 그려짐
   - 상세 패널은 border-box를 직접 지정해 맞췄으나 리뷰 입력란 등은 preview에서 여전히 넓게 그려짐
-- [ ] `npm run preview:shot`이 500px보다 좁은 화면을 그리지 못하는 한계 정리하기
+  - `preview/index.html`에 전역 border-box 규칙을 넣음
+- [x] `npm run preview:shot`이 500px보다 좁은 화면을 그리지 못하는 한계 정리하기
   - #14에서 390px 화면은 iframe으로 감싼 페이지를 따로 찍어 확인함
+  - 헤드리스 Chrome은 500px 뷰포트로 그리고 스크린숏만 잘라 냈음
+  - 500px보다 좁은 폭은 `preview/frame.html`이 그 폭의 iframe 안에 그리도록 `preview:shot`을 고침
 - [ ] 꺼낸 책에 초점이 있을 때 초점 표시가 잘 보이게 하기
   - 초점 표시는 책등 면에 그리는데, 꺼낸 책은 책등이 -75도로 돌아가 몇 px 폭으로만 보임 (#17 리뷰)
 - [ ] 실제 책등 이미지가 있는 책의 책머리 양옆 띠 색 정하기

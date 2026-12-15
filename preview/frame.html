@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<title>Armarium 좁은 화면 미리보기</title>
+		<!--
+			헤드리스 Chrome은 창 폭을 500px보다 좁게 주어도 500px 폭으로 그리고 스크린숏만 잘라 낸다.
+			좁은 화면의 미디어 쿼리가 실제로 적용되도록 미리보기를 ?width= 폭의 iframe 안에 그린다.
+		-->
+		<style>
+			html,
+			body {
+				margin: 0;
+			}
+			iframe {
+				display: block;
+				height: 100vh;
+				border: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<script>
+			const params = new URLSearchParams(location.search);
+			const frame = document.createElement("iframe");
+			frame.style.width = `${Number(params.get("width"))}px`;
+			params.delete("width");
+			frame.src = `./${params.size > 0 ? `?${params}` : ""}`;
+			document.body.append(frame);
+		</script>
+	</body>
+</html>
