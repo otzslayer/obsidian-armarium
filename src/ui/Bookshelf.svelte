@@ -259,11 +259,20 @@
 									</div>
 								{/if}
 								<div class="face fore-edge"></div>
-								<!-- 표지는 꺼낸 책에서만 받는다. 책등 이미지가 보이는 책은 꽂혀 있는 동안 표지를 받지 않는다. -->
+								<!--
+									꽂힌 책도 비스듬히 돌아가 앞표지 면이 보이므로 표지 이미지를 받는다.
+									화면 밖 책장까지 한꺼번에 요청하지 않도록 lazy로 불러온다.
+								-->
 								<div class="face front-cover">
-									{#if pulled && book.coverUrl && !failedCovers[book.coverUrl]}
+									{#if book.coverUrl && !failedCovers[book.coverUrl]}
 										{@const url = book.coverUrl}
-										<img class="cover-image" src={url} alt="" onerror={() => (failedCovers[url] = true)} />
+										<img
+											class="cover-image"
+											src={url}
+											alt=""
+											loading="lazy"
+											onerror={() => (failedCovers[url] = true)}
+										/>
 									{:else if pulled}
 										<!-- 표지 이미지가 없거나 불러오지 못하면 빈 색 면 대신 제목을 보여 준다. -->
 										<span class="cover-title">{book.title}</span>
