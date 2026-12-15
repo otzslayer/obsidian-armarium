@@ -4,7 +4,8 @@
 - [ ] YES24 외국도서에도 책등 이미지가 얼마나 있는지 확인하기
 - [ ] YES24 이용 약관이 책등 이미지 주소의 사용을 허용하는지 확인하기
 - [ ] 국내도서 두 번째 단계를 바탕으로 기본 카테고리 목록 초안 만들기
-- [ ] BRAT 설치용 GitHub 릴리스 만들기 (`main.js`, `manifest.json`을 첨부하고 태그는 `manifest.json`의 버전과 같게)
+- [ ] BRAT 설치용 첫 GitHub 릴리스 만들기
+  - `manifest.json`의 버전과 같은 이름의 태그(예: `0.1.0`)를 push하면 CI가 `main.js`, `manifest.json`을 첨부한 릴리스를 만듦
 - [x] 개발용 볼트에서 "책 직접 등록" 명령과 등록 창을 눈으로 확인하기
   - 개발용 볼트는 실제 볼트와 따로 두는 시험용 볼트임 (`~/workspaces/armarium-dev-vault`)
     - 빈 폴더를 Obsidian에서 "폴더를 볼트로 열기"로 열면 만들어짐
