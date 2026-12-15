@@ -12,6 +12,9 @@
 		"test": "vitest run",
 		"test:smoke": "vitest run --config vitest.smoke.config.ts",
 		"test:watch": "vitest",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"check": "npm run format:check && npm run build && npm test && npm run test:smoke",
 		"deploy:dev": "npm run build && node --env-file-if-exists=.env deploy.mjs"
 	},
 	"author": "Jay Han",
