@@ -39,6 +39,13 @@ describe("상세 패널에 보일 책 정보", () => {
 		});
 	});
 
+	it("같은 태그가 두 번 적힌 책 노트는 태그를 한 번씩만 돌려주고 책 노트는 그대로 둔다", async () => {
+		const book = await bookOf({ status: "reading", tags: ["history", "war", "history"] });
+
+		expect(book.tags).toEqual(["history", "war"]);
+		expect(vault.note("armarium/책.md")?.frontmatter.tags).toEqual(["history", "war", "history"]);
+	});
+
 	it("비어 있는 번역자, 원제, 카테고리, 태그는 돌려주지 않는다", async () => {
 		const book = await bookOf({ status: "reading", translator: [" "], original_title: "", category: null, tags: [] });
 

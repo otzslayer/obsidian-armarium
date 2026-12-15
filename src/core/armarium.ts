@@ -6,6 +6,7 @@ import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
 const BOOK_FOLDER = "armarium";
 const QUOTE_SECTION = "## 인용\n";
+const ATTRIBUTION_HEADING = "## 출처";
 
 /** 책장에 놓이는 책 노트인지. 책 노트는 armarium 폴더 바로 아래의 Markdown 파일이다. */
 export function isBookNotePath(path: string): boolean {
@@ -97,7 +98,33 @@ export type ReadingActionResult =
 	| { ok: false; reason: "not-allowed"; status?: ReadingStatus }
 	| { ok: false; reason: "not-book-note" };
 
+/** 책 노트가 아니거나 볼트에 없는 경로에 명령을 쓰면 돌려주는 결과. */
+const NOT_BOOK_NOTE = { ok: false, reason: "not-book-note" } as const;
+
+export type DeleteBookResult = { ok: true } | { ok: false; reason: "not-book-note" };
+
 export type CurrentPageResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-reading" | "invalid-page" };
+
+/** 평점의 범위와 단위. 상세 패널도 이 값으로 별을 그린다. */
+export const RATING = { min: 0.5, max: 5, step: 0.5 } as const;
+
+/** 평점은 다 읽음이나 중단인 책에만 매긴다. 상세 패널에서 평점 입력을 감출 때도 쓴다. */
+export function canRate(status: unknown): boolean {
+	return status === "finished" || status === "abandoned";
+}
+
+/** 0.5부터 5.0까지 0.5 단위인 평점인지. */
+export function isRating(value: unknown): value is number {
+	return (
+		typeof value === "number" && value >= RATING.min && value <= RATING.max && Number.isInteger(value / RATING.step)
+	);
+}
+
+export type RatingResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-rateable" | "invalid-rating" };
+
+export type QuoteResult = { ok: true } | { ok: false; reason: "not-book-note" | "invalid-page" | "empty-quote" };
+
+export type ReviewResult = { ok: true } | { ok: false; reason: "not-book-note" };
 
 export type RegisterResult =
 	/** categoryAndTagsError는 Claude 호출이 실패해 카테고리와 태그 없이 등록했을 때의 사유다. */
@@ -130,6 +157,12 @@ export interface ReadingRecord {
 	endDate?: string;
 }
 
+/** 책 노트의 인용 절에 쌓인 인용문 하나. 손으로 쓴 callout에 쪽수가 없으면 page를 두지 않는다. */
+export interface Quote {
+	page?: number;
+	text: string;
+}
+
 export interface ShelfBook {
 	path: string;
 	title: string;
@@ -148,14 +181,47 @@ export interface ShelfBook {
 	spine: SpineChoice;
 	/** 책 두께(mm). 책 노트에 두께가 없으면 쪽수로 추정한 값이다. */
 	thickness: number;
+	/** 평점. 비어 있거나 규칙에 맞지 않으면 속성을 두지 않는다. */
+	rating?: number;
+	review?: string;
+	/** 인용 절에 쌓인 순서대로 놓은 인용문. */
+	quotes?: Quote[];
 	/** 읽는 중인 책에서 현재 쪽수를 쪽수로 나눈 0~1 값. 둘 중 하나라도 없으면 속성을 두지 않는다. */
 	progress?: number;
 }
 
-export interface Shelf {
+/** 책장이 책을 선반으로 나누는 기준. */
+export type ShelfBasis = "status" | "category" | "tag";
+
+const SHELF_BASES: readonly ShelfBasis[] = ["status", "category", "tag"];
+
+/** 설정 파일에 남은 값이 선반 기준인지. 손으로 고친 설정 파일도 있어 다시 확인한다. */
+export function isShelfBasis(value: unknown): value is ShelfBasis {
+	return (SHELF_BASES as unknown[]).includes(value);
+}
+
+/** 선반은 basis로 어느 기준의 선반인지 가린다. */
+export interface StatusShelf {
+	basis: "status";
 	status: ReadingStatus;
 	books: ShelfBook[];
 }
+
+/** 카테고리 선반. category가 null이면 카테고리가 빈 책을 모은 미분류 선반이다. */
+export interface CategoryShelf {
+	basis: "category";
+	category: string | null;
+	books: ShelfBook[];
+}
+
+/** 태그 선반. tag가 null이면 태그가 하나도 없는 책을 모은 선반이다. */
+export interface TagShelf {
+	basis: "tag";
+	tag: string | null;
+	books: ShelfBook[];
+}
+
+export type Shelf = StatusShelf | CategoryShelf | TagShelf;
 
 export interface ArmariumDeps {
 	vault: VaultPort;
@@ -173,7 +239,7 @@ export interface ArmariumDeps {
 
 /** YES24 약관은 데이터를 보여 주는 곳에 출처와 상품 상세 페이지 링크를 함께 요구한다. */
 function yes24Attribution(link: string): string {
-	return `## 출처\n\n도서 정보 제공: [예스24](${link})\n`;
+	return `${ATTRIBUTION_HEADING}\n\n도서 정보 제공: [예스24](${link})\n`;
 }
 
 /** 하이픈과 공백을 빼고 체크 숫자 x를 대문자로 바꾼다. 비어 있으면 빈 문자열을 돌려준다. */
@@ -197,9 +263,12 @@ function isThickness(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
+/** 쪽수의 최솟값과 단위. 쪽수를 받는 입력란과 알림 문구도 이 값을 쓴다. */
+export const PAGE = { min: 1, step: 1 } as const;
+
 /** 쪽수는 양의 정수만 쓴다. 출처가 0이나 소수를 주기도 하고 직접 입력이 잘못될 수도 있다. */
 export function isPageCount(value: unknown): value is number {
-	return typeof value === "number" && Number.isInteger(value) && value > 0;
+	return typeof value === "number" && Number.isInteger(value / PAGE.step) && value >= PAGE.min;
 }
 
 /**
@@ -331,16 +400,97 @@ function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
 	if (originalTitle) book.originalTitle = originalTitle;
 	const categoryName = textOf(category);
 	if (categoryName) book.category = categoryName;
-	const tagList = textList(tags);
+	// 손으로 같은 태그를 두 번 적은 책 노트도 있어 읽을 때만 중복을 뺀다. 책 노트는 그대로 둔다.
+	const tagList = [...new Set(textList(tags))];
 	if (tagList.length > 0) book.tags = tagList;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
-	const { pages, current_page } = note.frontmatter;
+	const { pages, current_page, rating, review } = note.frontmatter;
+	if (isRating(rating)) book.rating = rating;
+	const reviewText = textOf(review);
+	if (reviewText) book.review = reviewText;
+	const quotes = quotesOf(note.body);
+	if (quotes.length > 0) book.quotes = quotes;
 	// 현재 쪽수는 읽는 중인 책에만 쓴다. 손으로 쪽수보다 크게 적었으면 다 읽은 만큼으로 본다.
 	if (status === "reading" && isPageCount(pages) && isPageCount(current_page)) {
 		book.progress = Math.min(1, current_page / pages);
 	}
 	return book;
+}
+
+const QUOTE_HEADING = QUOTE_SECTION.trimEnd();
+/** 인용 절은 다음 #이나 ## 제목에서 끝난다. ### 이하 제목은 절 안에 둔다. */
+const SECTION_END_PATTERN = /^#{1,2}\s/;
+const QUOTE_CALLOUT_PATTERN = /^>\s*\[!quote\][+-]?\s*(.*)$/i;
+const QUOTE_PAGE_PATTERN = /^p\.\s*(\d+)$/;
+
+/** 본문의 줄마다 줄바꿈을 뗀 글자와 그 줄의 시작 위치, 줄바꿈까지 센 길이를 차례로 낸다. */
+function* bodyLines(body: string): Generator<{ text: string; offset: number; length: number }> {
+	let offset = 0;
+	for (const line of body.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+		yield { text: line.replace(/\r?\n$/, ""), offset, length: line.length };
+		offset += line.length;
+	}
+}
+
+/** 본문에서 ## 인용 제목 줄 다음부터 절이 끝나는 곳까지의 위치. 절이 없으면 undefined를 돌려준다. */
+function quoteSectionRange(body: string): { start: number; end: number } | undefined {
+	let start: number | undefined;
+	for (const { text, offset, length } of bodyLines(body)) {
+		if (start === undefined) {
+			if (text.trimEnd() === QUOTE_HEADING) start = offset + length;
+		} else if (SECTION_END_PATTERN.test(text)) {
+			return { start, end: offset };
+		}
+	}
+	return start === undefined ? undefined : { start, end: body.length };
+}
+
+/**
+ * 인용 절이 없는 본문에 빈 인용 절을 만든다. ## 출처 절이 있으면 그 앞에, 없으면 본문 끝에 둔다.
+ * 있던 본문은 고치지 않고 인용 절과 그 앞의 빈 줄만 더한다.
+ */
+function withQuoteSection(body: string): string {
+	if (quoteSectionRange(body)) return body;
+	for (const { text, offset } of bodyLines(body)) {
+		if (text.trimEnd() === ATTRIBUTION_HEADING)
+			return `${body.slice(0, offset)}${QUOTE_SECTION}\n${body.slice(offset)}`;
+	}
+	const gap = body === "" || body.endsWith("\n\n") ? "" : body.endsWith("\n") ? "\n" : "\n\n";
+	return `${body}${gap}${QUOTE_SECTION}`;
+}
+
+/** 인용 절 안의 quote callout을 읽는다. 절 밖의 callout과 다른 종류의 callout은 인용문이 아니다. */
+function quotesOf(body: string): Quote[] {
+	const range = quoteSectionRange(body);
+	if (!range) return [];
+	const quotes: Quote[] = [];
+	let current: { page?: number; lines: string[] } | undefined;
+	const finish = () => {
+		const text = current?.lines.join("\n").trim();
+		if (current && text) quotes.push(current.page === undefined ? { text } : { page: current.page, text });
+		current = undefined;
+	};
+	for (const line of body.slice(range.start, range.end).split(/\r?\n/)) {
+		const header = QUOTE_CALLOUT_PATTERN.exec(line);
+		if (header) {
+			finish();
+			const page = QUOTE_PAGE_PATTERN.exec(header[1].trim());
+			current = page ? { page: Number(page[1]), lines: [] } : { lines: [] };
+		} else if (current && line.startsWith(">")) {
+			current.lines.push(line.replace(/^> ?/, ""));
+		} else {
+			finish();
+		}
+	}
+	finish();
+	return quotes;
+}
+
+/** 인용문 하나를 `> [!quote] p. 14` callout으로 적는다. 여러 줄이면 모든 줄을 callout 안에 넣는다. */
+function quoteCallout(text: string, page: number): string {
+	const lines = text.split("\n").map((line) => (line ? `> ${line}` : ">"));
+	return [`> [!quote] p. ${page}`, ...lines].join("\n");
 }
 
 /** 최근 날짜가 앞에 오고 날짜가 없는 쪽은 뒤로 간다. */
@@ -349,6 +499,31 @@ function compareRecentFirst(a: string | undefined, b: string | undefined): numbe
 	if (a === undefined) return 1;
 	if (b === undefined) return -1;
 	return b.localeCompare(a);
+}
+
+function compareTitle(a: ShelfBook, b: ShelfBook): number {
+	return a.title.localeCompare(b.title, "ko");
+}
+
+/**
+ * 책마다 놓일 선반 이름을 받아 선반 이름별로 책을 모은다. 이름이 없는 책은 null 선반에 모은다.
+ * 책 하나가 같은 이름을 두 번 내도 그 선반에는 한 번만 놓는다.
+ */
+function groupByShelfName(books: ShelfBook[], namesOf: (book: ShelfBook) => string[]): Map<string | null, ShelfBook[]> {
+	const booksOfShelf = new Map<string | null, ShelfBook[]>();
+	for (const book of books) {
+		const names = [...new Set(namesOf(book))];
+		for (const name of names.length > 0 ? names : [null])
+			booksOfShelf.set(name, [...(booksOfShelf.get(name) ?? []), book]);
+	}
+	return booksOfShelf;
+}
+
+/** 앞에 놓을 이름 순서를 따르고, 그 밖의 이름은 가나다순으로 뒤에 놓는다. 이름 없는 선반은 맨 끝이다. */
+function shelfNames(booksOfShelf: Map<string | null, ShelfBook[]>, leading: readonly string[]): (string | null)[] {
+	const names = [...booksOfShelf.keys()].filter((name): name is string => name !== null);
+	const rest = names.filter((name) => !leading.includes(name)).sort((a, b) => a.localeCompare(b, "ko"));
+	return [...leading.filter((name) => booksOfShelf.has(name)), ...rest, ...(booksOfShelf.has(null) ? [null] : [])];
 }
 
 export class Armarium {
@@ -480,7 +655,7 @@ export class Armarium {
 	}
 
 	async applyReadingAction(path: string, action: ReadingAction): Promise<ReadingActionResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		const status = READING_ACTION_STATUS[action];
 		let result: ReadingActionResult = { ok: true, status };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
@@ -510,7 +685,7 @@ export class Armarium {
 
 	/** 읽는 중인 책의 현재 쪽수를 저장한다. 책의 쪽수를 알면 그보다 큰 값은 받지 않는다. */
 	async saveCurrentPage(path: string, page: number): Promise<CurrentPageResult> {
-		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
 		let result: CurrentPageResult = { ok: true };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
 			if (!canSaveCurrentPage(frontmatter.status)) {
@@ -522,6 +697,69 @@ export class Armarium {
 			}
 		});
 		return result;
+	}
+
+	/** 다 읽음이나 중단인 책에 평점을 저장한다. undefined를 주면 평점을 지워 아직 평가하지 않은 책으로 돌린다. */
+	async saveRating(path: string, rating: number | undefined): Promise<RatingResult> {
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
+		if (rating !== undefined && !isRating(rating)) return { ok: false, reason: "invalid-rating" };
+		let result: RatingResult = { ok: true };
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			// 패널을 연 뒤에 독서 상태를 고쳤을 수 있어 쓰는 순간의 독서 상태로 다시 판단한다.
+			if (!canRate(frontmatter.status)) {
+				result = { ok: false, reason: "not-rateable" };
+			} else if (rating === undefined) {
+				delete frontmatter.rating;
+			} else {
+				frontmatter.rating = rating;
+			}
+		});
+		return result;
+	}
+
+	/** 책마다 하나인 리뷰를 review 속성에 저장한다. 비어 있으면 속성을 지운다. */
+	async saveReview(path: string, review: string): Promise<ReviewResult> {
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
+		const text = review.trim();
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			if (text) frontmatter.review = text;
+			else delete frontmatter.review;
+		});
+		return { ok: true };
+	}
+
+	/**
+	 * 인용문을 쪽수와 함께 ## 인용 절 끝에 callout으로 더한다. 쪽수가 없으면 추가하지 않는다.
+	 * 인용 절이 없으면 ## 출처 절 앞이나 본문 끝에 새로 만든다.
+	 * 절 밖의 본문은 사용자의 자유 메모이므로 한 글자도 바꾸지 않는다.
+	 */
+	async addQuote(path: string, text: string, page: number | undefined): Promise<QuoteResult> {
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
+		if (!isPageCount(page)) return { ok: false, reason: "invalid-page" };
+		const quote = text.replace(/\r\n?/g, "\n").trim();
+		if (!quote) return { ok: false, reason: "empty-quote" };
+		await this.deps.vault.updateBody(path, (current) => {
+			const body = withQuoteSection(current);
+			// withQuoteSection이 절을 만들어 두므로 범위가 늘 있다.
+			const range = quoteSectionRange(body) ?? { start: body.length, end: body.length };
+			// 절 끝의 빈 줄만 정리해 callout 사이와 다음 절 앞에 빈 줄 하나를 둔다.
+			const section = body.slice(0, range.end).trimEnd();
+			const rest = body.slice(range.end);
+			return `${section}\n\n${quoteCallout(quote, page)}\n${rest ? `\n${rest}` : ""}`;
+		});
+		return { ok: true };
+	}
+
+	/** 책 노트를 휴지통으로 보낸다. 표지와 책등 이미지는 볼트에 저장하지 않으므로 함께 지울 파일이 없다(ADR-0003). */
+	async deleteBook(path: string): Promise<DeleteBookResult> {
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
+		await this.deps.vault.trashNote(path);
+		return { ok: true };
+	}
+
+	/** 책 노트를 고치는 명령이 먼저 확인하는 조건. 책 노트 경로이고 그 노트가 볼트에 있어야 한다. */
+	private async isBookNote(path: string): Promise<boolean> {
+		return isBookNotePath(path) && (await this.deps.vault.exists(path));
 	}
 
 	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */
@@ -537,8 +775,39 @@ export class Armarium {
 		return { category, tags: autoTags(tags) };
 	}
 
-	async listShelves(): Promise<Shelf[]> {
+	/**
+	 * 책장의 선반 목록. 독서 상태 선반은 책이 없어도 네 개를 모두 돌려준다.
+	 * 카테고리와 태그 선반은 책이 있는 선반만 돌려주고 선반 안의 책은 제목 가나다순이다.
+	 */
+	listShelves(): Promise<StatusShelf[]>;
+	listShelves(basis: ShelfBasis): Promise<Shelf[]>;
+	async listShelves(basis: ShelfBasis = "status"): Promise<Shelf[]> {
 		const notes = await this.deps.vault.listNotes(BOOK_FOLDER);
+		if (basis === "status") return this.statusShelves(notes);
+		const books = notes
+			.flatMap((note) => {
+				const { status } = note.frontmatter;
+				return isReadingStatus(status) ? [shelfBookOf(note, status)] : [];
+			})
+			.sort(compareTitle);
+		if (basis === "category") {
+			const booksOfShelf = groupByShelfName(books, (book) => (book.category ? [book.category] : []));
+			// 설정의 카테고리 목록 순서를 따르고, 목록에 없는 카테고리는 그 뒤에 놓는다.
+			return shelfNames(booksOfShelf, categoryList(this.deps.categories())).map((category) => ({
+				basis: "category" as const,
+				category,
+				books: booksOfShelf.get(category) ?? [],
+			}));
+		}
+		const booksOfShelf = groupByShelfName(books, (book) => book.tags ?? []);
+		return shelfNames(booksOfShelf, []).map((tag) => ({
+			basis: "tag" as const,
+			tag,
+			books: booksOfShelf.get(tag) ?? [],
+		}));
+	}
+
+	private statusShelves(notes: NoteFile[]): StatusShelf[] {
 		return SHELF_ORDER.map((status) => {
 			const dateKey = SHELF_SORT_DATE[status];
 			const books = notes
@@ -549,7 +818,7 @@ export class Armarium {
 				}))
 				// 날짜가 같으면 볼트 파일 순서에 따라 순서가 바뀌지 않도록 제목순으로 놓는다.
 				.sort((a, b) => compareRecentFirst(a.date, b.date) || a.book.title.localeCompare(b.book.title, "ko"));
-			return { status, books: books.map(({ book }) => book) };
+			return { basis: "status", status, books: books.map(({ book }) => book) };
 		});
 	}
 

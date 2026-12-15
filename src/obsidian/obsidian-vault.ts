@@ -12,7 +12,8 @@ export class ObsidianVault implements VaultPort {
 		// 그래서 파일 내용을 직접 읽어 frontmatter를 파싱한다.
 		return Promise.all(
 			files.map(async (file) => {
-				const info = getFrontMatterInfo(await this.app.vault.cachedRead(file));
+				const content = await this.app.vault.cachedRead(file);
+				const info = getFrontMatterInfo(content);
 				let frontmatter: unknown = null;
 				try {
 					frontmatter = info.exists ? parseYaml(info.frontmatter) : null;
@@ -23,6 +24,7 @@ export class ObsidianVault implements VaultPort {
 				return {
 					path: file.path,
 					frontmatter: typeof frontmatter === "object" && frontmatter !== null ? (frontmatter as Frontmatter) : {},
+					body: content.slice(info.contentStart),
 				};
 			}),
 		);
@@ -48,6 +50,15 @@ export class ObsidianVault implements VaultPort {
 		await this.app.fileManager.processFrontMatter(file, update);
 	}
 
+	async updateBody(path: string, update: (body: string) => string): Promise<void> {
+		const file = this.app.vault.getFileByPath(normalizePath(path));
+		if (!file) throw new Error(`책 노트를 찾지 못했습니다: ${path}`);
+		await this.app.vault.process(file, (content) => {
+			const { contentStart } = getFrontMatterInfo(content);
+			return content.slice(0, contentStart) + update(content.slice(contentStart));
+		});
+	}
+
 	async listTags(): Promise<string[]> {
 		const tags = new Set<string>();
 		for (const file of this.app.vault.getMarkdownFiles()) {
@@ -55,5 +66,12 @@ export class ObsidianVault implements VaultPort {
 			for (const tag of (cache && getAllTags(cache)) ?? []) tags.add(tag.replace(/^#/, ""));
 		}
 		return [...tags].sort();
+	}
+
+	async trashNote(path: string): Promise<void> {
+		const file = this.app.vault.getFileByPath(normalizePath(path));
+		if (!file) throw new Error(`책 노트를 찾지 못했습니다: ${path}`);
+		// 사용자가 설정한 삭제 방식(시스템 휴지통, 볼트의 .trash 폴더)을 따른다.
+		if (!(await this.app.fileManager.trashFile(file))) throw new Error(`책 노트를 지우지 못했습니다: ${path}`);
 	}
 }

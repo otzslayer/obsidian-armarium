@@ -1,22 +1,50 @@
+<script lang="ts" module>
+	import type { ReadingAction, ShelfBook } from "../core/armarium";
+
+	/** 상세 패널의 조작. 책장이 받은 그대로 패널에 넘기고, 패널이 꺼낸 책의 경로나 책을 붙여 부른다. */
+	export interface BookDetailActions {
+		/** 독서 상태를 바꿨으면 true를 돌려준다. */
+		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
+		onOpenNote?: (path: string) => void;
+		/** 아래 셋은 저장했으면 true를 돌려준다. */
+		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
+		onSaveReview?: (path: string, review: string) => Promise<boolean>;
+		onAddQuote?: (path: string, text: string, page: number) => Promise<boolean>;
+		/** 확인을 받은 뒤 Obsidian의 삭제한 파일 설정에 따라 책 노트를 지운다. 책 노트가 사라지면 책장이 패널을 닫는다. */
+		onDeleteBook?: (book: ShelfBook) => Promise<void>;
+	}
+</script>
+
 <script lang="ts">
 	import {
 		canApplyReadingAction,
+		canRate,
 		formatReadingRecord,
-		type ReadingAction,
 		type ReadingRecord,
 		type ReadingStatus,
-		type ShelfBook,
 	} from "../core/armarium";
+	import QuoteSection from "./QuoteSection.svelte";
+	import RatingStars from "./RatingStars.svelte";
+	import ReviewEditor from "./ReviewEditor.svelte";
+	import type { DetailPlacement } from "./bookshelf-layout";
 	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 
-	interface Props {
+	interface Props extends BookDetailActions {
 		book: ShelfBook;
-		/** 독서 상태를 바꿨으면 true를 돌려준다. */
-		onReadingAction?: (action: ReadingAction) => Promise<boolean>;
-		onOpenNote?: () => void;
+		/** 책장 옆에 놓이는지, 꺼낸 책의 선반 아래에 놓이는지. */
+		placement?: DetailPlacement;
 	}
 
-	let { book, onReadingAction, onOpenNote }: Props = $props();
+	let {
+		book,
+		placement = "side",
+		onReadingAction,
+		onOpenNote,
+		onSaveRating,
+		onSaveReview,
+		onAddQuote,
+		onDeleteBook,
+	}: Props = $props();
 
 	/** 지금 독서 상태에서 쓸 수 있는 명령만 버튼으로 보여 준다. 날짜는 핵심 모듈이 명령에 맞춰 바꾼다. */
 	const actions = $derived(
@@ -41,18 +69,30 @@
 		return record.startDate || record.endDate ? formatReadingRecord(record) : "날짜 없음";
 	}
 
+	/** 삭제 확인이나 삭제가 끝나기 전에 다시 눌러 확인 창이 겹치지 않게 한다. */
+	let deleting = $state(false);
+
+	async function deleteBook() {
+		deleting = true;
+		try {
+			await onDeleteBook?.(book);
+		} finally {
+			deleting = false;
+		}
+	}
+
 	async function apply(action: ReadingAction) {
 		const before = { path: book.path, status: book.status };
 		applying = true;
 		try {
-			if (await onReadingAction?.(action)) waiting = before;
+			if (await onReadingAction?.(before.path, action)) waiting = before;
 		} finally {
 			applying = false;
 		}
 	}
 </script>
 
-<aside class="armarium-book-detail" aria-label="책 상세">
+<aside class="armarium-book-detail" class:below-shelf={placement === "below-shelf"} aria-label="책 상세">
 	<h3 class="armarium-book-detail-title">{book.title}</h3>
 	<dl>
 		{#if book.authors}
@@ -85,21 +125,48 @@
 				</ol>
 			</dd>
 		{/if}
+		<!-- 평점은 다 읽음이나 중단인 책에만 매긴다. 다시 읽는 중인 책의 이전 평점은 보여 주기만 한다. -->
+		{#if canRate(book.status) || book.rating !== undefined}
+			<dt>평점</dt>
+			<dd>
+				<RatingStars
+					rating={book.rating}
+					onSave={canRate(book.status) && onSaveRating ? (rating) => onSaveRating(book.path, rating) : undefined}
+				/>
+			</dd>
+		{/if}
 	</dl>
+	<!-- 다른 책을 꺼내면 쓰던 리뷰와 인용문이 그 책으로 넘어가지 않도록 입력란을 새로 만든다. -->
+	{#key book.path}
+		<section class="armarium-book-detail-section">
+			<h4>리뷰</h4>
+			<ReviewEditor review={book.review} onSave={onSaveReview && ((review) => onSaveReview(book.path, review))} />
+		</section>
+		<section class="armarium-book-detail-section">
+			<h4>인용문</h4>
+			<QuoteSection quotes={book.quotes} onAdd={onAddQuote && ((text, page) => onAddQuote(book.path, text, page))} />
+		</section>
+	{/key}
 	<div class="armarium-book-detail-buttons">
 		{#each actions as action (action)}
 			<button type="button" {disabled} onclick={() => apply(action)}>{READING_ACTION_LABELS[action]}</button>
 		{/each}
-		<button type="button" class="mod-cta" onclick={() => onOpenNote?.()}>책 노트 열기</button>
+		<button type="button" class="mod-cta" onclick={() => onOpenNote?.(book.path)}>책 노트 열기</button>
+		<button type="button" class="mod-warning" disabled={deleting} onclick={deleteBook}>책 삭제</button>
 	</div>
 </aside>
 
 <style>
 	.armarium-book-detail {
-		flex: 0 0 280px;
+		flex: 0 0 var(--detail-width);
 		align-self: flex-start;
 		padding: var(--size-4-4);
 		border-left: 1px solid var(--background-modifier-border);
+	}
+	/* 선반 아래에서는 선반 판자 바로 밑에 이어 붙이고 화면 폭을 다 쓴다. */
+	.armarium-book-detail.below-shelf {
+		padding: var(--size-4-4) 0 0;
+		border-left: none;
 	}
 	.armarium-book-detail-title {
 		margin: 0 0 var(--size-4-3);
@@ -131,6 +198,15 @@
 	}
 	.armarium-book-detail-readings li {
 		white-space: nowrap;
+	}
+	.armarium-book-detail-section {
+		margin: 0 0 var(--size-4-4);
+	}
+	.armarium-book-detail-section h4 {
+		margin: 0 0 var(--size-4-2);
+		color: var(--text-muted);
+		font-size: var(--font-ui-small);
+		font-weight: normal;
 	}
 	.armarium-book-detail-buttons {
 		display: flex;

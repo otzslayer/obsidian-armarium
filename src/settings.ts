@@ -1,4 +1,5 @@
 import { type App, PluginSettingTab, SecretComponent, Setting, type Plugin } from "obsidian";
+import type { ShelfBasis } from "./core/armarium";
 import { categoryList, DEFAULT_CATEGORIES } from "./core/categories";
 
 /** data.json에 남는 설정. 키 값은 비밀 저장소에 있고 여기에는 비밀의 이름만 남긴다. */
@@ -11,6 +12,8 @@ export interface ArmariumSettings {
 	claudeModel: string;
 	/** 출처가 카테고리를 주지 않은 책에 Claude가 고를 카테고리 목록(ADR-0002). */
 	categories: string[];
+	/** 책장에서 마지막으로 고른 선반 기준. 책장을 다시 열어도 같은 기준으로 그린다. */
+	shelfBasis: ShelfBasis;
 }
 
 export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
@@ -21,6 +24,7 @@ export const DEFAULT_SETTINGS: ArmariumSettings = {
 	claudeSecretName: "",
 	claudeModel: DEFAULT_CLAUDE_MODEL,
 	categories: [...DEFAULT_CATEGORIES],
+	shelfBasis: "status",
 };
 
 export class ArmariumSettingTab extends PluginSettingTab {

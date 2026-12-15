@@ -6,7 +6,9 @@ import {
 	canSaveCurrentPage,
 	isBookNotePath,
 	isPageCount,
+	isShelfBasis,
 	type ReadingAction,
+	type ShelfBasis,
 } from "./core/armarium";
 import { localToday } from "./local-date";
 import { obsidianHttp, obsidianHttpBytes, obsidianHttpPost } from "./obsidian/obsidian-http";
@@ -29,6 +31,7 @@ export default class ArmariumPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		this.settings = { ...DEFAULT_SETTINGS, ...((await this.loadData()) as Partial<ArmariumSettings> | null) };
+		if (!isShelfBasis(this.settings.shelfBasis)) this.settings.shelfBasis = DEFAULT_SETTINGS.shelfBasis;
 		this.addSettingTab(new ArmariumSettingTab(this.app, this, this.settings, () => this.saveData(this.settings)));
 
 		const armarium = new Armarium({
@@ -49,7 +52,14 @@ export default class ArmariumPlugin extends Plugin {
 
 		// 책장을 닫았다 열어도 이미 뽑은 표지 대표색을 다시 받지 않도록 플러그인에 하나만 둔다.
 		const loadCoverColor = coverColorLoader(obsidianHttpBytes);
-		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium, loadCoverColor));
+		const shelfBasis = {
+			get: () => this.settings.shelfBasis,
+			set: async (basis: ShelfBasis) => {
+				this.settings.shelfBasis = basis;
+				await this.saveData(this.settings);
+			},
+		};
+		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium, loadCoverColor, shelfBasis));
 
 		this.addCommand({
 			id: "search-and-register-book",

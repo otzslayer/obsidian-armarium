@@ -13,7 +13,7 @@ export class MemoryVault implements VaultPort {
 		const prefix = `${folder}/`;
 		return [...this.notes.entries()]
 			.filter(([path]) => path.startsWith(prefix) && !path.slice(prefix.length).includes("/"))
-			.map(([path, note]) => ({ path, frontmatter: note.frontmatter }));
+			.map(([path, note]) => ({ path, frontmatter: note.frontmatter, body: note.body }));
 	}
 
 	async exists(path: string): Promise<boolean> {
@@ -31,6 +31,12 @@ export class MemoryVault implements VaultPort {
 		update(note.frontmatter);
 	}
 
+	async updateBody(path: string, update: (body: string) => string): Promise<void> {
+		const note = this.notes.get(path);
+		if (!note) throw new Error(`없는 파일: ${path}`);
+		note.body = update(note.body);
+	}
+
 	/** 책 노트 밖에서 쓰는 태그. 볼트의 다른 노트 본문에 있는 태그를 흉내 낸다. */
 	readonly otherTags: string[] = [];
 
@@ -40,6 +46,14 @@ export class MemoryVault implements VaultPort {
 			return Array.isArray(value) ? value.map(String) : typeof value === "string" ? [value] : [];
 		});
 		return [...new Set([...tags, ...this.otherTags])];
+	}
+
+	/** 휴지통으로 보낸 노트의 경로. 보낸 차례대로 쌓인다. */
+	readonly trashed: string[] = [];
+
+	async trashNote(path: string): Promise<void> {
+		if (!this.notes.delete(path)) throw new Error(`없는 파일: ${path}`);
+		this.trashed.push(path);
 	}
 
 	note(path: string): StoredNote | undefined {

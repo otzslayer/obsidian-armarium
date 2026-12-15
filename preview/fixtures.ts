@@ -1,4 +1,4 @@
-import type { ReadingStatus, Shelf, ShelfBook } from "../src/core/armarium";
+import type { CategoryShelf, ReadingStatus, ShelfBook, StatusShelf, TagShelf } from "../src/core/armarium";
 
 // 선반 계산은 핵심 모듈 시험이 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
 const WANT_TO_READ_TITLES = [
@@ -33,7 +33,8 @@ const book = (title: string): ShelfBook => ({
 	readings: [],
 });
 /** 선반에 놓은 책의 독서 상태를 그 선반의 상태로 맞춘다. */
-const onShelf = (status: ReadingStatus, books: ShelfBook[]): Shelf => ({
+const onShelf = (status: ReadingStatus, books: ShelfBook[]): StatusShelf => ({
+	basis: "status",
 	status,
 	books: books.map((b) => ({ ...b, status })),
 });
@@ -100,9 +101,47 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 ];
 
 /** 미리보기 책장에 꽂는 선반. 꺼낸 책을 경로로 고르므로 책 노트 경로가 겹치면 안 된다. */
-export const PREVIEW_SHELVES: Shelf[] = [
+export const PREVIEW_SHELVES: StatusShelf[] = [
 	onShelf("reading", [...SPINE_BOOKS, ...SYNTHETIC_BOOKS]),
 	onShelf("want-to-read", WANT_TO_READ_TITLES.map(book)),
-	onShelf("finished", ["희랍어 시간", "바람이 분다, 가라", "1984"].map(book)),
+	onShelf("finished", [
+		{
+			...book("희랍어 시간"),
+			// 평점, 리뷰, 인용문을 채운 책. --pull "희랍어 시간"으로 꺼내 본다.
+			authors: ["한강"],
+			rating: 4.5,
+			review: "말을 잃어 가는 사람과 빛을 잃어 가는 사람이 서로에게 닿는 이야기.",
+			quotes: [
+				{ page: 14, text: "침묵은 말보다 먼저 왔다." },
+				{ page: 102, text: "그는 눈을 감았다.\n그리고 오래 기다렸다." },
+			],
+		},
+		...["바람이 분다, 가라", "1984"].map(book),
+	]),
 	onShelf("abandoned", []),
+];
+
+const [SAPIENS, BOY] = SPINE_BOOKS;
+const [LITTLE_PRINCE, SOCIOLOGY] = SYNTHETIC_BOOKS;
+const GUNS: ShelfBook = {
+	...book("총, 균, 쇠"),
+	status: "want-to-read",
+	category: "역사",
+	tags: ["world-history", "geography"],
+};
+
+/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 시험이 확인하므로 손으로 맞춰 둔다. */
+export const PREVIEW_CATEGORY_SHELVES: CategoryShelf[] = [
+	{ basis: "category", category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
+	{ basis: "category", category: "역사", books: [SAPIENS, GUNS] },
+	{ basis: "category", category: null, books: [BOY, LITTLE_PRINCE] },
+];
+
+/** 태그 기준 책장. 태그가 여러 개인 책은 선반마다 놓여 같은 경로가 여러 번 나온다. ?pull=사피엔스로 한 권만 꺼내지는지 본다. */
+export const PREVIEW_TAG_SHELVES: TagShelf[] = [
+	{ basis: "tag", tag: "anthropology", books: [SAPIENS] },
+	{ basis: "tag", tag: "geography", books: [GUNS] },
+	{ basis: "tag", tag: "human-evolution", books: [SAPIENS] },
+	{ basis: "tag", tag: "world-history", books: [SAPIENS, GUNS] },
+	{ basis: "tag", tag: null, books: [BOY, LITTLE_PRINCE, SOCIOLOGY] },
 ];
