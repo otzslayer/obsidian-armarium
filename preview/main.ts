@@ -28,8 +28,16 @@ const WANT_TO_READ_TITLES = [
 
 const book = (title: string) => ({ path: `armarium/${title}.md`, title });
 
+/** 실제 책등 이미지와 두께(mm)가 있는 책. 이미지는 YES24 주소에서 불러온다. */
+const SPINE_BOOKS = [
+	{ ...book("사피엔스"), spineUrl: "https://image.yes24.com/goods/23030284/SIDE/L", thickness: 35 },
+	{ ...book("소년이 온다"), spineUrl: "https://image.yes24.com/goods/13137546/SIDE/L", thickness: 20 },
+	{ ...book("불러오지 못한 책등"), spineUrl: "https://invalid.example/side.jpg", thickness: 15 },
+	{ ...book("Clean Architecture"), thickness: 9 },
+];
+
 const shelves: Shelf[] = [
-	{ status: "reading", books: ["소년이 온다", "채식주의자"].map(book) },
+	{ status: "reading", books: [...SPINE_BOOKS, book("채식주의자")] },
 	{ status: "want-to-read", books: WANT_TO_READ_TITLES.map(book) },
 	{ status: "finished", books: ["희랍어 시간", "바람이 분다, 가라", "1984"].map(book) },
 	{ status: "abandoned", books: [] },

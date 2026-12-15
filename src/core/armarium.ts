@@ -37,8 +37,20 @@ export interface ManualBookInput extends ReadingInput {
 /** 책 노트에 남기는 책 정보. 직접 입력과 출처 등록이 같은 속성 이름을 쓰도록 한곳에서 속성으로 바꾼다. */
 type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "publishedDate" | "pages" | "isbn"> &
 	Partial<
-		Pick<SourceBook, "subtitle" | "translators" | "language" | "originalTitle" | "description" | "toc" | "category">
-	> & { yes24Id?: string; coverUrl?: string };
+		Pick<
+			SourceBook,
+			| "subtitle"
+			| "translators"
+			| "language"
+			| "originalTitle"
+			| "description"
+			| "toc"
+			| "category"
+			| "coverUrl"
+			| "spineUrl"
+			| "thickness"
+		>
+	> & { yes24Id?: string };
 
 export type RegisterResult =
 	| { ok: true; path: string }
@@ -60,6 +72,10 @@ const SHELF_ORDER = Object.keys(SHELF_SORT_DATE) as ReadingStatus[];
 export interface ShelfBook {
 	path: string;
 	title: string;
+	/** 실제 책등 이미지 주소. 없으면 책장이 합성 책등을 그린다. */
+	spineUrl?: string;
+	/** 책 두께(mm). */
+	thickness?: number;
 }
 
 export interface Shelf {
@@ -96,6 +112,11 @@ function sourceLanguage(language: string | undefined): string | undefined {
 	return /^[a-z]{2}$/.test(code) ? code : undefined;
 }
 
+/** 두께(mm)는 0보다 큰 유한한 수만 쓴다. YES24는 두께를 모르는 책에 0을 주기도 한다. */
+function isThickness(value: unknown): value is number {
+	return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
 /** Obsidian 파일 이름과 링크에서 쓸 수 없는 문자를 공백으로 바꾸고 공백을 하나로 줄인다. */
 function toFileName(text: string): string {
 	return text
@@ -118,6 +139,15 @@ function bookTitle(note: NoteFile): string {
 	const title = note.frontmatter.title;
 	if ((typeof title === "string" && title.trim()) || typeof title === "number") return String(title);
 	return note.path.slice(note.path.lastIndexOf("/") + 1).replace(/\.md$/, "");
+}
+
+/** 책 노트 속성을 책장에 놓을 책으로 바꾼다. 손으로 고친 속성도 있어 값의 형식을 다시 확인한다. */
+function shelfBookOf(note: NoteFile): ShelfBook {
+	const book: ShelfBook = { path: note.path, title: bookTitle(note) };
+	const { spine, thickness } = note.frontmatter;
+	if (typeof spine === "string" && spine.trim()) book.spineUrl = spine.trim();
+	if (isThickness(thickness)) book.thickness = thickness;
+	return book;
 }
 
 /** 최근 날짜가 앞에 오고 날짜가 없는 쪽은 뒤로 간다. */
@@ -203,6 +233,8 @@ export class Armarium {
 		text("category", book.category);
 		text("yes24_id", book.yes24Id);
 		text("cover", book.coverUrl);
+		text("spine", book.spineUrl);
+		if (isThickness(book.thickness)) frontmatter.thickness = book.thickness;
 		frontmatter.status = reading.status;
 		// 빈 날짜는 기억나지 않는 날짜로 보고 속성을 만들지 않는다.
 		if (hasReadingDates(reading.status)) {
@@ -221,7 +253,7 @@ export class Armarium {
 			const books = notes
 				.filter((note) => note.frontmatter.status === status)
 				.map((note) => ({
-					book: { path: note.path, title: bookTitle(note) },
+					book: shelfBookOf(note),
 					date: toDateString(note.frontmatter[dateKey]),
 				}))
 				// 날짜가 같으면 볼트 파일 순서에 따라 순서가 바뀌지 않도록 제목순으로 놓는다.

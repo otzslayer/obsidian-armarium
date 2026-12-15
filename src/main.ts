@@ -1,7 +1,7 @@
 import { Notice, Plugin } from "obsidian";
 import { Armarium } from "./core/armarium";
 import { localToday } from "./local-date";
-import { obsidianHttp } from "./obsidian/obsidian-http";
+import { obsidianHttp, obsidianHttpBytes } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
 import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
 import { GoogleBooksSource } from "./sources/google-books";
@@ -21,7 +21,7 @@ export default class ArmariumPlugin extends Plugin {
 		const armarium = new Armarium({
 			vault: new ObsidianVault(this.app),
 			sources: [
-				new Yes24Source(obsidianHttp, () => this.secret(this.settings.yes24SecretName) ?? ""),
+				new Yes24Source(obsidianHttp, () => this.secret(this.settings.yes24SecretName) ?? "", obsidianHttpBytes),
 				new GoogleBooksSource(obsidianHttp, () => this.secret(this.settings.googleBooksSecretName) ?? ""),
 				new OpenLibrarySource(obsidianHttp),
 			],

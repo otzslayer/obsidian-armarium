@@ -3,6 +3,21 @@
 	import { STATUS_LABELS } from "./status-labels";
 
 	let shelves = $state<Shelf[]>([]);
+	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
+	let failedSpines = $state<Record<string, true>>({});
+
+	/** 책 높이 180px을 보통 책 높이 225mm로 보고 두께에 같은 비율을 쓴다. */
+	const PX_PER_MM = 0.8;
+	const MIN_THICKNESS_PX = 8;
+	/** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭에서 멈춘다. */
+	const MAX_THICKNESS_PX = 120;
+
+	/** 두께(mm)가 없는 책은 CSS의 기본 두께를 쓴다. */
+	function thicknessStyle(thickness: number | undefined): string | undefined {
+		if (thickness === undefined) return undefined;
+		const px = Math.min(MAX_THICKNESS_PX, Math.max(MIN_THICKNESS_PX, Math.round(thickness * PX_PER_MM)));
+		return `--thickness: ${px}px`;
+	}
 
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[]): void {
@@ -16,8 +31,13 @@
 			<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
 			<div class="armarium-shelf-row">
 				{#each shelf.books as book (book.path)}
-					<div class="armarium-book" title={book.title}>
-						<div class="face spine"><span class="spine-title">{book.title}</span></div>
+					<div class="armarium-book" title={book.title} style={thicknessStyle(book.thickness)}>
+						{#if book.spineUrl && !failedSpines[book.spineUrl]}
+							{@const url = book.spineUrl}
+							<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
+						{:else}
+							<div class="face spine"><span class="spine-title">{book.title}</span></div>
+						{/if}
 						<div class="face fore-edge"></div>
 						<div class="face front-cover"></div>
 						<div class="face back-cover"></div>
@@ -94,6 +114,12 @@
 		padding: var(--size-4-2) 0;
 		transform: translateZ(calc(var(--depth) / 2));
 		color: var(--text-on-accent);
+	}
+	/* 실제 책등 이미지는 비율과 관계없이 책 두께와 높이에 맞춰 늘린다. */
+	.spine-image {
+		display: block;
+		padding: 0;
+		object-fit: fill;
 	}
 	.spine-title {
 		writing-mode: vertical-rl;

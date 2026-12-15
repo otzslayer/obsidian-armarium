@@ -1,5 +1,5 @@
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
-import type { HttpGet } from "./http";
+import type { HttpGet, HttpGetBytes } from "./http";
 import { decodeEntities, toPlainText } from "./plain-text";
 
 const BASE_URL = "https://apis.yes24.com/v1/goods";
@@ -23,6 +23,10 @@ interface Yes24DetailItem extends Yes24Item {
 	/** "원제"면 originalTitle이 원서 제목이고 "번역서"면 이 책을 옮긴 번역판의 제목이다. */
 	originalTranslation: string | null;
 	link: string | null;
+	/** 공식 책등 이미지 주소. 책등 이미지가 없는 책에도 주소가 있고 대체 이미지를 돌려준다(ADR-0003). */
+	sideCover: string | null;
+	/** 책 두께(mm). */
+	height: number | null;
 	contentDetail: { bookIntroduction: string | null; tableOfContents: string | null } | null;
 }
 
@@ -164,8 +168,36 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 		toc: toPlainText(item.contentDetail?.tableOfContents),
 		category,
 		coverUrl: nonEmpty(item.cover),
+		thickness: item.height ?? undefined,
 		link: productLink(item),
 	};
+}
+
+/** 책등 이미지가 없는 책에 sideCover 주소가 돌려주는 회색 대체 이미지의 바이트 수와 크기(ADR-0003). */
+const PLACEHOLDER_SPINE = { byteLength: 2858, width: 280, height: 400 };
+
+/** JPEG의 프레임 시작(SOF) 표지에서 가로세로 크기를 읽는다. JPEG가 아니거나 표지가 없으면 undefined를 돌려준다. */
+function jpegSize(bytes: ArrayBuffer): { width: number; height: number } | undefined {
+	const view = new DataView(bytes);
+	if (view.byteLength < 4 || view.getUint16(0) !== 0xffd8) return undefined;
+	let offset = 2;
+	while (offset + 9 <= view.byteLength) {
+		if (view.getUint8(offset) !== 0xff) return undefined;
+		const marker = view.getUint8(offset + 1);
+		// C4(허프만 표), C8(예약), CC(산술 부호 표)는 같은 범위에 있지만 SOF가 아니다.
+		if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+			return { height: view.getUint16(offset + 5), width: view.getUint16(offset + 7) };
+		}
+		offset += 2 + view.getUint16(offset + 2);
+	}
+	return undefined;
+}
+
+/** 바이트 수만 보면 같은 크기의 실제 책등을 잘못 버릴 수 있어 가로세로 크기도 함께 본다. */
+function isPlaceholderSpine(bytes: ArrayBuffer): boolean {
+	if (bytes.byteLength !== PLACEHOLDER_SPINE.byteLength) return false;
+	const size = jpegSize(bytes);
+	return size?.width === PLACEHOLDER_SPINE.width && size.height === PLACEHOLDER_SPINE.height;
 }
 
 export class Yes24Source implements MetadataSourcePort {
@@ -180,6 +212,7 @@ export class Yes24Source implements MetadataSourcePort {
 		private readonly http: HttpGet,
 		/** 설정에서 키를 바꿔도 플러그인을 다시 불러오지 않도록 요청할 때마다 읽는다. */
 		private readonly apiKey: () => string,
+		private readonly httpBytes: HttpGetBytes,
 	) {}
 
 	async search(query: string): Promise<BookCandidate[]> {
@@ -192,7 +225,22 @@ export class Yes24Source implements MetadataSourcePort {
 		const response = await this.get("itemDetail", { searchType: "ItemId", query: sourceId, detail: "Y" });
 		const item = response?.items[0] as Yes24DetailItem | undefined;
 		if (!item) throw new Error(`YES24에서 상품을 찾지 못했습니다: ${sourceId}`);
-		return sourceBookOf(item);
+		return { ...sourceBookOf(item), spineUrl: await this.realSpine(nonEmpty(item.sideCover)) };
+	}
+
+	/**
+	 * sideCover 주소가 실제 책등 이미지를 돌려줄 때만 그 주소를 돌려준다.
+	 * 요청이 실패하면 대체 이미지인지 알 수 없어 주소를 버리고 등록은 합성 책등으로 계속한다.
+	 */
+	private async realSpine(url: string | undefined): Promise<string | undefined> {
+		if (!url) return undefined;
+		try {
+			const { status, bytes } = await this.httpBytes(url);
+			return status === 200 && !isPlaceholderSpine(bytes) ? url : undefined;
+		} catch (error) {
+			console.warn("Armarium: YES24 책등 이미지를 확인하지 못함", error);
+			return undefined;
+		}
 	}
 
 	/** 결과가 없다는 404는 undefined로 돌려주고 나머지 실패는 오류로 알린다. */
