@@ -6,6 +6,7 @@
 		DETAIL_PANEL_WIDTH_PX,
 		type DetailPlacement,
 		detailPlacement,
+		detailWidthPx,
 		SHELVES_MIN_WIDTH_PX,
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
@@ -27,10 +28,20 @@
 		loadCoverColor?: CoverColorLoader;
 		/** 선반 기준을 고르면 부른다. 새 기준의 선반은 setShelves로 받는다. */
 		onBasisChange?: (basis: ShelfBasis) => void;
+		/** 책장 옆 상세 패널의 저장된 폭(px). */
+		detailWidth?: number;
+		/** 패널 테두리를 끌기를 마쳤거나 방향키로 폭을 바꾸면 새 폭으로 부른다. */
+		onDetailWidthChange?: (width: number) => void;
 	}
 
 	/** 상세 패널의 조작은 받은 그대로 패널에 넘긴다. */
-	let { loadCoverColor, onBasisChange, ...detailActions }: Props = $props();
+	let {
+		loadCoverColor,
+		onBasisChange,
+		detailWidth: savedDetailWidth = DETAIL_PANEL_WIDTH_PX,
+		onDetailWidthChange,
+		...detailActions
+	}: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	let basis = $state<ShelfBasis>("status");
@@ -167,7 +178,7 @@
 	/** 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다. */
 	function onLayoutClick(event: MouseEvent): void {
 		const target = event.target instanceof Element ? event.target : null;
-		if (!target?.closest(".armarium-book, .armarium-book-detail")) pulledPath = undefined;
+		if (!target?.closest(".armarium-book, .armarium-book-detail, .armarium-detail-resizer")) pulledPath = undefined;
 	}
 
 	function bookStyle(book: ShelfBook): string {
@@ -207,11 +218,53 @@
 		`--min-font: ${BOOK_BOX.minFontPx}px`,
 	].join("; ");
 
+	/** 끌어서 정한 패널 폭. 처음에는 저장된 폭으로 그린다. */
+	// svelte-ignore state_referenced_locally
+	let requestedWidth = $state(savedDetailWidth);
+	const detailWidth = $derived(detailWidthPx(requestedWidth, layoutWidth));
+
 	/** 배치를 정하는 detailPlacement와 같은 폭을 CSS가 쓰도록 넘긴다. */
-	const layoutStyle = [
-		`--shelves-min-width: ${SHELVES_MIN_WIDTH_PX}px`,
-		`--detail-width: ${DETAIL_PANEL_WIDTH_PX}px`,
-	].join("; ");
+	const layoutStyle = $derived(
+		[`--shelves-min-width: ${SHELVES_MIN_WIDTH_PX}px`, `--detail-width: ${detailWidth}px`].join("; "),
+	);
+
+	/** 패널 왼쪽 테두리를 끌기 시작한 자리와 그때의 폭. 끄는 중이 아니면 undefined다. */
+	let resizeStart: { x: number; width: number } | undefined;
+	const resizerLabelId = $props.id();
+	/** 방향키 한 번에 바뀌는 폭. */
+	const RESIZE_STEP_PX = 16;
+
+	/** 화면 폭이 허락하는 만큼으로 줄인 폭을 기억해, 넓은 화면으로 돌아가도 실제로 보던 폭에서 시작한다. */
+	function resizeTo(width: number): void {
+		requestedWidth = detailWidthPx(width, layoutWidth);
+	}
+
+	function onResizeStart(event: PointerEvent & { currentTarget: HTMLElement }): void {
+		if (event.button !== 0) return;
+		event.preventDefault();
+		event.currentTarget.setPointerCapture(event.pointerId);
+		resizeStart = { x: event.clientX, width: detailWidth };
+	}
+
+	/** 패널이 오른쪽에 있으므로 테두리를 왼쪽으로 끌수록 넓어진다. */
+	function onResizeMove(event: PointerEvent): void {
+		if (resizeStart) resizeTo(resizeStart.width + resizeStart.x - event.clientX);
+	}
+
+	/** 끄는 동안에는 저장하지 않고 손을 뗄 때 한 번만 설정 파일에 쓴다. */
+	function onResizeEnd(): void {
+		if (!resizeStart) return;
+		resizeStart = undefined;
+		onDetailWidthChange?.(detailWidth);
+	}
+
+	function onResizeKey(event: KeyboardEvent): void {
+		const step = event.key === "ArrowLeft" ? RESIZE_STEP_PX : event.key === "ArrowRight" ? -RESIZE_STEP_PX : 0;
+		if (step === 0) return;
+		event.preventDefault();
+		resizeTo(detailWidth + step);
+		onDetailWidthChange?.(detailWidth);
+	}
 
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[], nextBasis: ShelfBasis): void {
@@ -330,6 +383,29 @@
 		{/each}
 	</div>
 	{#if placement === "side" && pulledBook}
+		<!--
+			패널 왼쪽 테두리를 끌어 폭을 바꾼다. 패널 안에 두면 패널과 함께 스크롤되므로 패널 옆에 따로 둔다.
+			Obsidian이 aria-label을 툴팁으로 띄우므로 이름은 숨긴 글로 붙인다.
+		-->
+		<!-- 초점을 받는 separator는 ARIA에서 조작 가능한 요소인데 Svelte 검사는 비대화형으로 본다. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<div
+			class="armarium-detail-resizer"
+			role="separator"
+			aria-orientation="vertical"
+			aria-labelledby={resizerLabelId}
+			aria-valuemin={DETAIL_PANEL_WIDTH_PX}
+			aria-valuemax={Math.max(DETAIL_PANEL_WIDTH_PX, layoutWidth - SHELVES_MIN_WIDTH_PX)}
+			aria-valuenow={detailWidth}
+			tabindex="0"
+			onpointerdown={onResizeStart}
+			onpointermove={onResizeMove}
+			onpointerup={onResizeEnd}
+			onpointercancel={onResizeEnd}
+			onkeydown={onResizeKey}
+		>
+			<span id={resizerLabelId} hidden>상세 패널 너비</span>
+		</div>
 		{@render detail(pulledBook, placement)}
 	{/if}
 </div>
@@ -350,6 +426,29 @@
 	.armarium-bookshelf-layout {
 		display: flex;
 		height: 100%;
+	}
+	/*
+	 * 패널의 왼쪽 테두리 위에 겹쳐 놓은 끌기 손잡이. 폭은 잡기 쉽게 주되 음수 여백으로 선반과 패널 사이에 자리를 차지하지
+	 * 않게 해서 detailPlacement가 계산한 폭이 그대로 맞는다.
+	 */
+	.armarium-detail-resizer {
+		position: relative;
+		z-index: 1;
+		flex: 0 0 8px;
+		margin: 0 -4px;
+		cursor: col-resize;
+		touch-action: none;
+	}
+	.armarium-detail-resizer:hover::after,
+	.armarium-detail-resizer:active::after,
+	.armarium-detail-resizer:focus-visible::after {
+		content: "";
+		position: absolute;
+		inset: 0 3px;
+		background: var(--interactive-accent);
+	}
+	.armarium-detail-resizer:focus-visible {
+		outline: none;
 	}
 	/*
 	 * 뉴욕 공립 도서관 로즈 열람실의 화이트 오크 책장을 본뜬 색이다(docs/research/2026-12-15-bookshelf-design.md).

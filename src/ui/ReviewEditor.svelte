@@ -3,6 +3,8 @@
 	import { whileBusy } from "./while-busy";
 
 	interface Props {
+		/** 입력란의 이름이 될 보이는 제목의 id. aria-label은 Obsidian이 툴팁으로 띄운다. */
+		labelId: string;
 		/** 리뷰를 쓰는 책의 경로. 초안을 이 경로로 기억한다. */
 		path: string;
 		review?: string;
@@ -11,7 +13,7 @@
 		onSave?: (review: string) => Promise<boolean>;
 	}
 
-	let { path, review, drafts, onSave }: Props = $props();
+	let { labelId, path, review, drafts, onSave }: Props = $props();
 
 	// 패널이 책마다 새로 만들므로 처음 받은 리뷰로 채운다. 책장이 다시 그려져도 쓰는 중인 글은 덮지 않고,
 	// 좁은 화면에서 패널을 다시 그려도 책장이 기억한 초안으로 되살린다.
@@ -34,8 +36,12 @@
 </script>
 
 <div class="armarium-review">
-	<textarea rows="4" placeholder="이 책의 리뷰" aria-label="리뷰" bind:value={() => draft, type} readonly={!onSave}
-	></textarea>
+	<textarea
+		rows="4"
+		placeholder="이 책의 리뷰"
+		aria-labelledby={labelId}
+		bind:value={() => draft, type}
+		readonly={!onSave}></textarea>
 	{#if onSave}
 		<button type="button" disabled={saving || !changed} onclick={save}>리뷰 저장</button>
 	{/if}
