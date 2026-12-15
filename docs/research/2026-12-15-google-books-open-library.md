@@ -1,6 +1,6 @@
 # Google Books와 Open Library 응답 해석 메모 (2026-12-15)
 
-#5에서 YES24에 없는 원서를 찾는 두 출처의 어댑터를 만들며 실제 응답을 받아 확인한 기록입니다. 시험 자료는 `test/fixtures/google-books/`와 `test/fixtures/open-library/`에 있고, 아래 내용은 따로 적지 않았으면 그 자료와 2026-12-15에 보낸 요청으로 확인했습니다. Google Books의 이용 약관은 읽지 않았고, Open Library는 개발자 안내만 읽었습니다.
+#5에서 YES24에 없는 원서를 찾는 두 출처의 어댑터를 만들며 실제 응답을 받아 확인한 기록입니다. 테스트 자료는 `test/fixtures/google-books/`와 `test/fixtures/open-library/`에 있고, 아래 내용은 따로 적지 않았으면 그 자료와 2026-12-15에 보낸 요청으로 확인했습니다. Google Books의 이용 약관은 읽지 않았고, Open Library는 개발자 안내만 읽었습니다.
 
 ## Google Books
 
@@ -59,9 +59,9 @@
 - 번역서에는 원서 제목이 `translation_of`로 들어 있습니다(`Der Kleine Hobbit` → `Hobbit`). 번역자는 `contributions`에 `"Girona, Eva, translator"` 같은 자유 문장으로만 있어서 읽지 않습니다.
 - 표지는 `covers` 목록의 이미지 번호로 옵니다. 주소는 `https://covers.openlibrary.org/b/id/{번호}-L.jpg`(검색 후보는 `-M`)로 만듭니다.
 
-## 시험 자료를 다시 받는 요청
+## 테스트 자료를 다시 받는 요청
 
-API 응답 형식이 바뀌어 시험 자료를 새로 받을 때 쓰는 요청입니다. Google Books 요청에는 `.env`의 `GOOGLE_BOOKS_API_KEY`를 `&key=`로 붙입니다. 저장한 뒤 `grep -l "$GOOGLE_BOOKS_API_KEY" test/fixtures/google-books/*`가 아무것도 찾지 않는지 확인합니다.
+API 응답 형식이 바뀌어 테스트 자료를 새로 받을 때 쓰는 요청입니다. Google Books 요청에는 `.env`의 `GOOGLE_BOOKS_API_KEY`를 `&key=`로 붙입니다. 저장한 뒤 `grep -l "$GOOGLE_BOOKS_API_KEY" test/fixtures/google-books/*`가 아무것도 찾지 않는지 확인합니다.
 
 Google Books (`https://www.googleapis.com/books/v1/volumes` 기준):
 
@@ -85,7 +85,7 @@ Open Library 검색의 `fields`는 `key,title,author_name,editions,editions.key,
 | `detail-hobbit-de.json` | `api/books?bibkeys=OLID:OL9032793M&jscmd=details&format=json` |
 | `detail-clean-architecture.json` | `api/books?bibkeys=OLID:OL51809608M&jscmd=details&format=json` |
 
-응답은 `python3 -m json.tool --no-ensure-ascii --indent 1`로 정리해 저장했습니다. 검색 결과는 날마다 바뀔 수 있으므로 다시 받은 뒤에는 시험의 기대값(첫 후보의 판본 번호 등)도 함께 확인합니다.
+응답은 `python3 -m json.tool --no-ensure-ascii --indent 1`로 정리해 저장했습니다. 검색 결과는 날마다 바뀔 수 있으므로 다시 받은 뒤에는 테스트의 기대값(첫 후보의 판본 번호 등)도 함께 확인합니다.
 
 ## 출처
 

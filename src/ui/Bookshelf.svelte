@@ -10,7 +10,7 @@
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
 	import { DetailDrafts } from "./detail-drafts";
-	import { SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
+	import { progressLabel, SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
 	import {
 		BOOK_BOX,
 		bookHeightPx,
@@ -177,7 +177,7 @@
 
 	/** 책 버튼의 이름. 책장에는 진행률을 그리지 않으므로 화면 읽기 프로그램에는 이름으로 알린다. */
 	function bookLabel(book: ShelfBook): string {
-		return book.progress === undefined ? book.title : `${book.title}, ${Math.round(book.progress * 100)}% 읽음`;
+		return book.progress === undefined ? book.title : `${book.title}, ${progressLabel(book.progress)}`;
 	}
 
 	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
@@ -234,7 +234,7 @@
 			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
 				<!-- 선반을 감싼 오크 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->
-				<div class="armarium-shelf-bay">
+				<div class="armarium-shelf-frame">
 					<h3 class="armarium-shelf-label">{shelfLabel(shelf)} <span>{shelf.books.length}</span></h3>
 					<div class="armarium-shelf-board" aria-hidden="true"></div>
 					<div class="armarium-shelf-row">
@@ -388,7 +388,7 @@
 	 * 오크 기둥과 윗단은 테두리 영역에, 그늘진 뒤판은 안쪽 영역에 칠한다. 안쪽 그림자는 테두리 안쪽에 생기므로
 	 * 윗단 밑과 기둥 옆에 지는 그늘이 된다.
 	 */
-	.armarium-shelf-bay {
+	.armarium-shelf-frame {
 		position: relative;
 		border: var(--upright) solid transparent;
 		border-top-width: var(--rail);
@@ -516,6 +516,7 @@
 		content: "";
 		position: absolute;
 		left: -6px;
+		/* 오른쪽으로 비스듬히 보이는 앞표지 면(--depth 120px × sin 10° ≈ 21px) 밑까지 그림자가 닿게 한다. */
 		right: -26px;
 		bottom: -3px;
 		height: 22px;

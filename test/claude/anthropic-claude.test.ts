@@ -31,7 +31,7 @@ function fixture(name: string): { status: number; json: unknown } {
 	return { status: 200, json: JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) };
 }
 
-/** 오류 경로 시험용으로 손으로 만든 응답. */
+/** 오류 경로 테스트용으로 손으로 만든 응답. */
 function message(json: unknown, stopReason = "end_turn") {
 	return {
 		status: 200,

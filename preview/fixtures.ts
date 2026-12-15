@@ -1,6 +1,6 @@
 import type { CategoryShelf, ReadingStatus, ShelfBook, StatusShelf, TagShelf } from "../src/core/armarium";
 
-// 선반 계산은 핵심 모듈 시험이 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
+// 선반 계산은 핵심 모듈 테스트가 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
 const WANT_TO_READ_TITLES = [
 	"작별하지 않는다",
 	"불편한 편의점",
@@ -142,7 +142,7 @@ const GUNS: ShelfBook = {
 	tags: ["world-history", "geography"],
 };
 
-/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 시험이 확인하므로 손으로 맞춰 둔다. */
+/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 테스트가 확인하므로 손으로 맞춰 둔다. */
 export const PREVIEW_CATEGORY_SHELVES: CategoryShelf[] = [
 	{ basis: "category", category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
 	{ basis: "category", category: "역사", books: [SAPIENS, GUNS] },

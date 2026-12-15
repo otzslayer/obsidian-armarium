@@ -28,7 +28,7 @@
 	import ReviewEditor from "./ReviewEditor.svelte";
 	import type { DetailPlacement } from "./bookshelf-layout";
 	import type { DetailDrafts } from "./detail-drafts";
-	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
+	import { progressLabel, READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 	import { whileBusy } from "./while-busy";
 
 	interface Props extends BookDetailActions {
@@ -124,7 +124,7 @@
 			<dt>진행률</dt>
 			<dd class="armarium-book-detail-progress">
 				<progress max="1" value={book.progress}></progress>
-				<span>{Math.round(book.progress * 100)}% 읽음</span>
+				<span>{progressLabel(book.progress)}</span>
 			</dd>
 		{/if}
 		{#if book.readings.length > 0}

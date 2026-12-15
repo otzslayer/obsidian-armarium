@@ -51,9 +51,10 @@ export function textColorOn({ r, g, b }: Rgb): "black" | "white" {
 
 /**
  * 3D 책 상자의 치수. 글자 배치 계산과 Bookshelf.svelte의 CSS가 같은 값을 써야 해서 여기에만 적고,
- * 컴포넌트가 CSS 변수로 넘긴다.
+ * 컴포넌트가 CSS 변수로 넘긴다. 책마다 다른 높이는 bookHeightPx가 정한다.
  */
 export const BOOK_BOX = {
+	/** 보통 책 높이(DEFAULT_HEIGHT_MM)인 책의 화면 높이. 화면 비율(px/mm)의 기준이다. */
 	heightPx: 180,
 	/** 표지 폭. */
 	depthPx: 120,
@@ -65,8 +66,10 @@ export const BOOK_BOX = {
 	minFontPx: 8,
 } as const;
 
-/** 책 높이를 보통 책 높이 225mm로 보고 두께에 같은 비율을 쓴다. */
-const PX_PER_MM = BOOK_BOX.heightPx / 225;
+/** 책 높이를 정하지 않은 책은 보통 책 높이로 그린다. */
+const DEFAULT_HEIGHT_MM = 225;
+/** 보통 책 높이를 BOOK_BOX.heightPx로 그리는 비율. 두께와 높이에 같은 비율을 쓴다. */
+const PX_PER_MM = BOOK_BOX.heightPx / DEFAULT_HEIGHT_MM;
 const MIN_SPINE_PX = 8;
 /** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭에서 멈춘다. */
 const MAX_SPINE_PX = BOOK_BOX.depthPx;
@@ -76,8 +79,6 @@ export function spineWidthPx(thicknessMm: number): number {
 	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, Math.round(thicknessMm * PX_PER_MM)));
 }
 
-/** 책 높이를 정하지 않은 책은 보통 책 높이로 그린다. */
-const DEFAULT_HEIGHT_MM = 225;
 /** 문고본보다 작은 그림책이나 화집처럼 큰 책도 선반 높이 안에서 책으로 보이도록 이 범위로 자른다. */
 const MIN_HEIGHT_MM = 150;
 const MAX_HEIGHT_MM = 280;
