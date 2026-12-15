@@ -1,6 +1,12 @@
-import { Notice, Plugin } from "obsidian";
+import { Notice, Plugin, type TFile } from "obsidian";
 import { AnthropicClaude } from "./claude/anthropic-claude";
-import { Armarium, isBookNotePath } from "./core/armarium";
+import {
+	Armarium,
+	canApplyReadingAction,
+	canSaveCurrentPage,
+	isBookNotePath,
+	type ReadingAction,
+} from "./core/armarium";
 import { localToday } from "./local-date";
 import { obsidianHttp, obsidianHttpBytes, obsidianHttpPost } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
@@ -10,6 +16,8 @@ import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
+import { CurrentPageModal } from "./ui/current-page-modal";
+import { readingActionWithNotice } from "./ui/reading-notice";
 import { RegisterBookModal } from "./ui/register-book-modal";
 import { regenerateWithNotice } from "./ui/register-notice";
 import { SearchBookModal } from "./ui/search-book-modal";
@@ -67,12 +75,56 @@ export default class ArmariumPlugin extends Plugin {
 				return true;
 			},
 		});
+		const readingCommands: { id: string; name: string; action: ReadingAction }[] = [
+			{ id: "start-reading", name: "읽기 시작", action: "start-reading" },
+			{ id: "mark-finished", name: "다 읽음으로 표시", action: "finish" },
+			{ id: "mark-abandoned", name: "중단으로 표시", action: "abandon" },
+			{ id: "start-rereading", name: "다시 읽기 시작", action: "start-rereading" },
+		];
+		for (const { id, name, action } of readingCommands) {
+			this.addCommand({
+				id,
+				name,
+				checkCallback: (checking) => {
+					const book = this.activeBookNote();
+					if (!book || !canApplyReadingAction(book.frontmatter.status, action)) return false;
+					if (!checking) void readingActionWithNotice(() => armarium.applyReadingAction(book.file.path, action));
+					return true;
+				},
+			});
+		}
+		this.addCommand({
+			id: "save-current-page",
+			name: "현재 쪽수 저장",
+			checkCallback: (checking) => {
+				const book = this.activeBookNote();
+				if (!book || !canSaveCurrentPage(book.frontmatter.status)) return false;
+				if (!checking) {
+					const { current_page, pages } = book.frontmatter;
+					new CurrentPageModal(this.app, armarium, book.file.path, {
+						currentPage: typeof current_page === "number" ? current_page : undefined,
+						pages: typeof pages === "number" ? pages : undefined,
+					}).open();
+				}
+				return true;
+			},
+		});
 		this.addCommand({
 			id: "open-bookshelf",
 			name: "책장 열기",
 			callback: () => void this.openBookshelf(),
 		});
 		this.addRibbonIcon("library", "책장 열기", () => void this.openBookshelf());
+	}
+
+	/**
+	 * 열린 책 노트와 그 속성. 명령 목록은 동기로 판단해야 해서 metadataCache를 읽는다.
+	 * 캐시가 늦어도 핵심 모듈이 쓰는 순간의 속성으로 다시 판단하므로 잘못 바뀌지 않는다.
+	 */
+	private activeBookNote(): { file: TFile; frontmatter: Record<string, unknown> } | undefined {
+		const file = this.app.workspace.getActiveFile();
+		if (!file || !isBookNotePath(file.path)) return undefined;
+		return { file, frontmatter: this.app.metadataCache.getFileCache(file)?.frontmatter ?? {} };
 	}
 
 	/** 설정에서 고른 비밀의 값. 고르지 않았거나 비어 있으면 null이다. */

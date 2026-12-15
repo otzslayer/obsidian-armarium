@@ -37,8 +37,8 @@ const image = (url: string) => ({ spine: { kind: "image", url } }) as const;
 
 /** 실제 책등 이미지와 두께(mm)가 있는 책. 이미지는 YES24 주소에서 불러온다. */
 const SPINE_BOOKS: ShelfBook[] = [
-	{ ...book("사피엔스"), ...image("https://image.yes24.com/goods/23030284/SIDE/L"), thickness: 35 },
-	{ ...book("소년이 온다"), ...image("https://image.yes24.com/goods/13137546/SIDE/L"), thickness: 20 },
+	{ ...book("사피엔스"), ...image("https://image.yes24.com/goods/23030284/SIDE/L"), thickness: 35, progress: 0.4 },
+	{ ...book("소년이 온다"), ...image("https://image.yes24.com/goods/13137546/SIDE/L"), thickness: 20, progress: 1 },
 	{
 		...book("불러오지 못한 책등"),
 		...image("https://invalid.example/side.jpg"),
@@ -54,6 +54,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		...book("어린 왕자"),
 		authors: ["생텍쥐페리"],
 		coverUrl: "https://image.yes24.com/goods/1457563/L",
+		progress: 0.15,
 	},
 	{
 		...book("현대사회학"),
@@ -72,6 +73,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		authors: ["Tom Hombergs"],
 		coverUrl: "https://image.yes24.com/goods/120413897/L",
 		thickness: 9,
+		progress: 0.7,
 	},
 	{ ...book("표지 없는 책"), authors: ["저자 미상"], thickness: 30 },
 ];

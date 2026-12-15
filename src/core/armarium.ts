@@ -55,6 +55,50 @@ type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "pub
 		>
 	> & { yes24Id?: string };
 
+/** 책 노트에서 독서 상태를 바꾸는 명령. */
+export type ReadingAction = "start-reading" | "finish" | "abandon" | "start-rereading";
+
+/** 명령을 쓴 뒤의 독서 상태. */
+const READING_ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
+	"start-reading": "reading",
+	finish: "finished",
+	abandon: "abandoned",
+	"start-rereading": "reading",
+};
+
+/**
+ * 명령마다 쓸 수 있는 지금 독서 상태. 끝난 회차에 읽기 시작을 쓰면 그 회차의 시작일을 덮어쓰므로
+ * 다 읽음과 중단에서는 다시 읽기 시작만 쓴다. 읽고 싶음에서 바로 끝내면 종료일만 남는다.
+ */
+const READING_ACTION_FROM: Record<ReadingAction, ReadingStatus[]> = {
+	"start-reading": ["want-to-read"],
+	finish: ["want-to-read", "reading"],
+	abandon: ["want-to-read", "reading"],
+	"start-rereading": ["finished", "abandoned"],
+};
+
+function isReadingStatus(value: unknown): value is ReadingStatus {
+	return (SHELF_ORDER as unknown[]).includes(value);
+}
+
+/** 책 노트의 status 값으로 이 명령을 쓸 수 있는지. 명령 목록에서 쓸 수 없는 명령을 감출 때도 쓴다. */
+export function canApplyReadingAction(status: unknown, action: ReadingAction): boolean {
+	return isReadingStatus(status) && READING_ACTION_FROM[action].includes(status);
+}
+
+/** 현재 쪽수는 읽는 중인 책에만 쓴다. 명령 목록에서 현재 쪽수 저장을 감출 때도 쓴다. */
+export function canSaveCurrentPage(status: unknown): boolean {
+	return status === "reading";
+}
+
+export type ReadingActionResult =
+	| { ok: true; status: ReadingStatus }
+	/** status는 책 노트의 독서 상태이고, 없거나 네 값이 아니면 속성을 두지 않는다. */
+	| { ok: false; reason: "not-allowed"; status?: ReadingStatus }
+	| { ok: false; reason: "not-book-note" };
+
+export type CurrentPageResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-reading" | "invalid-page" };
+
 export type RegisterResult =
 	/** categoryAndTagsError는 Claude 호출이 실패해 카테고리와 태그 없이 등록했을 때의 사유다. */
 	| { ok: true; path: string; categoryAndTagsError?: string }
@@ -90,6 +134,8 @@ export interface ShelfBook {
 	spine: SpineChoice;
 	/** 책 두께(mm). 책 노트에 두께가 없으면 쪽수로 추정한 값이다. */
 	thickness: number;
+	/** 읽는 중인 책에서 현재 쪽수를 쪽수로 나눈 0~1 값. 둘 중 하나라도 없으면 속성을 두지 않는다. */
+	progress?: number;
 }
 
 export interface Shelf {
@@ -184,6 +230,13 @@ function toDateString(value: unknown): string | undefined {
 	return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
 }
 
+/** 지금 회차의 날짜를 지난 독서 기록 한 줄로 바꾼다. 비어 있는 날짜는 그쪽만 비워 `~ 2023-02-10`처럼 남긴다. */
+function pastReading(frontmatter: Frontmatter): string {
+	const start = toDateString(frontmatter.start_date) ?? "";
+	const end = toDateString(frontmatter.end_date) ?? "";
+	return `${start} ~ ${end}`.trim();
+}
+
 /** title 속성이 비어 있으면 확장자를 뺀 파일 이름을 제목으로 쓴다. YAML이 숫자로 읽은 제목은 문자열로 바꾼다. */
 function bookTitle(note: NoteFile): string {
 	const title = note.frontmatter.title;
@@ -227,6 +280,11 @@ function shelfBookOf(note: NoteFile): ShelfBook {
 	if (authors.length > 0) book.authors = authors;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
+	const { status, pages, current_page } = note.frontmatter;
+	// 현재 쪽수는 읽는 중인 책에만 쓴다. 손으로 쪽수보다 크게 적었으면 다 읽은 만큼으로 본다.
+	if (status === "reading" && isPageCount(pages) && isPageCount(current_page)) {
+		book.progress = Math.min(1, current_page / pages);
+	}
 	return book;
 }
 
@@ -362,6 +420,50 @@ export class Armarium {
 			const addedTags = tags.filter((tag) => !existing.includes(tag));
 			if (addedTags.length > 0) frontmatter.tags = [...existing, ...addedTags];
 			result = { ok: true, category: current ?? category, addedTags };
+		});
+		return result;
+	}
+
+	async applyReadingAction(path: string, action: ReadingAction): Promise<ReadingActionResult> {
+		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		const status = READING_ACTION_STATUS[action];
+		let result: ReadingActionResult = { ok: true, status };
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			// 명령 목록을 연 뒤에 속성을 고쳤을 수 있어 쓰는 순간의 독서 상태로 다시 판단한다.
+			const current = frontmatter.status;
+			if (!canApplyReadingAction(current, action)) {
+				result = isReadingStatus(current)
+					? { ok: false, reason: "not-allowed", status: current }
+					: { ok: false, reason: "not-allowed" };
+				return;
+			}
+			frontmatter.status = status;
+			if (action === "start-rereading") {
+				frontmatter.past_readings = [...textList(frontmatter.past_readings), pastReading(frontmatter)];
+				delete frontmatter.end_date;
+			}
+			if (status === "reading") {
+				frontmatter.start_date = this.deps.today();
+			} else {
+				frontmatter.end_date = this.deps.today();
+				delete frontmatter.current_page;
+			}
+		});
+		return result;
+	}
+
+	/** 읽는 중인 책의 현재 쪽수를 저장한다. 책의 쪽수를 알면 그보다 큰 값은 받지 않는다. */
+	async saveCurrentPage(path: string, page: number): Promise<CurrentPageResult> {
+		if (!(isBookNotePath(path) && (await this.deps.vault.exists(path)))) return { ok: false, reason: "not-book-note" };
+		let result: CurrentPageResult = { ok: true };
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			if (!canSaveCurrentPage(frontmatter.status)) {
+				result = { ok: false, reason: "not-reading" };
+			} else if (!isPageCount(page) || (isPageCount(frontmatter.pages) && page > frontmatter.pages)) {
+				result = { ok: false, reason: "invalid-page" };
+			} else {
+				frontmatter.current_page = page;
+			}
 		});
 		return result;
 	}
