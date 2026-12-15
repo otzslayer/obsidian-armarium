@@ -22,6 +22,11 @@ describe("선반 목록 계산", () => {
 		return Object.fromEntries(shelves.map((shelf) => [shelf.status, shelf.books.map((book) => book.title)]));
 	}
 
+	async function thicknessByTitle(): Promise<Record<string, number>> {
+		const [reading] = await armarium.listShelves();
+		return Object.fromEntries(reading.books.map((book) => [book.title, book.thickness]));
+	}
+
 	it("책이 없어도 읽는 중, 읽고 싶음, 다 읽음, 중단 순서로 선반 네 개를 돌려준다", async () => {
 		const shelves = await armarium.listShelves();
 
@@ -39,8 +44,8 @@ describe("선반 목록 계산", () => {
 
 		const shelves = await armarium.listShelves();
 
-		expect(shelves[0].books).toEqual([{ path: "armarium/소년이 온다.md", title: "소년이 온다" }]);
-		expect(shelves[3].books).toEqual([{ path: "armarium/채식주의자.md", title: "채식주의자" }]);
+		expect(shelves[0].books).toMatchObject([{ path: "armarium/소년이 온다.md", title: "소년이 온다" }]);
+		expect(shelves[3].books).toMatchObject([{ path: "armarium/채식주의자.md", title: "채식주의자" }]);
 		expect(shelves[1].books).toEqual([]);
 		expect(shelves[2].books).toEqual([]);
 	});
@@ -59,22 +64,70 @@ describe("선반 목록 계산", () => {
 			{
 				path: "armarium/사피엔스.md",
 				title: "사피엔스",
-				spineUrl: "https://image.yes24.com/goods/23030284/SIDE/L",
+				spine: { kind: "image", url: "https://image.yes24.com/goods/23030284/SIDE/L" },
 				thickness: 35,
 			},
 		]);
 	});
 
-	it("비어 있는 책등 주소와 0보다 큰 수가 아닌 두께는 돌려주지 않는다", async () => {
-		await addNote("가", { title: "가", status: "reading", spine: " ", thickness: 0 });
-		await addNote("나", { title: "나", status: "reading", spine: null, thickness: "35" });
+	it("책등 이미지 주소가 있으면 책등 이미지를, 없으면 합성 책등을 고른다", async () => {
+		await addNote("사피엔스", {
+			title: "사피엔스",
+			status: "reading",
+			spine: "https://image.yes24.com/goods/23030284/SIDE/L",
+		});
+		await addNote("Clean Architecture", { title: "Clean Architecture", status: "reading", spine: " " });
+
+		const spines = Object.fromEntries((await armarium.listShelves())[0].books.map((b) => [b.title, b.spine]));
+
+		expect(spines).toEqual({
+			사피엔스: { kind: "image", url: "https://image.yes24.com/goods/23030284/SIDE/L" },
+			"Clean Architecture": { kind: "synthetic" },
+		});
+	});
+
+	it("합성 책등에 쓸 저자, 출판사, 표지 주소를 함께 돌려주고 비어 있는 값은 돌려주지 않는다", async () => {
+		await addNote("소년이 온다", {
+			title: "소년이 온다",
+			status: "reading",
+			author: ["한강"],
+			publisher: "창비",
+			cover: "https://image.yes24.com/goods/13137546/L",
+		});
+		// 속성 패널에서 저자를 목록이 아닌 글자로 고쳐 적었거나 값을 지운 노트.
+		await addNote("가", { title: "가", status: "reading", author: "김영하", publisher: " ", cover: null });
+		await addNote("나", { title: "나", status: "reading", author: [" ", null] });
 
 		const [reading] = await armarium.listShelves();
 
 		expect(reading.books).toEqual([
-			{ path: "armarium/가.md", title: "가" },
-			{ path: "armarium/나.md", title: "나" },
+			expect.objectContaining({ title: "가", authors: ["김영하"] }),
+			expect.objectContaining({ title: "나" }),
+			expect.objectContaining({
+				title: "소년이 온다",
+				authors: ["한강"],
+				publisher: "창비",
+				coverUrl: "https://image.yes24.com/goods/13137546/L",
+			}),
 		]);
+		expect(reading.books[0]).not.toHaveProperty("publisher");
+		expect(reading.books[0]).not.toHaveProperty("coverUrl");
+		expect(reading.books[1]).not.toHaveProperty("authors");
+	});
+
+	it("두께(mm)가 없는 책은 쪽수에 0.06mm를 곱해 두께를 추정하고 쪽수도 없으면 20mm로 놓는다", async () => {
+		await addNote("가", { title: "가", status: "reading", pages: 300 });
+		await addNote("나", { title: "나", status: "reading" });
+
+		expect(await thicknessByTitle()).toEqual({ 가: 18, 나: 20 });
+	});
+
+	it("0보다 큰 수가 아닌 두께와 양의 정수가 아닌 쪽수는 없는 값으로 본다", async () => {
+		await addNote("가", { title: "가", status: "reading", thickness: 0, pages: 500 });
+		await addNote("나", { title: "나", status: "reading", thickness: "35", pages: "500" });
+		await addNote("다", { title: "다", status: "reading", pages: 0 });
+
+		expect(await thicknessByTitle()).toEqual({ 가: 30, 나: 20, 다: 20 });
 	});
 
 	it("읽는 중 선반은 시작일이 최근인 책부터 놓는다", async () => {

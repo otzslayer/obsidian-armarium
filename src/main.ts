@@ -8,6 +8,7 @@ import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
+import { coverColorLoader } from "./ui/cover-color";
 import { RegisterBookModal } from "./ui/register-book-modal";
 import { SearchBookModal } from "./ui/search-book-modal";
 
@@ -28,7 +29,9 @@ export default class ArmariumPlugin extends Plugin {
 			today: () => localToday(),
 		});
 
-		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium));
+		// 책장을 닫았다 열어도 이미 뽑은 표지 대표색을 다시 받지 않도록 플러그인에 하나만 둔다.
+		const loadCoverColor = coverColorLoader(obsidianHttpBytes);
+		this.registerView(BOOKSHELF_VIEW_TYPE, (leaf) => new BookshelfView(leaf, armarium, loadCoverColor));
 
 		this.addCommand({
 			id: "search-and-register-book",

@@ -1,23 +1,43 @@
 <script lang="ts">
-	import type { Shelf } from "../core/armarium";
+	import type { Shelf, ShelfBook } from "../core/armarium";
+	import type { CoverColorLoader } from "./cover-color";
 	import { STATUS_LABELS } from "./status-labels";
+	import { DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
+
+	let { loadCoverColor }: { loadCoverColor?: CoverColorLoader } = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
 	let failedSpines = $state<Record<string, true>>({});
+	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
+	let coverColors = $state<Record<string, Rgb | null>>({});
 
-	/** 책 높이 180px을 보통 책 높이 225mm로 보고 두께에 같은 비율을 쓴다. */
-	const PX_PER_MM = 0.8;
-	const MIN_THICKNESS_PX = 8;
-	/** 전집처럼 아주 두꺼운 책이 선반 한 화면을 다 차지하지 않도록 표지 폭(아래 CSS의 --depth)에서 멈춘다. */
-	const MAX_THICKNESS_PX = 120;
-
-	/** 두께(mm)가 없는 책은 CSS의 기본 두께를 쓴다. */
-	function thicknessStyle(thickness: number | undefined): string | undefined {
-		if (thickness === undefined) return undefined;
-		const px = Math.min(MAX_THICKNESS_PX, Math.max(MIN_THICKNESS_PX, Math.round(thickness * PX_PER_MM)));
-		return `--thickness: ${px}px`;
+	/** 책등 이미지가 없거나 불러오지 못한 책은 합성 책등을 그린다. */
+	function isSynthetic(book: ShelfBook): boolean {
+		return book.spine.kind === "synthetic" || failedSpines[book.spine.url] === true;
 	}
+
+	/** 합성 책등의 배경색. 표지가 없거나 대표색을 아직 뽑지 못한 책은 기본색을 쓴다. */
+	function spineColor(book: ShelfBook): Rgb {
+		return (book.coverUrl && coverColors[book.coverUrl]) || DEFAULT_SPINE_COLOR;
+	}
+
+	function bookStyle(book: ShelfBook): string {
+		const style = `--thickness: ${spineWidthPx(book.thickness)}px`;
+		if (!isSynthetic(book)) return style;
+		const { r, g, b } = spineColor(book);
+		return `${style}; --book-color: rgb(${r} ${g} ${b}); --spine-text: ${textColorOn({ r, g, b })}`;
+	}
+
+	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
+	$effect(() => {
+		if (!loadCoverColor) return;
+		for (const book of shelves.flatMap((shelf) => shelf.books)) {
+			const url = book.coverUrl;
+			if (!url || url in coverColors || !isSynthetic(book)) continue;
+			void loadCoverColor(url).then((color) => (coverColors[url] = color ?? null));
+		}
+	});
 
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[]): void {
@@ -31,12 +51,25 @@
 			<h3 class="armarium-shelf-label">{STATUS_LABELS[shelf.status]} <span>{shelf.books.length}</span></h3>
 			<div class="armarium-shelf-row">
 				{#each shelf.books as book (book.path)}
-					<div class="armarium-book" title={book.title} style={thicknessStyle(book.thickness)}>
-						{#if book.spineUrl && !failedSpines[book.spineUrl]}
-							{@const url = book.spineUrl}
+					<div class="armarium-book" title={book.title} style={bookStyle(book)}>
+						{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
+							{@const url = book.spine.url}
 							<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
 						{:else}
-							<div class="face spine"><span class="spine-title">{book.title}</span></div>
+							{@const layout = spineLayout(book.title, spineWidthPx(book.thickness))}
+							<div
+								class="face spine synthetic-spine"
+								class:with-details={!layout.titleOnly}
+								style={`font-size: ${layout.fontSizePx}px`}
+							>
+								<span class="spine-title">{book.title}</span>
+								{#if !layout.titleOnly && book.authors}
+									<span class="spine-author">{book.authors.join(", ")}</span>
+								{/if}
+								{#if !layout.titleOnly && book.publisher}
+									<span class="spine-publisher">{book.publisher}</span>
+								{/if}
+							</div>
 						{/if}
 						<div class="face fore-edge"></div>
 						<div class="face front-cover"></div>
@@ -87,7 +120,6 @@
 	 * 각 책이 자기 perspective를 가져서 스크롤 위치와 관계없이 같은 모습으로 보인다.
 	 */
 	.armarium-book {
-		--thickness: 28px;
 		--height: 180px;
 		--depth: 120px;
 		--book-color: var(--color-accent);
@@ -110,11 +142,17 @@
 		height: var(--height);
 	}
 	.spine {
-		display: flex;
-		justify-content: center;
-		padding: var(--size-4-2) 0;
 		transform: translateZ(calc(var(--depth) / 2));
-		color: var(--text-on-accent);
+	}
+	/* 위에서부터 제목과 저자를 세로로 잇고 출판사는 아래 끝에 붙인다. 넘치는 글자는 말줄임표로 자른다. */
+	.synthetic-spine {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 0;
+		color: var(--spine-text);
+		line-height: 1;
 	}
 	/* 실제 책등 이미지는 비율과 관계없이 책 두께와 높이에 맞춰 늘린다. */
 	.spine-image {
@@ -122,12 +160,32 @@
 		padding: 0;
 		object-fit: fill;
 	}
-	.spine-title {
+	.spine-title,
+	.spine-author,
+	.spine-publisher {
+		flex: 0 1 auto;
+		min-height: 0;
 		writing-mode: vertical-rl;
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		font-size: var(--font-ui-smaller);
+	}
+	/* 제목은 저자와 함께 줄어들지 않고 먼저 자리를 차지한다. 저자를 넣는 책등에서는 synthetic-spine.ts의 TITLE_SHARE만큼만 쓴다. */
+	.spine-title {
+		flex-shrink: 0;
+		max-height: 100%;
+		font-weight: 600;
+	}
+	.with-details .spine-title {
+		max-height: 60%;
+	}
+	.spine-author,
+	.spine-publisher {
+		font-size: max(8px, calc(1em - 2px));
+	}
+	/* 저자와 출판사는 제목이 쓰고 남은 자리를 함께 나눠 쓴다. */
+	.spine-publisher {
+		margin-top: auto;
 	}
 	.fore-edge {
 		transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));

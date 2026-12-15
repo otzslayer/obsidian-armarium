@@ -69,13 +69,20 @@ const SHELF_SORT_DATE: Record<ReadingStatus, string> = {
 };
 const SHELF_ORDER = Object.keys(SHELF_SORT_DATE) as ReadingStatus[];
 
+/** 책장이 그릴 책등. 실제 책등 이미지가 있으면 그 이미지를, 없으면 표지 색과 책 정보로 만든 합성 책등을 쓴다. */
+export type SpineChoice = { kind: "image"; url: string } | { kind: "synthetic" };
+
 export interface ShelfBook {
 	path: string;
 	title: string;
-	/** 실제 책등 이미지 주소. 없으면 책장이 합성 책등을 그린다. */
-	spineUrl?: string;
-	/** 책 두께(mm). */
-	thickness?: number;
+	/** 합성 책등에 얹는 저자. 저자가 없으면 속성을 두지 않는다. */
+	authors?: string[];
+	publisher?: string;
+	/** 합성 책등의 배경색을 뽑을 표지 이미지 주소. */
+	coverUrl?: string;
+	spine: SpineChoice;
+	/** 책 두께(mm). 책 노트에 두께가 없으면 쪽수로 추정한 값이다. */
+	thickness: number;
 }
 
 export interface Shelf {
@@ -117,6 +124,25 @@ function isThickness(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
+/** 쪽수는 양의 정수만 쓴다. 출처가 0이나 소수를 주기도 하고 직접 입력이 잘못될 수도 있다. */
+function isPageCount(value: unknown): value is number {
+	return typeof value === "number" && Number.isInteger(value) && value > 0;
+}
+
+/**
+ * 저장소의 YES24 응답 표본에서 일반 단행본은 쪽당 0.055~0.068mm였다. 양장본과 그림책은 이보다 두꺼워
+ * 추정값이 실제보다 얇게 나온다. 쪽수도 모르는 책은 흔한 단행본 두께로 놓는다.
+ */
+const MM_PER_PAGE = 0.06;
+const DEFAULT_THICKNESS_MM = 20;
+
+/** 책 노트의 두께(mm)를 쓰고, 없으면 쪽수로 추정한다. 추정값은 0.1mm 단위로 반올림한다. */
+function shelfThickness(frontmatter: Frontmatter): number {
+	if (isThickness(frontmatter.thickness)) return frontmatter.thickness;
+	if (isPageCount(frontmatter.pages)) return Math.round(frontmatter.pages * MM_PER_PAGE * 10) / 10;
+	return DEFAULT_THICKNESS_MM;
+}
+
 /** Obsidian 파일 이름과 링크에서 쓸 수 없는 문자를 공백으로 바꾸고 공백을 하나로 줄인다. */
 function toFileName(text: string): string {
 	return text
@@ -141,12 +167,28 @@ function bookTitle(note: NoteFile): string {
 	return note.path.slice(note.path.lastIndexOf("/") + 1).replace(/\.md$/, "");
 }
 
+/** 앞뒤 공백을 뗀 글자 속성 값. 글자가 아니거나 비어 있으면 undefined를 돌려준다. */
+function textOf(value: unknown): string | undefined {
+	return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
 /** 책 노트 속성을 책장에 놓을 책으로 바꾼다. 손으로 고친 속성도 있어 값의 형식을 다시 확인한다. */
 function shelfBookOf(note: NoteFile): ShelfBook {
-	const book: ShelfBook = { path: note.path, title: bookTitle(note) };
-	const { spine, thickness } = note.frontmatter;
-	if (typeof spine === "string" && spine.trim()) book.spineUrl = spine.trim();
-	if (isThickness(thickness)) book.thickness = thickness;
+	const { spine, author, publisher, cover } = note.frontmatter;
+	const spineUrl = textOf(spine);
+	const book: ShelfBook = {
+		path: note.path,
+		title: bookTitle(note),
+		spine: spineUrl ? { kind: "image", url: spineUrl } : { kind: "synthetic" },
+		thickness: shelfThickness(note.frontmatter),
+	};
+	// 속성 패널에서 목록 대신 글자 하나로 고쳐 적은 저자도 읽는다.
+	const authors = (Array.isArray(author) ? author : [author]).map(textOf).filter((a): a is string => a !== undefined);
+	if (authors.length > 0) book.authors = authors;
+	const publisherText = textOf(publisher);
+	if (publisherText) book.publisher = publisherText;
+	const coverUrl = textOf(cover);
+	if (coverUrl) book.coverUrl = coverUrl;
 	return book;
 }
 
@@ -223,8 +265,7 @@ export class Armarium {
 		if (translators.length > 0) frontmatter.translator = translators;
 		text("publisher", book.publisher);
 		text("published_date", book.publishedDate);
-		// 출처가 0이나 소수를 주거나 직접 입력이 잘못돼도 쪽수는 양의 정수만 남긴다.
-		if (book.pages !== undefined && Number.isInteger(book.pages) && book.pages > 0) frontmatter.pages = book.pages;
+		if (isPageCount(book.pages)) frontmatter.pages = book.pages;
 		if (isbn) frontmatter.isbn = isbn;
 		text("language", book.language);
 		text("original_title", book.originalTitle);

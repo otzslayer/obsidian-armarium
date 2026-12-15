@@ -2,6 +2,7 @@ import { debounce, ItemView, type TAbstractFile, type WorkspaceLeaf } from "obsi
 import { mount, unmount } from "svelte";
 import { type Armarium, isBookNotePath, type Shelf } from "../core/armarium";
 import Bookshelf from "./Bookshelf.svelte";
+import type { CoverColorLoader } from "./cover-color";
 
 export const BOOKSHELF_VIEW_TYPE = "armarium-bookshelf";
 
@@ -16,6 +17,7 @@ export class BookshelfView extends ItemView {
 	constructor(
 		leaf: WorkspaceLeaf,
 		private readonly armarium: Armarium,
+		private readonly loadCoverColor: CoverColorLoader,
 	) {
 		super(leaf);
 		this.icon = "library";
@@ -30,7 +32,7 @@ export class BookshelfView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
-		this.bookshelf = mount(Bookshelf, { target: this.contentEl });
+		this.bookshelf = mount(Bookshelf, { target: this.contentEl, props: { loadCoverColor: this.loadCoverColor } });
 		// 볼트를 불러올 때는 기존 파일마다 create 이벤트가 나므로 레이아웃이 준비된 뒤에 구독한다.
 		this.app.workspace.onLayoutReady(() => {
 			const onChange = (file: TAbstractFile, oldPath?: string) => {

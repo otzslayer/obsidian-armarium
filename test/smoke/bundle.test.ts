@@ -161,7 +161,7 @@ describe("빌드한 플러그인 번들", () => {
 
 		const labels = [...view.contentEl.querySelectorAll("h3")].map((h) => h.firstChild?.textContent?.trim());
 		expect(labels).toEqual(["읽는 중", "읽고 싶음", "다 읽음", "중단"]);
-		expect(view.contentEl.querySelector(".spine")?.textContent).toBe("소년이 온다");
+		expect(view.contentEl.querySelector(".spine-title")?.textContent).toBe("소년이 온다");
 	});
 
 	it("등록 창은 읽고 싶음으로 열리고 읽는 중을 고르면 날짜 입력란이 나타난다", async () => {
