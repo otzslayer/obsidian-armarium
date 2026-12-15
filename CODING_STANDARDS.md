@@ -8,3 +8,11 @@ A rule about books, reading status, dates, ratings or quotes belongs in `src/cor
 
 - Flag a UI or adapter file that restates a domain rule as its own literal, e.g. a form that computes which reading statuses carry `start_date`/`end_date` while `Armarium.registerBook` computes the same thing separately. The two copies drift: one gains a status, the other doesn't.
 - Pure presentation stays in the UI: labels, field order, which inputs are visible.
+
+## Source adapters interpret, the core decides
+
+A metadata source adapter (`src/sources/`) turns one source's response format into `SourceBook`. The core module decides what any source's book must satisfy.
+
+- In the adapter: reading that source's own encoding, e.g. splitting YES24's `goodsSortNm` or role markers in `author`, filtering YES24 products that are not print books.
+- In the core: rules every source must follow, e.g. which category list is allowed, whether a note gets a YES24 attribution, ISBN duplicate checks.
+- Flag a rule that a second source (Google Books, Open Library) would have to copy into its own adapter. That copy is the drift the section above warns about.
