@@ -1,4 +1,10 @@
-import type { BookCandidate, MetadataSourcePort, SourceBook, SourceName } from "../../src/core/metadata-source";
+import type {
+	BookCandidate,
+	DetailOptions,
+	MetadataSourcePort,
+	SourceBook,
+	SourceName,
+} from "../../src/core/metadata-source";
 
 /** 메타데이터 출처 포트의 메모리 가짜 구현. 넣어 둔 책을 제목이나 ISBN으로 찾아 준다. */
 export class MemorySource implements MetadataSourcePort {
@@ -10,6 +16,8 @@ export class MemorySource implements MetadataSourcePort {
 	readonly queries: string[] = [];
 	/** 상세 조회를 요청받은 상품 번호. */
 	readonly detailIds: string[] = [];
+	/** 상세 조회마다 받은 선택 사항. */
+	readonly detailOptions: (DetailOptions | undefined)[] = [];
 	private failure: Error | undefined;
 	private disabled = false;
 
@@ -43,8 +51,9 @@ export class MemorySource implements MetadataSourcePort {
 			}));
 	}
 
-	async detail(sourceId: string): Promise<SourceBook> {
+	async detail(sourceId: string, options?: DetailOptions): Promise<SourceBook> {
 		this.detailIds.push(sourceId);
+		this.detailOptions.push(options);
 		const book = this.books.find((b) => b.sourceId === sourceId);
 		if (!book) throw new Error(`없는 상품: ${sourceId}`);
 		return book;

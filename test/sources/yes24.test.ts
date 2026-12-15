@@ -247,6 +247,16 @@ describe("YES24 상세 조회", () => {
 		expect(book.thickness).toBe(35);
 	});
 
+	it("책등을 확인하지 않게 하면 sideCover 주소를 받지 않고 책등 주소도 남기지 않는다", async () => {
+		const { source, imageUrls } = sourceReturning("detail-sapiens", REAL_SPINE);
+
+		const book = await source.detail("23030284", { spine: false });
+
+		expect(imageUrls).toEqual([]);
+		expect(book.spineUrl).toBeUndefined();
+		expect(book.height).toBe(215);
+	});
+
 	it("length를 책 높이로, height를 두께로 남긴다", async () => {
 		const { source } = sourceReturning("detail-sapiens");
 
