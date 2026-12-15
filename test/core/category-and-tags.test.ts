@@ -276,6 +276,27 @@ describe("카테고리와 태그 다시 만들기", () => {
 		expect(vault.note(PATH)?.frontmatter.tags).toEqual(["to-reread", "clean-code", "hexagonal-architecture"]);
 	});
 
+	it("Claude 응답을 기다리는 사이에 직접 고친 태그와 카테고리를 지우지 않는다", async () => {
+		const { vault, claude, armarium } = await setupNote(
+			{ tags: ["to-reread"] },
+			{ category: "IT 모바일", tags: ["clean-code"] },
+		);
+		claude.onTagging(() =>
+			vault.updateFrontmatter(PATH, (fm) => {
+				fm.category = "인문";
+				fm.tags = ["to-reread", "favorite"];
+			}),
+		);
+
+		const result = await armarium.regenerateCategoryAndTags(PATH);
+
+		expect(vault.note(PATH)?.frontmatter).toMatchObject({
+			category: "인문",
+			tags: ["to-reread", "favorite", "clean-code"],
+		});
+		expect(result).toEqual({ ok: true, category: "인문", addedTags: ["clean-code"] });
+	});
+
 	it("글자 하나로 적은 태그 속성도 지우지 않는다", async () => {
 		const { vault, armarium } = await setupNote({ category: "IT 모바일", tags: "to-reread" }, { tags: ["clean-code"] });
 

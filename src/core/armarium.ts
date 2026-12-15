@@ -1,5 +1,5 @@
-import { errorMessage } from "../error-message";
 import { categoryList } from "./categories";
+import { errorMessage } from "./error-message";
 import { AUTO_TAG_COUNT, type BookSummary, type CategoryAndTags, type ClaudePort } from "./claude-port";
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "./metadata-source";
 import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
@@ -353,14 +353,17 @@ export class Armarium {
 
 		const summary = summaryOf(note);
 		const { category, tags } = await this.makeCategoryAndTags(summary);
-		const existing = textList(note.frontmatter.tags);
-		const addedTags = tags.filter((tag) => !existing.includes(tag));
-
-		const changes: Frontmatter = {};
-		if (category && category !== summary.category) changes.category = category;
-		if (addedTags.length > 0) changes.tags = [...existing, ...addedTags];
-		if (Object.keys(changes).length > 0) await this.deps.vault.updateFrontmatter(path, changes);
-		return { ok: true, category, addedTags };
+		// Claude를 기다리는 사이에 사용자가 노트를 고쳤을 수 있어 지금 속성을 다시 보고 합친다.
+		let result: RegenerateResult = { ok: true, category, addedTags: [] };
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			const current = textOf(frontmatter.category);
+			if (!current && category) frontmatter.category = category;
+			const existing = textList(frontmatter.tags);
+			const addedTags = tags.filter((tag) => !existing.includes(tag));
+			if (addedTags.length > 0) frontmatter.tags = [...existing, ...addedTags];
+			result = { ok: true, category: current ?? category, addedTags };
+		});
+		return result;
 	}
 
 	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */

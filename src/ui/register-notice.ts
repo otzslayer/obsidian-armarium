@@ -1,6 +1,6 @@
 import { Notice } from "obsidian";
 import type { RegenerateResult, RegisterResult } from "../core/armarium";
-import { errorMessage } from "../error-message";
+import { errorMessage } from "../core/error-message";
 
 /** 등록 명령을 실행하고 결과를 알림으로 보여 준다. 등록했으면 true를 돌려준다. */
 export async function registerWithNotice(register: () => Promise<RegisterResult>): Promise<boolean> {
