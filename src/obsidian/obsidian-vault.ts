@@ -1,4 +1,4 @@
-import { type App, getFrontMatterInfo, normalizePath, parseYaml, stringifyYaml } from "obsidian";
+import { type App, getAllTags, getFrontMatterInfo, normalizePath, parseYaml, stringifyYaml } from "obsidian";
 import type { Frontmatter, NoteFile, VaultPort } from "../core/vault-port";
 
 /** 볼트 포트의 Obsidian 구현. 테스트하지 않으므로 Obsidian API를 그대로 부르는 일만 한다. */
@@ -40,5 +40,20 @@ export class ObsidianVault implements VaultPort {
 			await this.app.vault.createFolder(folder);
 		}
 		await this.app.vault.create(target, `---\n${stringifyYaml(frontmatter)}---\n\n${body}`);
+	}
+
+	async updateFrontmatter(path: string, update: (frontmatter: Frontmatter) => void): Promise<void> {
+		const file = this.app.vault.getFileByPath(normalizePath(path));
+		if (!file) throw new Error(`책 노트를 찾지 못했습니다: ${path}`);
+		await this.app.fileManager.processFrontMatter(file, update);
+	}
+
+	async listTags(): Promise<string[]> {
+		const tags = new Set<string>();
+		for (const file of this.app.vault.getMarkdownFiles()) {
+			const cache = this.app.metadataCache.getFileCache(file);
+			for (const tag of (cache && getAllTags(cache)) ?? []) tags.add(tag.replace(/^#/, ""));
+		}
+		return [...tags].sort();
 	}
 }

@@ -1,15 +1,17 @@
 import { Notice, Plugin } from "obsidian";
-import { Armarium } from "./core/armarium";
+import { AnthropicClaude } from "./claude/anthropic-claude";
+import { Armarium, isBookNotePath } from "./core/armarium";
 import { localToday } from "./local-date";
-import { obsidianHttp, obsidianHttpBytes } from "./obsidian/obsidian-http";
+import { obsidianHttp, obsidianHttpBytes, obsidianHttpPost } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
-import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
+import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_CLAUDE_MODEL, DEFAULT_SETTINGS } from "./settings";
 import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
 import { RegisterBookModal } from "./ui/register-book-modal";
+import { regenerateWithNotice } from "./ui/register-notice";
 import { SearchBookModal } from "./ui/search-book-modal";
 
 export default class ArmariumPlugin extends Plugin {
@@ -26,6 +28,12 @@ export default class ArmariumPlugin extends Plugin {
 				new GoogleBooksSource(obsidianHttp, () => this.secret(this.settings.googleBooksSecretName) ?? ""),
 				new OpenLibrarySource(obsidianHttp),
 			],
+			claude: new AnthropicClaude(
+				obsidianHttpPost,
+				() => this.secret(this.settings.claudeSecretName) ?? "",
+				() => this.settings.claudeModel || DEFAULT_CLAUDE_MODEL,
+			),
+			categories: () => this.settings.categories,
 			today: () => localToday(),
 		});
 
@@ -48,6 +56,16 @@ export default class ArmariumPlugin extends Plugin {
 			id: "register-book-manually",
 			name: "책 직접 등록",
 			callback: () => new RegisterBookModal(this.app, armarium).open(),
+		});
+		this.addCommand({
+			id: "regenerate-category-and-tags",
+			name: "카테고리와 태그 다시 만들기",
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || !isBookNotePath(file.path)) return false;
+				if (!checking) void regenerateWithNotice(() => armarium.regenerateCategoryAndTags(file.path));
+				return true;
+			},
 		});
 		this.addCommand({
 			id: "open-bookshelf",

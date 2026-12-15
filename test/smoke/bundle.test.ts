@@ -142,10 +142,11 @@ describe("빌드한 플러그인 번들", () => {
 		await new Plugin(fakeApp).onload();
 	});
 
-	it("책 검색, 책 직접 등록, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
+	it("책 검색, 책 직접 등록, 카테고리와 태그 다시 만들기, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "search-and-register-book", name: "책 검색해서 등록" },
 			{ id: "register-book-manually", name: "책 직접 등록" },
+			{ id: "regenerate-category-and-tags", name: "카테고리와 태그 다시 만들기" },
 			{ id: "open-bookshelf", name: "책장 열기" },
 		]);
 		expect(ribbonTitles).toEqual(["책장 열기"]);
