@@ -153,6 +153,22 @@ function nonEmpty(value: string | null | undefined): string | undefined {
 	return text || undefined;
 }
 
+/**
+ * 출처 표기에 붙일 상품 상세 링크. 링크는 책 노트 Markdown에 그대로 들어가므로
+ * yes24.com의 https 주소이고 Markdown 링크를 끊는 글자가 없을 때만 응답 값을 쓰고, 아니면 상품 번호로 만든다.
+ */
+function productLink(item: Yes24DetailItem): string {
+	const fallback = `https://www.yes24.com/product/goods/${Number(item.itemId)}`;
+	const link = (item.link ?? "").trim();
+	try {
+		const url = new URL(link);
+		const yes24 = url.hostname === "yes24.com" || url.hostname.endsWith(".yes24.com");
+		return url.protocol === "https:" && yes24 && !/[\s()<>[\]]/.test(link) ? link : fallback;
+	} catch {
+		return fallback;
+	}
+}
+
 function sourceBookOf(item: Yes24DetailItem): SourceBook {
 	const { authors, translators } = parseContributors(item.author);
 	const { category, language } = classify(item.goodsSortNm);
@@ -175,7 +191,7 @@ function sourceBookOf(item: Yes24DetailItem): SourceBook {
 		publisher: nonEmpty(item.publisher) ?? "",
 		publishedDate: toDate(item.publishDate),
 		language,
-		link: nonEmpty(item.link) ?? `https://www.yes24.com/product/goods/${item.itemId}`,
+		link: productLink(item),
 		// 값이 없는 선택 필드는 키를 만들지 않는다.
 		...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
 	};

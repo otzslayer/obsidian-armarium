@@ -131,10 +131,12 @@ export class Armarium {
 	/** 검색 결과에서 고른 판본을 상세 조회해 책 노트로 만든다. */
 	async registerFromSource(sourceId: string, reading: ReadingInput): Promise<RegisterResult> {
 		const book = await this.deps.source.detail(sourceId);
+		// YES24 응답을 쓴 책 노트에만 YES24 상품 번호와 출처 표기를 남긴다(ADR-0001).
+		const fromYes24 = book.source === "yes24";
 		return this.createBookNote(
-			{ ...book, yes24Id: book.source === "yes24" ? book.sourceId : undefined },
+			{ ...book, yes24Id: fromYes24 ? book.sourceId : undefined },
 			reading,
-			`${QUOTE_SECTION}\n${yes24Attribution(book.link)}`,
+			fromYes24 ? `${QUOTE_SECTION}\n${yes24Attribution(book.link)}` : QUOTE_SECTION,
 		);
 	}
 

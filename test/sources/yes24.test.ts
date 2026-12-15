@@ -54,6 +54,14 @@ describe("YES24 검색", () => {
 		expect(requests[0].headers["X-Api-Key"]).toBe("test-key");
 	});
 
+	it("ISBN으로 검색하면 그 판본 하나를 돌려준다", async () => {
+		const { source } = sourceReturning("search-isbn");
+
+		const results = await source.search("9788936434120");
+
+		expect(results.map((r) => [r.sourceId, r.title])).toEqual([["13137546", "소년이 온다"]]);
+	});
+
 	it("국내도서와 외국도서만 남기고 eBook과 음반은 뺀다", async () => {
 		const { source } = sourceReturning("search-clean-code");
 
@@ -180,6 +188,20 @@ describe("YES24 상세 조회", () => {
 
 		expect(book.language).toBe(language);
 		expect(book.category).toBeUndefined();
+	});
+
+	it.each([
+		"https://evil.example/x",
+		"https://www.yes24.com/product/goods/1) [x](https://evil.example",
+		"javascript:alert(1)",
+	])("상품 링크 %j는 상품 번호로 만든 주소로 바꾼다", async (link) => {
+		const sapiens = fixture("detail-sapiens") as { status: number; json: { data: { items: { link: string }[] } } };
+		sapiens.json.data.items[0].link = link;
+		const { http } = fakeHttp(() => sapiens);
+
+		const book = await new Yes24Source(http, () => "test-key").detail("23030284");
+
+		expect(book.link).toBe("https://www.yes24.com/product/goods/23030284");
 	});
 
 	it("상세 조회 결과가 없으면 오류로 알린다", async () => {

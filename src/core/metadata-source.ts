@@ -26,7 +26,7 @@ export interface SourceBook {
 	toc?: string;
 	/** ISO 639-1 언어 코드. */
 	language?: string;
-	/** 카테고리 목록에 있는 값을 출처가 줄 때만 채운다(ADR-0002). */
+	/** 출처의 분류가 카테고리 목록과 같은 이름 체계일 때만 채운다. YES24는 국내도서만 해당한다(ADR-0002). */
 	category?: string;
 	coverUrl?: string;
 	/** 출처의 상품 상세 페이지. 출처 표기의 링크로 쓴다. */
