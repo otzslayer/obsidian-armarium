@@ -31,10 +31,10 @@ describe("선반 목록 계산", () => {
 		const shelves = await armarium.listShelves();
 
 		expect(shelves).toEqual([
-			{ status: "reading", books: [] },
-			{ status: "want-to-read", books: [] },
-			{ status: "finished", books: [] },
-			{ status: "abandoned", books: [] },
+			{ basis: "status", status: "reading", books: [] },
+			{ basis: "status", status: "want-to-read", books: [] },
+			{ basis: "status", status: "finished", books: [] },
+			{ basis: "status", status: "abandoned", books: [] },
 		]);
 	});
 

@@ -25,16 +25,12 @@ export const SHELF_BASIS_LABELS: Record<ShelfBasis, string> = {
 
 /** 선반 위에 보이는 이름. 이름 없는 카테고리 선반은 미분류, 이름 없는 태그 선반은 태그 없음이다. */
 export function shelfLabel(shelf: Shelf): string {
-	if ("status" in shelf) return STATUS_LABELS[shelf.status];
-	if ("category" in shelf) return shelf.category ?? "미분류";
-	return shelf.tag === null ? "태그 없음" : `#${shelf.tag}`;
-}
-
-/**
- * 선반을 구분하는 키. 이름 앞에 기준을 붙여, 이름이 "미분류"인 카테고리 선반과 이름 없는 미분류 선반이 겹치지 않는다.
- */
-export function shelfKey(shelf: Shelf): string {
-	if ("status" in shelf) return `status:${shelf.status}`;
-	if ("category" in shelf) return shelf.category === null ? "uncategorized" : `category:${shelf.category}`;
-	return shelf.tag === null ? "untagged" : `tag:${shelf.tag}`;
+	switch (shelf.basis) {
+		case "status":
+			return STATUS_LABELS[shelf.status];
+		case "category":
+			return shelf.category ?? "미분류";
+		case "tag":
+			return shelf.tag === null ? "태그 없음" : `#${shelf.tag}`;
+	}
 }

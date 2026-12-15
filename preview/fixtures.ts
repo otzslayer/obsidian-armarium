@@ -34,6 +34,7 @@ const book = (title: string): ShelfBook => ({
 });
 /** 선반에 놓은 책의 독서 상태를 그 선반의 상태로 맞춘다. */
 const onShelf = (status: ReadingStatus, books: ShelfBook[]): StatusShelf => ({
+	basis: "status",
 	status,
 	books: books.map((b) => ({ ...b, status })),
 });
@@ -131,16 +132,16 @@ const GUNS: ShelfBook = {
 
 /** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 시험이 확인하므로 손으로 맞춰 둔다. */
 export const PREVIEW_CATEGORY_SHELVES: CategoryShelf[] = [
-	{ category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
-	{ category: "역사", books: [SAPIENS, GUNS] },
-	{ category: null, books: [BOY, LITTLE_PRINCE] },
+	{ basis: "category", category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
+	{ basis: "category", category: "역사", books: [SAPIENS, GUNS] },
+	{ basis: "category", category: null, books: [BOY, LITTLE_PRINCE] },
 ];
 
 /** 태그 기준 책장. 태그가 여러 개인 책은 선반마다 놓여 같은 경로가 여러 번 나온다. ?pull=사피엔스로 한 권만 꺼내지는지 본다. */
 export const PREVIEW_TAG_SHELVES: TagShelf[] = [
-	{ tag: "anthropology", books: [SAPIENS] },
-	{ tag: "geography", books: [GUNS] },
-	{ tag: "human-evolution", books: [SAPIENS] },
-	{ tag: "world-history", books: [SAPIENS, GUNS] },
-	{ tag: null, books: [BOY, LITTLE_PRINCE, SOCIOLOGY] },
+	{ basis: "tag", tag: "anthropology", books: [SAPIENS] },
+	{ basis: "tag", tag: "geography", books: [GUNS] },
+	{ basis: "tag", tag: "human-evolution", books: [SAPIENS] },
+	{ basis: "tag", tag: "world-history", books: [SAPIENS, GUNS] },
+	{ basis: "tag", tag: null, books: [BOY, LITTLE_PRINCE, SOCIOLOGY] },
 ];

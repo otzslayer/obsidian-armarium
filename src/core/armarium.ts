@@ -200,19 +200,23 @@ export function isShelfBasis(value: unknown): value is ShelfBasis {
 	return (SHELF_BASES as unknown[]).includes(value);
 }
 
+/** 선반은 basis로 어느 기준의 선반인지 가린다. */
 export interface StatusShelf {
+	basis: "status";
 	status: ReadingStatus;
 	books: ShelfBook[];
 }
 
 /** 카테고리 선반. category가 null이면 카테고리가 빈 책을 모은 미분류 선반이다. */
 export interface CategoryShelf {
+	basis: "category";
 	category: string | null;
 	books: ShelfBook[];
 }
 
 /** 태그 선반. tag가 null이면 태그가 하나도 없는 책을 모은 선반이다. */
 export interface TagShelf {
+	basis: "tag";
 	tag: string | null;
 	books: ShelfBook[];
 }
@@ -789,12 +793,13 @@ export class Armarium {
 			const byName = booksByName(books, (book) => (book.category ? [book.category] : []));
 			// 설정의 카테고리 목록 순서를 따르고, 목록에 없는 카테고리는 그 뒤에 놓는다.
 			return shelfNames(byName, categoryList(this.deps.categories())).map((category) => ({
+				basis: "category" as const,
 				category,
 				books: byName.get(category) ?? [],
 			}));
 		}
 		const byName = booksByName(books, (book) => book.tags ?? []);
-		return shelfNames(byName, []).map((tag) => ({ tag, books: byName.get(tag) ?? [] }));
+		return shelfNames(byName, []).map((tag) => ({ basis: "tag" as const, tag, books: byName.get(tag) ?? [] }));
 	}
 
 	private statusShelves(notes: NoteFile[]): StatusShelf[] {
@@ -808,7 +813,7 @@ export class Armarium {
 				}))
 				// 날짜가 같으면 볼트 파일 순서에 따라 순서가 바뀌지 않도록 제목순으로 놓는다.
 				.sort((a, b) => compareRecentFirst(a.date, b.date) || a.book.title.localeCompare(b.book.title, "ko"));
-			return { status, books: books.map(({ book }) => book) };
+			return { basis: "status", status, books: books.map(({ book }) => book) };
 		});
 	}
 

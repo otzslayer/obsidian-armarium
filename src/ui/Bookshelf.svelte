@@ -9,7 +9,7 @@
 		SHELVES_MIN_WIDTH_PX,
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
-	import { SHELF_BASIS_LABELS, shelfKey, shelfLabel } from "./status-labels";
+	import { SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
 	import { BOOK_BOX, DEFAULT_SPINE_COLOR, type Rgb, spineLayout, spineWidthPx, textColorOn } from "./synthetic-spine";
 
 	interface Props {
@@ -59,6 +59,20 @@
 	let failedSpines = $state<Record<string, true>>({});
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
 	let coverColors = $state<Record<string, Rgb | null>>({});
+
+	/**
+	 * 선반을 구분하는 키. 이름 앞에 기준을 붙여, 이름이 "미분류"인 카테고리 선반과 이름 없는 미분류 선반이 겹치지 않는다.
+	 */
+	function shelfKey(shelf: Shelf): string {
+		switch (shelf.basis) {
+			case "status":
+				return `status:${shelf.status}`;
+			case "category":
+				return shelf.category === null ? "uncategorized" : `category:${shelf.category}`;
+			case "tag":
+				return shelf.tag === null ? "untagged" : `tag:${shelf.tag}`;
+		}
+	}
 
 	/** 책등 이미지가 없거나 불러오지 못한 책은 합성 책등을 그린다. */
 	function isSynthetic(book: ShelfBook): boolean {
