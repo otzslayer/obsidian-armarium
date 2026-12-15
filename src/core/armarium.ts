@@ -181,6 +181,8 @@ export interface ShelfBook {
 	spine: SpineChoice;
 	/** 책 두께(mm). 책 노트에 두께가 없으면 쪽수로 추정한 값이다. */
 	thickness: number;
+	/** 책 높이(mm). 아직 책 노트에서 읽지 않아 늘 비어 있고, 책장은 보통 책 높이로 그린다. */
+	height?: number;
 	/** 평점. 비어 있거나 규칙에 맞지 않으면 속성을 두지 않는다. */
 	rating?: number;
 	review?: string;

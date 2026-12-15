@@ -1,4 +1,4 @@
-// 응답 형식과 시험 자료를 다시 받는 요청: docs/research/2026-12-15-google-books-open-library.md
+// 응답 형식과 테스트 자료를 다시 받는 요청: docs/research/2026-12-15-google-books-open-library.md
 import type { BookCandidate, MetadataSourcePort, SourceBook } from "../core/metadata-source";
 import type { HttpGet } from "./http";
 

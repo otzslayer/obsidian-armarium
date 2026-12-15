@@ -4,7 +4,7 @@
   - `manifest.json`의 버전과 같은 이름의 태그(예: `0.1.0`)를 push하면 CI가 `main.js`, `manifest.json`을 첨부한 릴리스를 만듦
 - [x] 실제 Claude Messages API 응답을 `test/fixtures/claude/`에 저장하고 `test/claude/anthropic-claude.test.ts`가 그 파일을 읽게 하기
   - 카테고리 응답과 태그 응답을 하나씩 저장함. 키나 계정 정보가 응답에 없는지 확인하고 넣음
-  - 지금 어댑터 시험은 손으로 만든 응답을 써서 응답 모양이나 `anthropic-version` 헤더가 틀려도 통과함
+  - 지금 어댑터 테스트는 손으로 만든 응답을 써서 응답 모양이나 `anthropic-version` 헤더가 틀려도 통과함
   - #8을 개발용 볼트에서 확인할 때 응답을 남기지 못해 따로 남김
   - 어댑터가 만든 요청 그대로 `claude-haiku-5-5`에 보내 두 번 모두 200, `end_turn`을 받음 (2026-12-15). `anthropic-version: 2026-10-21`과 `output_config.format`을 실제 API가 받아들임
   - 응답 본문만 저장했고 키, 조직 ID, 계정 정보는 없음. 생각 블록 없이 텍스트 블록 하나만 옴
@@ -20,9 +20,9 @@
 - [x] 남은 규칙 리터럴과 알림 처리를 핵심 모듈 값과 `runWithNotice`로 맞추기
   - 현재 쪽수 문구의 "1 이상"과 다른 폼의 `min=` 리터럴이 아직 `PAGE`를 쓰지 않음
   - `reading-notice.ts`의 try/catch 두 곳이 `runWithNotice`와 같은 꼴임
-- [x] 책 삭제 주석과 시험 이름에 남은 "휴지통" 표현 고치기
+- [x] 책 삭제 주석과 테스트 이름에 남은 "휴지통" 표현 고치기
   - 삭제는 Obsidian의 "삭제한 파일" 설정을 따름 (#13 댓글)
-  - `Armarium.deleteBook`과 `VaultPort.trashNote`의 주석, 삭제 시험 이름에 남아 있음
+  - `Armarium.deleteBook`과 `VaultPort.trashNote`의 주석, 삭제 테스트 이름에 남아 있음
 - [x] 좁은 화면에서 상세 패널의 리뷰와 인용문 초안이 사라지는 문제 살피기
   - 독서 상태를 바꿔 책이 다른 선반으로 옮겨 가거나 화면이 640px 경계를 넘으면 패널을 다시 그림 (#14)
   - 641~673px에서는 패널 바깥 폭 때문에 선반 영역이 360px보다 조금 좁아짐

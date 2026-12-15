@@ -18,7 +18,7 @@ const loadCoverColor = coverColorLoader(async (url) => {
 	const response = await fetch(url);
 	return { status: response.status, bytes: await response.arrayBuffer() };
 });
-/** 명령을 쓴 뒤의 독서 상태. 날짜 규칙은 핵심 모듈 시험이 확인하므로 미리보기는 책을 선반 사이로 옮기기만 한다. */
+/** 명령을 쓴 뒤의 독서 상태. 날짜 규칙은 핵심 모듈 테스트가 확인하므로 미리보기는 책을 선반 사이로 옮기기만 한다. */
 const ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
 	"start-reading": "reading",
 	finish: "finished",
@@ -57,7 +57,7 @@ const bookshelf = mount(Bookshelf, {
 			}, REFRESH_DELAY_MS);
 			return true;
 		},
-		// 평점, 리뷰, 인용문 규칙은 핵심 모듈 시험이 확인하므로 미리보기는 꺼낸 책 값만 바꾼다.
+		// 평점, 리뷰, 인용문 규칙은 핵심 모듈 테스트가 확인하므로 미리보기는 꺼낸 책 값만 바꾼다.
 		onSaveRating: async (path: string, rating: number | undefined) => updateBook(path, (b) => ({ ...b, rating })),
 		onSaveReview: async (path: string, review: string) =>
 			updateBook(path, (b) => ({ ...b, review: review.trim() || undefined })),

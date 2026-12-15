@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { OpenLibrarySource } from "../../src/sources/open-library";
 import type { HttpGet } from "../../src/sources/http";
 
-// 스펙 #1의 시험 경계 2: 실제로 받아 저장한 Open Library 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
+// 스펙 #1의 테스트 경계 2: 실제로 받아 저장한 Open Library 응답을 넣고 책 정보로 바뀐 결과를 확인한다.
 const FIXTURES = join(__dirname, "../fixtures/open-library");
 
 function fixture(name: string): { status: number; json: unknown } {

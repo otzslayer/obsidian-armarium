@@ -1,6 +1,6 @@
 import type { CategoryShelf, ReadingStatus, ShelfBook, StatusShelf, TagShelf } from "../src/core/armarium";
 
-// 선반 계산은 핵심 모듈 시험이 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
+// 선반 계산은 핵심 모듈 테스트가 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
 const WANT_TO_READ_TITLES = [
 	"작별하지 않는다",
 	"불편한 편의점",
@@ -46,6 +46,8 @@ const SPINE_BOOKS: ShelfBook[] = [
 		...book("사피엔스"),
 		...image("https://image.yes24.com/goods/23030284/SIDE/L"),
 		thickness: 35,
+		// 책 높이(mm)는 test/fixtures/yes24의 상세 응답 length 값이다.
+		height: 215,
 		progress: 0.4,
 		// 상세 패널에 보일 값을 모두 채운 책. 미리보기를 열면 이 책을 꺼낸다.
 		authors: ["유발 하라리"],
@@ -60,7 +62,13 @@ const SPINE_BOOKS: ShelfBook[] = [
 			{ startDate: "2026-11-01" },
 		],
 	},
-	{ ...book("소년이 온다"), ...image("https://image.yes24.com/goods/13137546/SIDE/L"), thickness: 20, progress: 1 },
+	{
+		...book("소년이 온다"),
+		...image("https://image.yes24.com/goods/13137546/SIDE/L"),
+		thickness: 20,
+		height: 224,
+		progress: 1,
+	},
 	{
 		...book("불러오지 못한 책등"),
 		...image("https://invalid.example/side.jpg"),
@@ -76,6 +84,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		...book("어린 왕자"),
 		authors: ["생텍쥐페리"],
 		coverUrl: "https://image.yes24.com/goods/1457563/L",
+		height: 215,
 		progress: 0.15,
 	},
 	{
@@ -83,18 +92,21 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		authors: ["앤서니 기든스", "필립 서튼"],
 		coverUrl: "https://image.yes24.com/goods/58666318/L",
 		thickness: 60,
+		height: 244,
 	},
 	{
 		...book("Norwegian Wood"),
 		authors: ["Lars Mytting"],
 		coverUrl: "https://image.yes24.com/goods/191884785/L",
 		thickness: 15.4,
+		height: 236,
 	},
 	{
 		...book("Get Your Hands Dirty on Clean Architecture"),
 		authors: ["Tom Hombergs"],
 		coverUrl: "https://image.yes24.com/goods/120413897/L",
 		thickness: 9,
+		height: 235,
 		progress: 0.7,
 	},
 	{ ...book("표지 없는 책"), authors: ["저자 미상"], thickness: 30 },
@@ -130,7 +142,7 @@ const GUNS: ShelfBook = {
 	tags: ["world-history", "geography"],
 };
 
-/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 시험이 확인하므로 손으로 맞춰 둔다. */
+/** 카테고리 기준 책장. 선반 순서와 책 순서는 핵심 모듈 테스트가 확인하므로 손으로 맞춰 둔다. */
 export const PREVIEW_CATEGORY_SHELVES: CategoryShelf[] = [
 	{ basis: "category", category: "사회 정치", books: [{ ...SOCIOLOGY, category: "사회 정치" }] },
 	{ basis: "category", category: "역사", books: [SAPIENS, GUNS] },

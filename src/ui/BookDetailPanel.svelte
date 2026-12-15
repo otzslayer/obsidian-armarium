@@ -28,7 +28,7 @@
 	import ReviewEditor from "./ReviewEditor.svelte";
 	import type { DetailPlacement } from "./bookshelf-layout";
 	import type { DetailDrafts } from "./detail-drafts";
-	import { READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
+	import { progressLabel, READING_ACTION_LABELS, STATUS_LABELS } from "./status-labels";
 	import { whileBusy } from "./while-busy";
 
 	interface Props extends BookDetailActions {
@@ -119,6 +119,14 @@
 		{/if}
 		<dt>독서 상태</dt>
 		<dd>{STATUS_LABELS[book.status]}</dd>
+		<!-- 책장은 책등과 표지를 가리지 않도록 진행률을 그리지 않고 상세 패널에서만 보여 준다. -->
+		{#if book.progress !== undefined}
+			<dt>진행률</dt>
+			<dd class="armarium-book-detail-progress">
+				<progress max="1" value={book.progress}></progress>
+				<span>{progressLabel(book.progress)}</span>
+			</dd>
+		{/if}
 		{#if book.readings.length > 0}
 			<dt>독서 기록</dt>
 			<dd>
@@ -200,6 +208,19 @@
 	}
 	dd {
 		margin: 0;
+	}
+	.armarium-book-detail-progress {
+		display: flex;
+		align-items: center;
+		gap: var(--size-4-2);
+	}
+	.armarium-book-detail-progress progress {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.armarium-book-detail-progress span {
+		flex: none;
+		color: var(--text-muted);
 	}
 	.armarium-book-detail-tags {
 		display: flex;

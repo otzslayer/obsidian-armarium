@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 // 빌드한 main.js를 Obsidian 없이 불러와 명령 등록, 등록 창 마운트, 책장 화면 마운트만 확인한다.
-// 화면 모양은 시험하지 않는다(스펙 #1: Svelte 화면은 눈으로 확인). jsdom을 쓰는 이유는
+// 화면 모양은 테스트하지 않는다(스펙 #1: Svelte 화면은 눈으로 확인). jsdom을 쓰는 이유는
 // happy-dom이 <option>의 :checked를 지원하지 않아 Svelte의 select 바인딩이 동작하지 않기 때문이다.
 const BUNDLE = join(__dirname, "../../main.js");
 
@@ -88,7 +88,7 @@ const fakeObsidian = {
 	Setting: class {},
 	SecretComponent: class {},
 	requestUrl: async () => {
-		throw new Error("스모크 시험은 네트워크를 쓰지 않습니다.");
+		throw new Error("스모크 테스트는 네트워크를 쓰지 않습니다.");
 	},
 	Modal: FakeModal,
 	ItemView: FakeItemView,
@@ -174,7 +174,7 @@ describe("빌드한 플러그인 번들", () => {
 		const labels = [...view.contentEl.querySelectorAll("h3")].map((h) => h.firstChild?.textContent?.trim());
 		expect(labels).toEqual(["읽는 중", "읽고 싶음", "다 읽음", "중단"]);
 		expect(view.contentEl.querySelector(".spine-title")?.textContent).toBe("소년이 온다");
-		// 책장의 선반 기준 선택 상자가 다음 시험의 등록 창 선택 상자보다 먼저 잡히지 않도록 책장을 닫는다.
+		// 책장의 선반 기준 선택 상자가 다음 테스트의 등록 창 선택 상자보다 먼저 잡히지 않도록 책장을 닫는다.
 		await view.onClose();
 	});
 

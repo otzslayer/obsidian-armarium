@@ -16,6 +16,11 @@ export const READING_ACTION_LABELS: Record<ReadingAction, string> = {
 	"start-rereading": "다시 읽기 시작",
 };
 
+/** 읽는 중인 책의 진행률(0~1)을 "40% 읽음"처럼 쓴다. 상세 패널과 책 버튼 이름이 같이 쓴다. */
+export function progressLabel(progress: number): string {
+	return `${Math.round(progress * 100)}% 읽음`;
+}
+
 /** 책장의 선반 기준 선택지 이름. 키 순서가 선택지 순서다. */
 export const SHELF_BASIS_LABELS: Record<ShelfBasis, string> = {
 	status: "독서 상태",
