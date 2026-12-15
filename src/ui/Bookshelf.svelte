@@ -81,6 +81,15 @@
 								{/if}
 							</div>
 						{/if}
+						{#if book.progress !== undefined}
+							<div
+								class="face reading-progress"
+								style={`--progress: ${book.progress * 100}%`}
+								title={`${Math.round(book.progress * 100)}% 읽음`}
+							>
+								<div class="reading-progress-fill"></div>
+							</div>
+						{/if}
 						<div class="face fore-edge"></div>
 						<div class="face front-cover"></div>
 						<div class="face back-cover"></div>
@@ -191,6 +200,20 @@
 	/* 저자는 제목이 쓰고 남은 자리를 쓴다. */
 	.spine-author {
 		font-size: max(var(--min-font), calc(1em - 2px));
+	}
+	/* 얇은 책에서도 보이도록 책등 왼쪽 가장자리에 세로로 놓고 아래에서부터 채운다. 책등보다 1px 앞에 띄워 가려지지 않게 한다. */
+	.reading-progress {
+		width: 4px;
+		height: var(--height);
+		display: flex;
+		align-items: flex-end;
+		background: rgb(0 0 0 / 0.35);
+		transform: translateZ(calc(var(--depth) / 2 + 1px));
+	}
+	.reading-progress-fill {
+		width: 100%;
+		height: var(--progress);
+		background: var(--color-accent);
 	}
 	.fore-edge {
 		transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));

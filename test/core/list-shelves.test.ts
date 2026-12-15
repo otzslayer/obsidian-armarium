@@ -223,3 +223,29 @@ describe("책 노트 경로 판별", () => {
 		expect(isBookNotePath(path)).toBe(expected);
 	});
 });
+
+describe("읽는 중인 책의 진행률", () => {
+	async function progressOf(frontmatter: Frontmatter): Promise<number | undefined> {
+		const vault = new MemoryVault();
+		await vault.createNote("armarium/책.md", { title: "책", ...frontmatter }, "");
+		const shelves = await testArmarium({ vault }).listShelves();
+		return shelves.flatMap((shelf) => shelf.books)[0].progress;
+	}
+
+	it("현재 쪽수를 쪽수로 나눈 값을 돌려준다", async () => {
+		expect(await progressOf({ status: "reading", pages: 200, current_page: 50 })).toBe(0.25);
+	});
+
+	it("손으로 고친 현재 쪽수가 쪽수보다 크면 1로 줄인다", async () => {
+		expect(await progressOf({ status: "reading", pages: 200, current_page: 250 })).toBe(1);
+	});
+
+	it.each([
+		{ status: "reading", pages: 200 },
+		{ status: "reading", current_page: 50 },
+		{ status: "reading", pages: 200, current_page: "50쪽" },
+		{ status: "finished", pages: 200, current_page: 50 },
+	])("쪽수나 현재 쪽수가 없거나 읽는 중이 아니면 진행률이 없다 (%o)", async (frontmatter) => {
+		expect(await progressOf(frontmatter)).toBeUndefined();
+	});
+});
