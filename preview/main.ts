@@ -4,6 +4,7 @@ import {
 	type ReadingAction,
 	type ReadingStatus,
 	type ShelfBasis,
+	type ShelfBook,
 	type StatusShelf,
 } from "../src/core/armarium";
 import Bookshelf from "../src/ui/Bookshelf.svelte";
@@ -59,6 +60,13 @@ const bookshelf = mount(Bookshelf, {
 		onBasisChange: (next: ShelfBasis) => {
 			basis = next;
 			bookshelf.setShelves(shelvesOf(basis), basis);
+		},
+		// 플러그인은 확인 창을 거친 뒤 책 노트를 지운다. 미리보기에는 Obsidian 창이 없어 확인 없이 책장에서 빼기만 한다.
+		onDeleteBook: async (book: ShelfBook) => {
+			setTimeout(() => {
+				shelves = shelves.map((shelf) => ({ ...shelf, books: shelf.books.filter((b) => b.path !== book.path) }));
+				bookshelf.setShelves(shelvesOf(basis), basis);
+			}, REFRESH_DELAY_MS);
 		},
 	},
 });

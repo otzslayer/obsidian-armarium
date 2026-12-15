@@ -11,9 +11,10 @@
 		onOpenNote?: (path: string) => void;
 		/** 선반 기준을 고르면 부른다. 새 기준의 선반은 setShelves로 받는다. */
 		onBasisChange?: (basis: ShelfBasis) => void;
+		onDeleteBook?: (book: ShelfBook) => Promise<void>;
 	}
 
-	let { loadCoverColor, onReadingAction, onOpenNote, onBasisChange }: Props = $props();
+	let { loadCoverColor, onReadingAction, onOpenNote, onBasisChange, onDeleteBook }: Props = $props();
 
 	let shelves = $state<Shelf[]>([]);
 	let basis = $state<ShelfBasis>("status");
@@ -232,10 +233,12 @@
 	</div>
 	{#if pulledBook}
 		{@const path = pulledBook.path}
+		{@const book = pulledBook}
 		<BookDetailPanel
 			book={pulledBook}
 			onReadingAction={onReadingAction && ((action) => onReadingAction(path, action))}
 			onOpenNote={onOpenNote && (() => onOpenNote(path))}
+			onDeleteBook={onDeleteBook && (() => onDeleteBook(book))}
 		/>
 	{/if}
 </div>

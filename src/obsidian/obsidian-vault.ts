@@ -56,4 +56,12 @@ export class ObsidianVault implements VaultPort {
 		}
 		return [...tags].sort();
 	}
+
+	async trashNote(path: string): Promise<void> {
+		const file = this.app.vault.getFileByPath(normalizePath(path));
+		if (!file) throw new Error(`책 노트를 찾지 못했습니다: ${path}`);
+		// 사용자가 설정한 삭제 방식(시스템 휴지통, 볼트의 .trash 폴더)을 따른다.
+		if (!(await this.app.fileManager.trashFile(file)))
+			throw new Error(`책 노트를 휴지통으로 보내지 못했습니다: ${path}`);
+	}
 }

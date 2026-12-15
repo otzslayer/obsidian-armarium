@@ -42,6 +42,14 @@ export class MemoryVault implements VaultPort {
 		return [...new Set([...tags, ...this.otherTags])];
 	}
 
+	/** 휴지통으로 보낸 노트의 경로. 보낸 차례대로 쌓인다. */
+	readonly trashed: string[] = [];
+
+	async trashNote(path: string): Promise<void> {
+		if (!this.notes.delete(path)) throw new Error(`없는 파일: ${path}`);
+		this.trashed.push(path);
+	}
+
 	note(path: string): StoredNote | undefined {
 		return this.notes.get(path);
 	}
