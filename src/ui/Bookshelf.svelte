@@ -260,6 +260,7 @@
 									tabindex="0"
 									aria-pressed={pulled}
 									aria-label={bookLabel(book)}
+									data-tooltip-delay="300"
 									title={book.title}
 									onclick={() => togglePulled(shelf, book)}
 									onkeydown={(event) => onBookKey(event, shelf, book)}
