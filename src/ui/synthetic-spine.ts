@@ -79,6 +79,20 @@ export function spineWidthPx(thicknessMm: number): number {
 	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, Math.round(thicknessMm * PX_PER_MM)));
 }
 
+/**
+ * 실제 책등 이미지의 화면 폭(px). 책 노트의 두께가 책등 이미지 비율과 맞지 않으면 이미지가 가로로 늘어나거나
+ * 눌리므로, 책 높이에 이미지의 가로세로 비율을 곱해 정한다. 이미지를 아직 불러오지 않았으면 두께로 그린다.
+ */
+export function imageSpineWidthPx(
+	heightPx: number,
+	image: { width: number; height: number } | undefined,
+	thicknessMm: number,
+): number {
+	if (!image || image.width <= 0 || image.height <= 0) return spineWidthPx(thicknessMm);
+	const width = Math.round((heightPx * image.width) / image.height);
+	return Math.min(MAX_SPINE_PX, Math.max(MIN_SPINE_PX, width));
+}
+
 /** 문고본보다 작은 그림책이나 화집처럼 큰 책도 선반 높이 안에서 책으로 보이도록 이 범위로 자른다. */
 const MIN_HEIGHT_MM = 150;
 const MAX_HEIGHT_MM = 280;

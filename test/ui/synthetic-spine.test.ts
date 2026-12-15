@@ -3,6 +3,7 @@ import {
 	bookHeightPx,
 	clothColor,
 	coverWidthPx,
+	imageSpineWidthPx,
 	representativeColor,
 	spineLayout,
 	textColorOn,
@@ -109,6 +110,23 @@ describe("책 높이", () => {
 	it("아주 작은 책과 아주 큰 책은 선반 높이 안에 들도록 자른다", () => {
 		expect(bookHeightPx(100)).toBe(150);
 		expect(bookHeightPx(400)).toBe(280);
+	});
+});
+
+describe("책등 이미지 폭", () => {
+	it("책등 이미지 크기를 모르면 책 두께로 그린다", () => {
+		expect(imageSpineWidthPx(225, undefined, 20)).toBe(20);
+	});
+
+	it("책등이 늘어나지 않도록 책 높이에 책등 이미지의 가로세로 비율을 곱한다", () => {
+		// 데미안: 책 노트 두께는 20mm지만 책등 이미지는 19×400이다.
+		expect(imageSpineWidthPx(225, { width: 19, height: 400 }, 20)).toBe(11);
+		expect(imageSpineWidthPx(235, { width: 33, height: 400 }, 35)).toBe(19);
+	});
+
+	it("아주 얇거나 두꺼운 책등은 두께와 같은 범위로 자른다", () => {
+		expect(imageSpineWidthPx(225, { width: 5, height: 400 }, 20)).toBe(10);
+		expect(imageSpineWidthPx(225, { width: 400, height: 400 }, 20)).toBe(150);
 	});
 });
 

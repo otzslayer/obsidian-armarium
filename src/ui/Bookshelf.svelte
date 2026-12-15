@@ -17,6 +17,7 @@
 		bookHeightPx,
 		clothColor,
 		coverWidthPx,
+		imageSpineWidthPx,
 		MAX_BOOK_HEIGHT_PX,
 		PENDING_SPINE_COLOR,
 		type Rgb,
@@ -71,6 +72,8 @@
 	let failedCovers = $state<Record<string, true>>({});
 	/** 불러온 표지 이미지의 원래 크기. 표지 면의 폭을 이미지 비율에 맞춰 표지가 잘리지 않게 한다. */
 	let coverSizes = $state<Record<string, { width: number; height: number }>>({});
+	/** 불러온 책등 이미지의 원래 크기. 책등 폭을 이미지 비율에 맞춰 책등이 늘어나지 않게 한다. */
+	let spineSizes = $state<Record<string, { width: number; height: number }>>({});
 	/** 불러오지 못한 책등 이미지 주소. 네트워크가 없으면 합성 책등으로 대신한다(ADR-0003). */
 	let failedSpines = $state<Record<string, true>>({});
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
@@ -188,8 +191,9 @@
 		const color = spineColor(book);
 		const height = bookHeightPx(book.height);
 		const cover = book.coverUrl && !failedCovers[book.coverUrl] ? coverSizes[book.coverUrl] : undefined;
+		const spine = isSynthetic(book) || book.spine.kind !== "image" ? undefined : spineSizes[book.spine.url];
 		return [
-			`--thickness: ${spineWidthPx(book.thickness)}px`,
+			`--thickness: ${imageSpineWidthPx(height, spine, book.thickness)}px`,
 			`--height: ${height}px`,
 			`--depth: ${coverWidthPx(height, cover)}px`,
 			`--book-color: rgb(${color.r} ${color.g} ${color.b})`,
@@ -328,7 +332,16 @@
 								>
 									{#if book.spine.kind === "image" && !failedSpines[book.spine.url]}
 										{@const url = book.spine.url}
-										<img class="face spine spine-image" src={url} alt="" onerror={() => (failedSpines[url] = true)} />
+										<img
+											class="face spine spine-image"
+											src={url}
+											alt=""
+											onload={(event) => {
+												const image = event.currentTarget as HTMLImageElement;
+												spineSizes[url] = { width: image.naturalWidth, height: image.naturalHeight };
+											}}
+											onerror={() => (failedSpines[url] = true)}
+										/>
 									{:else}
 										{@const layout = spineLayout({
 											title: book.title,
@@ -804,7 +817,7 @@
 	.synthetic-spine::after {
 		bottom: 2px;
 	}
-	/* 실제 책등 이미지는 비율과 관계없이 책 두께와 높이에 맞춰 늘린다. */
+	/* 책등 폭은 이미지 비율로 정하므로 fill은 반올림 차이와 폭 범위로 자른 만큼만 늘린다. */
 	.spine-image {
 		display: block;
 		padding: 0;
