@@ -17,6 +17,7 @@ import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_CLAUDE_MODEL, DEFAUL
 import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
+import { fillBookHeightsWithNotice } from "./ui/book-height-notice";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
 import { CurrentPageModal } from "./ui/current-page-modal";
@@ -85,6 +86,17 @@ export default class ArmariumPlugin extends Plugin {
 				if (!file || !isBookNotePath(file.path)) return false;
 				if (!checking) void regenerateWithNotice(() => armarium.regenerateCategoryAndTags(file.path));
 				return true;
+			},
+		});
+		this.addCommand({
+			id: "fill-book-heights",
+			name: "책 높이 채우기",
+			callback: () => {
+				if (!this.secret(this.settings.yes24SecretName)) {
+					new Notice("책 높이를 받으려면 설정에서 YES24 API 키를 넣어야 합니다.");
+					return;
+				}
+				void fillBookHeightsWithNotice(() => armarium.fillBookHeights());
 			},
 		});
 		const readingCommands: { id: string; action: ReadingAction }[] = [

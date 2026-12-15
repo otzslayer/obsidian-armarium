@@ -247,6 +247,15 @@ describe("YES24 상세 조회", () => {
 		expect(book.thickness).toBe(35);
 	});
 
+	it("length를 책 높이로, height를 두께로 남긴다", async () => {
+		const { source } = sourceReturning("detail-sapiens");
+
+		const book = await source.detail("23030284");
+
+		expect(book.height).toBe(215);
+		expect(book.thickness).toBe(35);
+	});
+
 	it("sideCover 주소가 회색 대체 이미지를 돌려주면 책등 주소를 남기지 않는다", async () => {
 		const { source, imageUrls } = sourceReturning("detail-clean-architecture", PLACEHOLDER_SPINE);
 

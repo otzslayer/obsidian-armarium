@@ -18,6 +18,8 @@ interface VolumeInfo {
 	printedPageCount?: number;
 	language?: string;
 	imageLinks?: { thumbnail?: string; medium?: string };
+	/** 판형 크기. 저장소의 응답 표본은 높이만 "24.00 cm" 꼴로 준다. */
+	dimensions?: { height?: string };
 }
 
 interface Volume {
@@ -58,6 +60,12 @@ function candidateOf({ id, volumeInfo: info }: Volume): BookCandidate {
 	return candidate;
 }
 
+/** "24.00 cm" 꼴의 판형 높이를 mm로 바꾼다. 다른 단위나 형식은 잘못 읽지 않도록 버린다. */
+function heightMm(text: string | undefined): number | undefined {
+	const match = /^(\d+(?:\.\d+)?) cm$/.exec(text?.trim() ?? "");
+	return match ? Math.round(Number(match[1]) * 10) : undefined;
+}
+
 function sourceBookOf({ id, volumeInfo: info }: Volume): SourceBook {
 	const isbn = (type: string) => info.industryIdentifiers?.find((i) => i.type === type)?.identifier;
 	// pageCount는 전자책 기준일 수 있어 인쇄본 쪽수를 먼저 쓴다.
@@ -75,6 +83,7 @@ function sourceBookOf({ id, volumeInfo: info }: Volume): SourceBook {
 		language: info.language,
 		description: toPlainText(info.description),
 		coverUrl: coverOf(info.imageLinks?.medium ?? info.imageLinks?.thumbnail),
+		height: heightMm(info.dimensions?.height),
 		link: `https://books.google.com/books?id=${encodeURIComponent(id)}`,
 	};
 }

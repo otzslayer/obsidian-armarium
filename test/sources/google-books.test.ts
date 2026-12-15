@@ -132,4 +132,24 @@ describe("Google Books 상세 조회", () => {
 		expect(book.coverUrl).toBeUndefined();
 		expect(book).toMatchObject({ language: "de", pages: 397, isbn: "9783791535548", publishedDate: "1995" });
 	});
+
+	it.each([
+		["detail-pragmatic", "5wBQEp6ruIAC", 240],
+		["detail-hobbit-de", "liRYAwAACAAJ", 200],
+	])("%s의 판형 높이(cm)를 책 높이(mm)로 바꾼다", async (name, id, height) => {
+		const { source } = sourceReturning(name);
+
+		expect((await source.detail(id)).height).toBe(height);
+	});
+
+	it.each([["9.45 in"], ["24 cm wide"], [""]])("판형 높이가 %j이면 책 높이를 비워 둔다", async (text) => {
+		const json = fixture("detail-pragmatic").json as { volumeInfo: { dimensions?: { height?: string } } };
+		json.volumeInfo.dimensions = { height: text };
+		const source = new GoogleBooksSource(
+			async () => ({ status: 200, json }),
+			() => "test-key",
+		);
+
+		expect((await source.detail("5wBQEp6ruIAC")).height).toBeUndefined();
+	});
 });

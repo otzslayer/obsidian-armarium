@@ -53,6 +53,7 @@ type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "pub
 			| "coverUrl"
 			| "spineUrl"
 			| "thickness"
+			| "height"
 		>
 	> & { yes24Id?: string };
 
@@ -151,6 +152,17 @@ export type SpineChoice = { kind: "image"; url: string } | { kind: "synthetic" }
 export type RegenerateResult =
 	{ ok: true; category?: string; addedTags: string[] } | { ok: false; reason: "not-book-note" };
 
+/**
+ * 책 높이 채우기의 결과. filled는 높이를 채운 책, noHeight는 YES24도 높이를 모르는 책, failed는 상세 조회가
+ * 실패한 책의 수다. firstError는 실패한 책이 있을 때 처음 받은 오류 문구다.
+ */
+export interface FillBookHeightsResult {
+	filled: number;
+	noHeight: number;
+	failed: number;
+	firstError?: string;
+}
+
 /** 독서 기록 한 회차. 모르는 날짜는 속성을 두지 않는다. */
 export interface ReadingRecord {
 	startDate?: string;
@@ -181,7 +193,7 @@ export interface ShelfBook {
 	spine: SpineChoice;
 	/** 책 두께(mm). 책 노트에 두께가 없으면 쪽수로 추정한 값이다. */
 	thickness: number;
-	/** 책 높이(mm). 아직 책 노트에서 읽지 않아 늘 비어 있고, 책장은 보통 책 높이로 그린다. */
+	/** 책 높이(mm). 책 노트에 높이가 없으면 속성을 두지 않고, 책장은 보통 책 높이로 그린다. */
 	height?: number;
 	/** 평점. 비어 있거나 규칙에 맞지 않으면 속성을 두지 않는다. */
 	rating?: number;
@@ -260,8 +272,8 @@ function sourceLanguage(language: string | undefined): string | undefined {
 	return /^[a-z]{2}$/.test(code) ? code : undefined;
 }
 
-/** 두께(mm)는 0보다 큰 유한한 수만 쓴다. YES24는 두께를 모르는 책에 0을 주기도 한다. */
-function isThickness(value: unknown): value is number {
+/** 두께와 책 높이(mm)는 0보다 큰 유한한 수만 쓴다. YES24는 두께를 모르는 책에 0을 주기도 한다. */
+function isSizeMm(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
@@ -282,7 +294,7 @@ const DEFAULT_THICKNESS_MM = 20;
 
 /** 책 노트의 두께(mm)를 쓰고, 없으면 쪽수로 추정한다. 추정값은 0.1mm 단위로 반올림한다. */
 function shelfThickness(frontmatter: Frontmatter): number {
-	if (isThickness(frontmatter.thickness)) return frontmatter.thickness;
+	if (isSizeMm(frontmatter.thickness)) return frontmatter.thickness;
 	if (isPageCount(frontmatter.pages)) return Math.round(frontmatter.pages * MM_PER_PAGE * 10) / 10;
 	return DEFAULT_THICKNESS_MM;
 }
@@ -407,7 +419,8 @@ function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
 	if (tagList.length > 0) book.tags = tagList;
 	const coverUrl = textOf(cover);
 	if (coverUrl) book.coverUrl = coverUrl;
-	const { pages, current_page, rating, review } = note.frontmatter;
+	const { height, pages, current_page, rating, review } = note.frontmatter;
+	if (isSizeMm(height)) book.height = height;
 	if (isRating(rating)) book.rating = rating;
 	const reviewText = textOf(review);
 	if (reviewText) book.review = reviewText;
@@ -619,7 +632,8 @@ export class Armarium {
 		text("yes24_id", book.yes24Id);
 		text("cover", book.coverUrl);
 		text("spine", book.spineUrl);
-		if (isThickness(book.thickness)) frontmatter.thickness = book.thickness;
+		if (isSizeMm(book.thickness)) frontmatter.thickness = book.thickness;
+		if (isSizeMm(book.height)) frontmatter.height = book.height;
 		frontmatter.status = reading.status;
 		// 빈 날짜는 기억나지 않는 날짜로 보고 속성을 만들지 않는다.
 		if (hasReadingDates(reading.status)) {
@@ -653,6 +667,39 @@ export class Armarium {
 			if (addedTags.length > 0) frontmatter.tags = [...existing, ...addedTags];
 			result = { ok: true, category: current ?? category, addedTags };
 		});
+		return result;
+	}
+
+	/**
+	 * YES24 상품 번호가 있고 책 높이가 없는 책 노트에 YES24 상세 조회로 받은 책 높이를 채운다. 다른 속성은 바꾸지 않는다.
+	 * 호출 한도를 넘지 않도록 한 권씩 차례로 조회하고, 한 권이 실패해도 나머지 책은 계속 채운다.
+	 */
+	async fillBookHeights(): Promise<FillBookHeightsResult> {
+		const source = this.deps.sources.find((s) => s.name === "yes24");
+		if (!source) throw new Error("YES24 출처가 설정되지 않았습니다.");
+		const result: FillBookHeightsResult = { filled: 0, noHeight: 0, failed: 0 };
+		for (const note of await this.deps.vault.listNotes(BOOK_FOLDER)) {
+			const yes24Id = textOf(note.frontmatter.yes24_id);
+			if (!yes24Id || isSizeMm(note.frontmatter.height)) continue;
+			let height: number | undefined;
+			try {
+				height = (await source.detail(yes24Id)).height;
+			} catch (error) {
+				result.failed++;
+				result.firstError ??= errorMessage(error);
+				continue;
+			}
+			if (!isSizeMm(height)) {
+				result.noHeight++;
+				continue;
+			}
+			// 조회를 기다리는 사이에 사용자가 높이를 적었으면 그 값을 지킨다.
+			await this.deps.vault.updateFrontmatter(note.path, (frontmatter) => {
+				if (isSizeMm(frontmatter.height)) return;
+				frontmatter.height = height;
+				result.filled++;
+			});
+		}
 		return result;
 	}
 

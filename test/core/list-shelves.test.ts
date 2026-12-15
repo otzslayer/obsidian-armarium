@@ -130,6 +130,18 @@ describe("선반 목록 계산", () => {
 		expect(await thicknessByTitle()).toEqual({ 가: 30, 나: 20, 다: 20 });
 	});
 
+	it("책 노트의 책 높이(mm)를 책장에 넘기고, 0보다 큰 수가 아니면 비워 둔다", async () => {
+		await addNote("가", { title: "가", status: "reading", height: 215 });
+		await addNote("나", { title: "나", status: "reading", height: 0 });
+		await addNote("다", { title: "다", status: "reading", height: "244" });
+		await addNote("라", { title: "라", status: "reading" });
+
+		const [reading] = await armarium.listShelves();
+		const height = Object.fromEntries(reading.books.map((book) => [book.title, book.height]));
+		expect(height).toEqual({ 가: 215, 나: undefined, 다: undefined, 라: undefined });
+		expect(reading.books.filter((book) => "height" in book)).toHaveLength(1);
+	});
+
 	it("읽는 중 선반은 시작일이 최근인 책부터 놓는다", async () => {
 		await addNote("가", { title: "가", status: "reading", start_date: "2026-03-01" });
 		await addNote("나", { title: "나", status: "reading", start_date: "2026-11-20" });
