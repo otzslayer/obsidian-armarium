@@ -5,3 +5,6 @@ main.js
 data.json
 .DS_Store
 preview/build
+TODO.md
+.claude/
+.codegraph/
