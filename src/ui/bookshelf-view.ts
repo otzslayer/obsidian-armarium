@@ -6,7 +6,7 @@ import type { CoverColorLoader } from "./cover-color";
 import { addQuoteWithNotice, saveRatingWithNotice, saveReviewWithNotice } from "./evaluation-notice";
 import { confirmDeleteBook } from "./delete-book-modal";
 import { deleteBookWithNotice } from "./delete-notice";
-import { readingActionWithNotice, saveCurrentPageWithNotice } from "./reading-notice";
+import { readingActionWithNotice, saveCurrentPageWithNotice, toggleFavoriteWithNotice } from "./reading-notice";
 
 export const BOOKSHELF_VIEW_TYPE = "armarium-bookshelf";
 
@@ -60,6 +60,7 @@ export class BookshelfView extends ItemView {
 				onReadingAction: (path, action) =>
 					readingActionWithNotice(action, () => this.armarium.applyReadingAction(path, action)),
 				onOpenNote: (path) => void this.openNote(path),
+				onToggleFavorite: (path) => toggleFavoriteWithNotice(() => this.armarium.toggleFavorite(path)),
 				onSaveCurrentPage: (path, page) => saveCurrentPageWithNotice(() => this.armarium.saveCurrentPage(path, page)),
 				onSaveRating: (path, rating) => saveRatingWithNotice(() => this.armarium.saveRating(path, rating)),
 				onSaveReview: (path, review) => saveReviewWithNotice(() => this.armarium.saveReview(path, review)),

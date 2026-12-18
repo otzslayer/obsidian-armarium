@@ -49,6 +49,19 @@ function without(title: string): StatusShelf[] {
 	return PREVIEW_SHELVES.map((shelf) => ({ ...shelf, books: shelf.books.filter((book) => book.title !== title) }));
 }
 
+/** 책을 즐겨찾기에 추가한 선반 목록. */
+function favorited(title: string, shelves: StatusShelf[] = PREVIEW_SHELVES): StatusShelf[] {
+	return shelves.map((shelf) => ({
+		...shelf,
+		books: shelf.books.map((book) => (book.title === title ? { ...book, favorite: true } : book)),
+	}));
+}
+
+/** 선반 하나에 놓인 책. 즐겨찾기한 책은 두 선반에 놓여 제목만으로는 어느 자리인지 알 수 없다. */
+function bookOnShelf(shelf: string, title: string): HTMLElement {
+	return find(`.armarium-book-slot[data-shelf="${shelf}"] .armarium-book[title="${title}"]`);
+}
+
 /** 책의 독서 상태를 바꿔 그 상태의 선반으로 옮긴 선반 목록. */
 function moved(title: string, status: ReadingStatus): StatusShelf[] {
 	const book = PREVIEW_SHELVES.flatMap((shelf) => shelf.books).find((b) => b.title === title);
@@ -64,6 +77,7 @@ describe.each([
 	{ name: "패널이 선반 아래에 놓이는 좁은 화면", width: 390, belowShelf: true },
 ])("책장 조작: $name", ({ width, belowShelf }) => {
 	let bookshelf: { setShelves: (shelves: StatusShelf[], basis: "status") => void };
+	const onToggleFavorite = vi.fn(async () => true);
 
 	function setShelves(shelves: StatusShelf[]): void {
 		bookshelf.setShelves(shelves, "status");
@@ -85,7 +99,8 @@ describe.each([
 		vi.stubGlobal("CSS", { escape: (value: string) => value.replace(/["\\]/g, "\\$&") });
 		Element.prototype.scrollIntoView = () => {};
 
-		bookshelf = mount(Bookshelf, { target: document.body });
+		bookshelf = mount(Bookshelf, { target: document.body, props: { onToggleFavorite } });
+		onToggleFavorite.mockClear();
 		setShelves(PREVIEW_SHELVES);
 	});
 
@@ -184,6 +199,56 @@ describe.each([
 
 		expectPulled(BOOK);
 		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:finished");
+	});
+
+	it("즐겨찾기한 책을 맨 위 즐겨찾기 선반과 원래 선반에 함께 놓는다", () => {
+		setShelves(favorited(BOOK));
+
+		expect(find(".armarium-shelf-label").textContent).toMatch(/^즐겨찾기/);
+		expect(bookOnShelf("favorite", BOOK)).not.toBeNull();
+		expect(bookOnShelf("status:reading", BOOK)).not.toBeNull();
+	});
+
+	it("즐겨찾기한 책을 독서 상태 선반에서 꺼내 상태를 바꾸면 즐겨찾기 선반이 아니라 새 상태의 선반으로 따라간다", () => {
+		setShelves(favorited(BOOK));
+		click(bookOnShelf("status:reading", BOOK));
+		setShelves(favorited(BOOK, moved(BOOK, "finished")));
+
+		expectPulled(BOOK);
+		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:finished");
+	});
+
+	it("즐겨찾기 선반에서 꺼낸 책은 상태를 바꿔도 즐겨찾기 선반에 남는다", () => {
+		setShelves(favorited(BOOK));
+		click(bookOnShelf("favorite", BOOK));
+		setShelves(favorited(BOOK, moved(BOOK, "finished")));
+
+		expectPulled(BOOK);
+		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("favorite");
+	});
+
+	it("즐겨찾기 선반에서 꺼낸 책을 즐겨찾기에서 빼면 원래 선반에서 꺼낸 채로 화면 안에 가져온다", () => {
+		setShelves(favorited(BOOK));
+		click(bookOnShelf("favorite", BOOK));
+		const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+		setShelves(PREVIEW_SHELVES);
+
+		expectPulled(BOOK);
+		const slot = find(".armarium-book-slot.pulled");
+		expect(slot.dataset.shelf).toBe("status:reading");
+		expect(scrolled.mock.contexts).toContain(slot);
+	});
+
+	it("상세 패널의 즐겨찾기 버튼은 지금 상태를 보여 주고 누르면 꺼낸 책의 경로를 넘긴다", () => {
+		click(bookNamed(BOOK));
+		const button = () => find('.armarium-book-detail button[aria-label="즐겨찾기"]');
+		expect(button().getAttribute("aria-pressed")).toBe("false");
+
+		click(button());
+		expect(onToggleFavorite).toHaveBeenCalledExactlyOnceWith(`armarium/${BOOK}.md`);
+
+		setShelves(favorited(BOOK));
+		expect(button().getAttribute("aria-pressed")).toBe("true");
 	});
 
 	it("꺼낸 책이 목록에서 사라지면 상세 패널도 사라진다", () => {

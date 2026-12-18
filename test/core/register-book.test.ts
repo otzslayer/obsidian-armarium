@@ -163,8 +163,8 @@ describe("책 직접 등록", () => {
 		expect(vault.paths()).toEqual([]);
 	});
 
-	it("읽고 싶음으로 등록하면 날짜를 넘겨도 남기지 않는다", async () => {
-		await armarium.registerBook(book({ startDate: "2024-10-11", endDate: "2024-10-20" }));
+	it.each(["want-to-read", "purchased"] as const)("%s로 등록하면 날짜를 넘겨도 남기지 않는다", async (status) => {
+		await armarium.registerBook(book({ status, startDate: "2024-10-11", endDate: "2024-10-20" }));
 
 		const fm = vault.note("armarium/소년이 온다.md")?.frontmatter;
 		expect(fm).not.toHaveProperty("start_date");

@@ -33,7 +33,7 @@ describe("평점 저장", () => {
 		expect(vault.note(PATH)?.frontmatter.rating).toBe(0.5);
 	});
 
-	it.each(["want-to-read", "reading", "unknown"])("%s인 책에는 평점을 저장하지 않는다", async (status) => {
+	it.each(["want-to-read", "purchased", "reading", "unknown"])("%s인 책에는 평점을 저장하지 않는다", async (status) => {
 		await bookNote({ status });
 
 		expect(await armarium.saveRating(PATH, 3)).toEqual({ ok: false, reason: "not-rateable" });

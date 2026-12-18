@@ -27,11 +27,12 @@ describe("선반 목록 계산", () => {
 		return Object.fromEntries(reading.books.map((book) => [book.title, book.thickness]));
 	}
 
-	it("책이 없어도 읽는 중, 읽고 싶음, 다 읽음, 중단 순서로 선반 네 개를 돌려준다", async () => {
+	it("책이 없어도 읽는 중, 구매함, 읽고 싶음, 다 읽음, 중단 순서로 선반 다섯 개를 돌려준다", async () => {
 		const shelves = await armarium.listShelves();
 
 		expect(shelves).toEqual([
 			{ basis: "status", status: "reading", books: [] },
+			{ basis: "status", status: "purchased", books: [] },
 			{ basis: "status", status: "want-to-read", books: [] },
 			{ basis: "status", status: "finished", books: [] },
 			{ basis: "status", status: "abandoned", books: [] },
@@ -45,9 +46,10 @@ describe("선반 목록 계산", () => {
 		const shelves = await armarium.listShelves();
 
 		expect(shelves[0].books).toMatchObject([{ path: "armarium/소년이 온다.md", title: "소년이 온다" }]);
-		expect(shelves[3].books).toMatchObject([{ path: "armarium/채식주의자.md", title: "채식주의자" }]);
+		expect(shelves[4].books).toMatchObject([{ path: "armarium/채식주의자.md", title: "채식주의자" }]);
 		expect(shelves[1].books).toEqual([]);
 		expect(shelves[2].books).toEqual([]);
+		expect(shelves[3].books).toEqual([]);
 	});
 
 	it("책등 주소와 두께(mm)가 있는 책은 그 값을 함께 돌려준다", async () => {
@@ -171,6 +173,13 @@ describe("선반 목록 계산", () => {
 		expect(titles.abandoned).toEqual(["라", "다"]);
 	});
 
+	it("구매함 선반은 등록일이 최근인 책부터 놓는다", async () => {
+		await addNote("가", { title: "가", status: "purchased", created: "2026-10-01" });
+		await addNote("나", { title: "나", status: "purchased", created: "2026-12-01" });
+
+		expect((await titlesByShelf()).purchased).toEqual(["나", "가"]);
+	});
+
 	it("읽고 싶음 선반은 등록일이 최근인 책부터 놓는다", async () => {
 		await addNote("가", { title: "가", status: "want-to-read", created: "2026-10-01" });
 		await addNote("나", { title: "나", status: "want-to-read", created: "2026-12-01" });
@@ -201,7 +210,7 @@ describe("선반 목록 계산", () => {
 		expect((await titlesByShelf())["want-to-read"]).toEqual(["가면", "나무", "다정한 것", "마흔", "하루"]);
 	});
 
-	it("독서 상태가 없거나 네 값이 아닌 노트는 어느 선반에도 놓지 않는다", async () => {
+	it("독서 상태가 없거나 정해진 값이 아닌 노트는 어느 선반에도 놓지 않는다", async () => {
 		await addNote("상태 없음", { title: "상태 없음" });
 		await addNote("옛 형식", { title: "옛 형식", status: "📖 읽는 중" });
 

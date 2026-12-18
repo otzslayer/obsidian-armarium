@@ -3,8 +3,15 @@ import { readingActionsOf, splitReadings } from "../../src/ui/detail-panel";
 
 // 상세 패널은 독서 상태 묶음에서 다음에 할 명령 하나만 강조하고 나머지 명령은 그 아래 글자 버튼으로 둔다.
 describe("상세 패널의 독서 상태 명령", () => {
-	it("읽고 싶음은 읽기 시작을 강조하고 다 읽음과 중단을 나머지로 둔다", () => {
-		expect(readingActionsOf("want-to-read")).toEqual({ primary: "start-reading", others: ["finish", "abandon"] });
+	it("읽고 싶음은 읽기 시작을 강조하고 구매함, 다 읽음, 중단을 나머지로 둔다", () => {
+		expect(readingActionsOf("want-to-read")).toEqual({
+			primary: "start-reading",
+			others: ["purchase", "finish", "abandon"],
+		});
+	});
+
+	it("구매함은 읽기 시작을 강조하고 다 읽음과 중단을 나머지로 둔다", () => {
+		expect(readingActionsOf("purchased")).toEqual({ primary: "start-reading", others: ["finish", "abandon"] });
 	});
 
 	it("읽는 중은 다 읽음을 강조하고 중단을 나머지로 둔다", () => {

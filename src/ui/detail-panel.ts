@@ -10,6 +10,7 @@ import { READING_ACTION_LABELS } from "./status-labels";
 /** 독서 상태마다 상세 패널이 강조하는 다음 명령. 다 읽음과 중단은 다시 읽기를 자주 하지 않아 강조하지 않는다. */
 const PRIMARY_ACTION: Record<ReadingStatus, ReadingAction | undefined> = {
 	"want-to-read": "start-reading",
+	purchased: "start-reading",
 	reading: "finish",
 	finished: undefined,
 	abandoned: undefined,

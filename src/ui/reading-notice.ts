@@ -1,6 +1,7 @@
 import {
 	type CurrentPageResult,
 	canApplyReadingAction,
+	type FavoriteResult,
 	PAGE,
 	type ReadingAction,
 	type ReadingActionResult,
@@ -28,6 +29,16 @@ export function readingActionWithNotice(
 			},
 		},
 		({ status }) => `독서 상태를 바꿨습니다: ${STATUS_LABELS[status]}`,
+	);
+}
+
+/** 즐겨찾기를 추가하거나 해제하고 결과를 알림으로 보여 준다. 바꿨으면 true를 돌려준다. */
+export function toggleFavoriteWithNotice(toggle: () => Promise<FavoriteResult>): Promise<boolean> {
+	return runWithNotice(
+		"즐겨찾기를 바꾸지 못했습니다",
+		toggle,
+		{ "not-book-note": "책 노트만 즐겨찾기에 추가할 수 있습니다." },
+		({ favorite }) => (favorite ? "즐겨찾기에 추가했습니다." : "즐겨찾기에서 뺐습니다."),
 	);
 }
 
