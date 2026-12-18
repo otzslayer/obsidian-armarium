@@ -1,10 +1,19 @@
-# Armarium
+<h1 align="center">Armarium</h1>
 
-_A Korean-language Obsidian plugin that keeps your books as Markdown notes and shows them on a 3D bookshelf._
+<p align="center">
+  <strong>armārium</strong> [아르마리움] <em>라틴어, 중성 명사</em><br>
+  옷, 책, 돈처럼 귀한 물건을 넣어 두는 장. 고대 로마에서는 <strong>책장</strong>도 이렇게 불렀습니다.
+</p>
+
+<p align="center">
+  <img src="docs/assets/bookshelf.gif" alt="책장에서 책을 꺼내 상세 패널을 열고 즐겨찾기에 추가한 뒤 즐겨찾기한 책만 골라 보는 화면" width="800">
+</p>
+
+<p align="center">
+  <em>A Korean-language Obsidian plugin that keeps your books as Markdown notes and shows them on a 3D bookshelf.</em>
+</p>
 
 Armarium은 읽은 책과 읽고 싶은 책을 실제 책등이 보이는 3D 책장에 꽂아 두는 Obsidian 플러그인입니다. 책은 YES24에서 제목이나 ISBN으로 찾아 등록하고, 독서 기록과 리뷰는 모두 내 볼트의 Markdown 노트에 저장합니다.
-
-![책장에서 책을 꺼내 상세 패널을 열고 즐겨찾기에 추가한 뒤 즐겨찾기한 책만 골라 보는 화면](docs/assets/bookshelf.gif)
 
 ## 주요 기능
 
