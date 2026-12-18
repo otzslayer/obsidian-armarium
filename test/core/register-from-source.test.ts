@@ -301,6 +301,14 @@ describe("출처 책 정보의 공통 규칙", () => {
 		},
 	);
 
+	it("출처가 양장본이라고 알려 준 책은 제본을 hardcover로 남긴다", async () => {
+		expect((await registerGoogle({ binding: "hardcover" }))?.binding).toBe("hardcover");
+	});
+
+	it.each([undefined, "Paperback" as "hardcover"])("양장본이 아닌 제본은 남기지 않는다: %s", async (binding) => {
+		expect(await registerGoogle({ binding })).not.toHaveProperty("binding");
+	});
+
 	it.each(["2023", "2023-07", "2023-07-14"])("출간일은 알려진 만큼 그대로 남긴다: %s", async (publishedDate) => {
 		expect((await registerGoogle({ publishedDate }))?.published_date).toBe(publishedDate);
 	});

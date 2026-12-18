@@ -1,7 +1,7 @@
 import { categoryList } from "./categories";
 import { errorMessage } from "./error-message";
 import { AUTO_TAG_COUNT, type BookSummary, type CategoryAndTags, type ClaudePort } from "./claude-port";
-import type { BookCandidate, MetadataSourcePort, SourceBook } from "./metadata-source";
+import type { Binding, BookCandidate, DetailOptions, MetadataSourcePort, SourceBook } from "./metadata-source";
 import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
 const BOOK_FOLDER = "armarium";
@@ -54,6 +54,7 @@ type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "pub
 			| "spineUrl"
 			| "thickness"
 			| "height"
+			| "binding"
 		>
 	> & { yes24Id?: string };
 
@@ -163,6 +164,17 @@ export interface FillBookHeightsResult {
 	firstError?: string;
 }
 
+/**
+ * 양장본 표시 채우기의 결과. filled는 양장본으로 표시한 책, unmarked는 YES24에서 양장 표기를 찾지 못한 책의 수다.
+ * failed와 firstError는 FillBookHeightsResult와 같다.
+ */
+export interface FillHardcoversResult {
+	filled: number;
+	unmarked: number;
+	failed: number;
+	firstError?: string;
+}
+
 /** 독서 기록 한 회차. 모르는 날짜는 속성을 두지 않는다. */
 export interface ReadingRecord {
 	startDate?: string;
@@ -195,6 +207,8 @@ export interface ShelfBook {
 	thickness: number;
 	/** 책 높이(mm). 책 노트에 높이가 없으면 속성을 두지 않고, 책장은 보통 책 높이로 그린다. */
 	height?: number;
+	/** 양장본이면 hardcover. 다른 값이거나 비어 있으면 속성을 두지 않고, 책장은 종이 표지로 그린다. */
+	binding?: Binding;
 	/** 평점. 비어 있거나 규칙에 맞지 않으면 속성을 두지 않는다. */
 	rating?: number;
 	review?: string;
@@ -275,6 +289,11 @@ function sourceLanguage(language: string | undefined): string | undefined {
 /** 두께와 책 높이(mm)는 0보다 큰 유한한 수만 쓴다. YES24는 두께를 모르는 책에 0을 주기도 한다. */
 function isSizeMm(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/** 책 노트의 제본은 hardcover만 쓴다. 출처와 손으로 적은 값에 같은 기준을 쓴다. */
+function isHardcover(value: unknown): value is Binding {
+	return value === "hardcover";
 }
 
 /** 쪽수의 최솟값과 단위. 쪽수를 받는 입력란과 알림 문구도 이 값을 쓴다. */
@@ -421,6 +440,8 @@ function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
 	if (coverUrl) book.coverUrl = coverUrl;
 	const { height, pages, current_page, rating, review } = note.frontmatter;
 	if (isSizeMm(height)) book.height = height;
+	const binding = textOf(note.frontmatter.binding);
+	if (isHardcover(binding)) book.binding = binding;
 	if (isRating(rating)) book.rating = rating;
 	const reviewText = textOf(review);
 	if (reviewText) book.review = reviewText;
@@ -634,6 +655,7 @@ export class Armarium {
 		text("spine", book.spineUrl);
 		if (isSizeMm(book.thickness)) frontmatter.thickness = book.thickness;
 		if (isSizeMm(book.height)) frontmatter.height = book.height;
+		if (isHardcover(book.binding)) frontmatter.binding = book.binding;
 		frontmatter.status = reading.status;
 		// 빈 날짜는 기억나지 않는 날짜로 보고 속성을 만들지 않는다.
 		if (hasReadingDates(reading.status)) {
@@ -672,31 +694,68 @@ export class Armarium {
 
 	/**
 	 * YES24 상품 번호가 있고 책 높이가 없는 책 노트에 YES24 상세 조회로 받은 책 높이를 채운다. 다른 속성은 바꾸지 않는다.
-	 * 호출 한도를 넘지 않도록 한 권씩 차례로 조회하고, 한 권이 실패해도 나머지 책은 계속 채운다.
 	 */
 	async fillBookHeights(): Promise<FillBookHeightsResult> {
+		const { filled, missing, ...failures } = await this.fillFromYes24({
+			isFilled: (frontmatter) => isSizeMm(frontmatter.height),
+			options: { spine: false, binding: false },
+			valueOf: ({ height }) => (isSizeMm(height) ? { height } : undefined),
+		});
+		return { filled, noHeight: missing, ...failures };
+	}
+
+	/**
+	 * YES24 상품 번호가 있고 제본이 비어 있는 책 노트 가운데 YES24가 양장본이라고 알려 준 책에 제본을 남긴다.
+	 * 표기가 없는 책은 양장본이 아니라고 단정할 수 없어 비워 두므로 다음에 실행할 때 다시 조회한다.
+	 */
+	async fillHardcovers(): Promise<FillHardcoversResult> {
+		const { filled, missing, ...failures } = await this.fillFromYes24({
+			isFilled: (frontmatter) => textOf(frontmatter.binding) !== undefined,
+			options: { spine: false },
+			valueOf: ({ binding }) => (isHardcover(binding) ? { binding } : undefined),
+		});
+		return { filled, unmarked: missing, ...failures };
+	}
+
+	/**
+	 * YES24 상품 번호가 있고 아직 채우지 않은 책 노트마다 상세 조회로 받은 속성을 더한다. missing은 YES24에 값이 없는 책의 수다.
+	 * 호출 한도를 넘지 않도록 한 권씩 차례로 조회하고, 한 권이 실패해도 나머지 책은 계속 채운다.
+	 */
+	private async fillFromYes24({
+		isFilled,
+		options,
+		valueOf,
+	}: {
+		isFilled: (frontmatter: Frontmatter) => boolean;
+		options: DetailOptions;
+		valueOf: (book: SourceBook) => Frontmatter | undefined;
+	}): Promise<{ filled: number; missing: number; failed: number; firstError?: string }> {
 		const source = this.deps.sources.find((s) => s.name === "yes24");
 		if (!source) throw new Error("YES24 출처가 설정되지 않았습니다.");
-		const result: FillBookHeightsResult = { filled: 0, noHeight: 0, failed: 0 };
+		const result: { filled: number; missing: number; failed: number; firstError?: string } = {
+			filled: 0,
+			missing: 0,
+			failed: 0,
+		};
 		for (const note of await this.deps.vault.listNotes(BOOK_FOLDER)) {
 			const yes24Id = textOf(note.frontmatter.yes24_id);
-			if (!yes24Id || isSizeMm(note.frontmatter.height)) continue;
-			let height: number | undefined;
+			if (!yes24Id || isFilled(note.frontmatter)) continue;
+			let value: Frontmatter | undefined;
 			try {
-				height = (await source.detail(yes24Id, { spine: false })).height;
+				value = valueOf(await source.detail(yes24Id, options));
 			} catch (error) {
 				result.failed++;
 				result.firstError ??= errorMessage(error);
 				continue;
 			}
-			if (!isSizeMm(height)) {
-				result.noHeight++;
+			if (!value) {
+				result.missing++;
 				continue;
 			}
-			// 조회를 기다리는 사이에 사용자가 높이를 적었으면 그 값을 지킨다.
+			// 조회를 기다리는 사이에 사용자가 값을 적었으면 그 값을 지킨다.
 			await this.deps.vault.updateFrontmatter(note.path, (frontmatter) => {
-				if (isSizeMm(frontmatter.height)) return;
-				frontmatter.height = height;
+				if (isFilled(frontmatter)) return;
+				Object.assign(frontmatter, value);
 				result.filled++;
 			});
 		}

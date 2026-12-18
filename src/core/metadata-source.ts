@@ -13,6 +13,9 @@ export interface BookCandidate {
 	coverUrl?: string;
 }
 
+/** 책장이 따로 그리는 제본. 종이 표지는 보통 책과 같은 모양이라 값을 두지 않는다. */
+export type Binding = "hardcover";
+
 /** 상세 조회로 받은 책 정보. 출처가 주지 않은 값은 비워 둔다. */
 export interface SourceBook {
 	source: SourceName;
@@ -39,6 +42,8 @@ export interface SourceBook {
 	thickness?: number;
 	/** 책 높이(mm). 핵심 모듈이 0보다 큰 수만 책 노트에 남긴다. */
 	height?: number;
+	/** 출처가 양장본이라고 알려 준 책만 채운다. 비어 있으면 양장본이 아니거나 출처에 표기가 없는 책이다. */
+	binding?: Binding;
 	/** 출처의 상품이나 판본 상세 페이지. YES24는 출처 표기의 링크로 쓴다. */
 	link: string;
 }
@@ -47,6 +52,8 @@ export interface SourceBook {
 export interface DetailOptions {
 	/** false면 책등 이미지를 확인하지 않고 spineUrl을 비운다. 책등 이미지를 확인하는 출처만 이 값을 본다. */
 	spine?: boolean;
+	/** false면 요청을 더 보내야 하는 제본 확인을 하지 않는다. 제본을 따로 확인하는 출처만 이 값을 본다. */
+	binding?: boolean;
 }
 
 /** 핵심 모듈이 책 정보를 받는 통로. */

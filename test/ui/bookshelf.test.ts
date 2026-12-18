@@ -101,6 +101,16 @@ describe.each([
 		expectPulled();
 	});
 
+	it("양장본에만 표지판 안쪽으로 들어간 속지와 머리띠를 그린다", () => {
+		const hardcover = bookNamed("어린 왕자");
+		const other = bookNamed(BOOK);
+
+		expect(hardcover.classList.contains("hardcover")).toBe(true);
+		expect(hardcover.querySelector(".page-top")).not.toBeNull();
+		expect(other.classList.contains("hardcover")).toBe(false);
+		expect(other.querySelector(".page-top")).toBeNull();
+	});
+
 	it("책을 누르면 그 책을 꺼내고 상세 패널에 제목을 보여 준다", () => {
 		click(bookNamed(BOOK));
 

@@ -86,6 +86,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		coverUrl: "https://image.yes24.com/goods/1457563/L",
 		height: 215,
 		progress: 0.15,
+		binding: "hardcover",
 	},
 	{
 		...book("현대사회학"),
@@ -128,6 +129,15 @@ export const PREVIEW_SHELVES: StatusShelf[] = [
 				{ page: 102, text: "그는 눈을 감았다.\n그리고 오래 기다렸다." },
 			],
 		},
+		// 책등과 표지가 같은 책을 종이 표지와 양장본으로 나란히 두어 제본의 차이만 비교한다.
+		...(["종이 표지", "양장본"] as const).map((title): ShelfBook => ({
+			...book(title),
+			thickness: 35,
+			height: 215,
+			...image("https://image.yes24.com/goods/23030284/SIDE/L"),
+			coverUrl: "https://image.yes24.com/goods/23030284/L",
+			...(title === "양장본" ? { binding: "hardcover" } : {}),
+		})),
 		...["바람이 분다, 가라", "1984"].map(book),
 	]),
 	onShelf("abandoned", []),

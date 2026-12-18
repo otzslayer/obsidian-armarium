@@ -44,10 +44,29 @@ const REAL_SPINE = () => image("side-sapiens.jpg");
 /** 책등 이미지가 없는 책에 YES24가 돌려주는 280×400 회색 대체 이미지. */
 const PLACEHOLDER_SPINE = () => image("side-placeholder.jpg");
 
-function sourceReturning(name: string, spine = REAL_SPINE) {
+/** 실제 상품 페이지에서 제목 영역만 남긴 조각. feature는 제목 옆 표기이고 없으면 표기가 없는 페이지다. */
+function productPage(feature?: string): Promise<{ status: number; bytes: ArrayBuffer }> {
+	const html = `<div class="gd_titArea">
+        <strong class="iconC icon_res"><em class="txt">외서</em></strong>
+        <h2 class="gd_name">Hogwarts Coat of Arms Hardcover Journal</h2>
+                ${feature === undefined ? "" : `<span class="gd_feature">[ ${feature} ]</span>`}
+</div>`;
+	return Promise.resolve({ status: 200, bytes: new TextEncoder().encode(html).buffer as ArrayBuffer });
+}
+
+/** 저장한 상세 응답을 돌려주는 출처. 책등 이미지와 상품 페이지 요청은 imageUrls와 pageUrls에 나눠 남긴다. */
+function sourceReturning(name: string, spine = REAL_SPINE, page = () => productPage()) {
 	const { http, requests } = fakeHttp(() => fixture(name));
 	const images = fakeImages(spine);
-	return { source: new Yes24Source(http, () => "test-key", images.httpBytes), requests, imageUrls: images.urls };
+	const pages = fakeImages(page);
+	const httpBytes: HttpGetBytes = (url) =>
+		new URL(url).hostname === "www.yes24.com" ? pages.httpBytes(url) : images.httpBytes(url);
+	return {
+		source: new Yes24Source(http, () => "test-key", httpBytes),
+		requests,
+		imageUrls: images.urls,
+		pageUrls: pages.urls,
+	};
 }
 
 describe("YES24 검색", () => {
@@ -287,6 +306,65 @@ describe("YES24 상세 조회", () => {
 		expect(book.title).toBe("사피엔스");
 		expect(book.spineUrl).toBeUndefined();
 		expect(book.thickness).toBe(35);
+	});
+
+	it("국내도서는 itemFormat이 양장이면 양장본으로 남기고 상품 페이지를 받지 않는다", async () => {
+		const { source, pageUrls } = sourceReturning("detail-little-prince");
+
+		expect((await source.detail("1457563")).binding).toBe("hardcover");
+		expect(pageUrls).toEqual([]);
+	});
+
+	it.each([null, "", "반양장"])("국내도서의 itemFormat이 %j이면 제본을 비워 둔다", async (itemFormat) => {
+		const prince = fixture("detail-little-prince") as {
+			status: number;
+			json: { data: { items: { itemFormat: string | null }[] } };
+		};
+		prince.json.data.items[0].itemFormat = itemFormat;
+		const { http } = fakeHttp(() => prince);
+
+		const book = await new Yes24Source(http, () => "test-key", fakeImages(REAL_SPINE).httpBytes).detail("1457563");
+
+		expect(book.binding).toBeUndefined();
+	});
+
+	it.each(["Hardcover", "Hardback", "7 Hardcover, Boxed Set"])(
+		"외국도서는 상품 페이지의 제목 옆 표기가 %j이면 양장본으로 남긴다",
+		async (feature) => {
+			const { source, pageUrls } = sourceReturning("detail-clean-architecture", REAL_SPINE, () => productPage(feature));
+
+			expect((await source.detail("120413897")).binding).toBe("hardcover");
+			expect(pageUrls).toEqual(["https://www.yes24.com/product/goods/120413897"]);
+		},
+	);
+
+	it.each(["Paperback, 2nd Edition", undefined])(
+		"외국도서의 제목 옆 표기가 %j이면 제목에 Hardcover가 있어도 제본을 비워 둔다",
+		async (feature) => {
+			const { source } = sourceReturning("detail-clean-architecture", REAL_SPINE, () => productPage(feature));
+
+			expect((await source.detail("120413897")).binding).toBeUndefined();
+		},
+	);
+
+	it.each([
+		["요청이 예외를 내면", () => Promise.reject(new Error("net::ERR_INTERNET_DISCONNECTED"))],
+		["500 응답을 받으면", async () => ({ ...(await productPage("Hardcover")), status: 500 })],
+	])("상품 페이지 %s 제본 없이 책 정보를 돌려준다", async (_, page) => {
+		const { source } = sourceReturning("detail-clean-architecture", REAL_SPINE, page);
+
+		const book = await source.detail("120413897");
+
+		expect(book.binding).toBeUndefined();
+		expect(book.thickness).toBe(9);
+	});
+
+	it("제본을 확인하지 않게 하면 외국도서의 상품 페이지를 받지 않는다", async () => {
+		const { source, pageUrls } = sourceReturning("detail-clean-architecture");
+
+		await source.detail("120413897", { binding: false });
+
+		expect(pageUrls).toEqual([]);
 	});
 
 	it("상세 조회 결과가 없으면 오류로 알린다", async () => {
