@@ -1,6 +1,6 @@
 import { categoryList } from "./categories";
 import { errorMessage } from "./error-message";
-import { AUTO_TAG_COUNT, type BookSummary, type CategoryAndTags, type ClaudePort } from "./claude-port";
+import { AUTO_TAG_COUNT, type AiPort, type BookSummary, type CategoryAndTags } from "./ai-port";
 import type { Binding, BookCandidate, DetailOptions, MetadataSourcePort, SourceBook } from "./metadata-source";
 import type { Frontmatter, NoteFile, VaultPort } from "./vault-port";
 
@@ -135,7 +135,7 @@ export type QuoteResult = { ok: true } | { ok: false; reason: "not-book-note" | 
 export type ReviewResult = { ok: true } | { ok: false; reason: "not-book-note" };
 
 export type RegisterResult =
-	/** categoryAndTagsError는 Claude 호출이 실패해 카테고리와 태그 없이 등록했을 때의 사유다. */
+	/** categoryAndTagsError는 AI 서비스 호출이 실패해 카테고리와 태그 없이 등록했을 때의 사유다. */
 	| { ok: true; path: string; categoryAndTagsError?: string }
 	| { ok: false; reason: "duplicate-isbn"; existingPath: string }
 	| { ok: false; reason: "invalid-title" };
@@ -264,9 +264,9 @@ export interface ArmariumDeps {
 	vault: VaultPort;
 	/** 검색할 순서대로 놓은 출처. */
 	sources: MetadataSourcePort[];
-	claude: ClaudePort;
+	ai: AiPort;
 	/**
-	 * 설정에서 편집한 카테고리 목록. 출처가 카테고리를 주지 않은 책은 Claude가 이 목록에서 고른다(ADR-0002).
+	 * 설정에서 편집한 카테고리 목록. 출처가 카테고리를 주지 않은 책은 AI 서비스가 이 목록에서 고른다(ADR-0002).
 	 * 핵심 모듈이 공백과 중복을 정리하고, 비어 있으면 기본 목록을 쓴다.
 	 */
 	categories: () => string[];
@@ -335,7 +335,7 @@ function shelfThickness(frontmatter: Frontmatter): number {
 /** 태그는 영어 kebab-case로만 남긴다. */
 const TAG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Claude가 만든 태그에서 앞의 #과 공백을 떼고 소문자로 바꾼 뒤 kebab-case가 아닌 태그와 중복을 버린다. */
+/** AI 서비스가 만든 태그에서 앞의 #과 공백을 떼고 소문자로 바꾼 뒤 kebab-case가 아닌 태그와 중복을 버린다. */
 function autoTags(tags: string[]): string[] {
 	const normalized = tags
 		.map((tag) => tag.trim().replace(/^#/, "").toLowerCase())
@@ -415,7 +415,7 @@ function textList(value: unknown): string[] {
 	return (Array.isArray(value) ? value : [value]).map(textOf).filter((v): v is string => v !== undefined);
 }
 
-/** Claude에 넘길 책 정보를 책 노트 속성에서 읽는다. 리뷰와 인용문은 BookSummary에 자리가 없어 넘어가지 않는다. */
+/** AI 서비스에 넘길 책 정보를 책 노트 속성에서 읽는다. 리뷰와 인용문은 BookSummary에 자리가 없어 넘어가지 않는다. */
 function summaryOf(note: NoteFile): BookSummary {
 	const fm = note.frontmatter;
 	return {
@@ -662,11 +662,11 @@ export class Armarium {
 			description: textOf(book.description),
 			toc: textOf(book.toc),
 		};
-		// Claude 호출이 실패해도 등록은 막지 않는다. 출처가 준 카테고리만 남기고 사유를 알린다.
+		// AI 서비스 호출이 실패해도 등록은 막지 않는다. 출처가 준 카테고리만 남기고 사유를 알린다.
 		let categoryAndTagsError: string | undefined;
 		let made: CategoryAndTags = { category: summary.category, tags: [] };
 		// 키를 넣지 않은 것은 실패가 아니므로 사유를 남기지 않는다.
-		if (this.deps.claude.enabled()) {
+		if (this.deps.ai.enabled()) {
 			try {
 				made = await this.makeCategoryAndTags(summary);
 			} catch (error) {
@@ -693,8 +693,8 @@ export class Armarium {
 	}
 
 	/**
-	 * 책 노트의 카테고리와 태그를 Claude로 다시 만든다. 카테고리는 비어 있을 때만 채워서 직접 고친 값을 지키고,
-	 * 태그는 새 태그를 뒤에 더하기만 한다. Claude 호출이 실패하면 책 노트를 바꾸지 않고 오류를 던진다.
+	 * 책 노트의 카테고리와 태그를 AI 서비스로 다시 만든다. 카테고리는 비어 있을 때만 채워서 직접 고친 값을 지키고,
+	 * 태그는 새 태그를 뒤에 더하기만 한다. AI 서비스 호출이 실패하면 책 노트를 바꾸지 않고 오류를 던진다.
 	 */
 	async regenerateCategoryAndTags(path: string): Promise<RegenerateResult> {
 		const note = isBookNotePath(path)
@@ -704,7 +704,7 @@ export class Armarium {
 
 		const summary = summaryOf(note);
 		const { category, tags } = await this.makeCategoryAndTags(summary);
-		// Claude를 기다리는 사이에 사용자가 노트를 고쳤을 수 있어 지금 속성을 다시 보고 합친다.
+		// 응답을 기다리는 사이에 사용자가 노트를 고쳤을 수 있어 지금 속성을 다시 보고 합친다.
 		let result: RegenerateResult = { ok: true, category, addedTags: [] };
 		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
 			const current = textOf(frontmatter.category);
@@ -910,16 +910,16 @@ export class Armarium {
 		return isBookNotePath(path) && (await this.deps.vault.exists(path));
 	}
 
-	/** 카테고리가 없으면 Claude가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */
+	/** 카테고리가 없으면 AI 서비스가 목록에서 고르고, 그 카테고리까지 넘겨 태그를 만든다. */
 	private async makeCategoryAndTags(book: BookSummary): Promise<CategoryAndTags> {
 		let category = book.category;
 		if (!category) {
 			const categories = categoryList(this.deps.categories());
-			const chosen = (await this.deps.claude.chooseCategory(book, categories)).trim();
-			// Claude가 목록 밖의 이름을 지어내면 남기지 않고 미분류로 둔다.
+			const chosen = (await this.deps.ai.chooseCategory(book, categories)).trim();
+			// AI 서비스가 목록 밖의 이름을 지어내면 남기지 않고 미분류로 둔다.
 			if (categories.includes(chosen)) category = chosen;
 		}
-		const tags = await this.deps.claude.makeTags({ ...book, category }, await this.deps.vault.listTags());
+		const tags = await this.deps.ai.makeTags({ ...book, category }, await this.deps.vault.listTags());
 		return { category, tags: autoTags(tags) };
 	}
 
