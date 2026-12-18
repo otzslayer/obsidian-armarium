@@ -1,4 +1,4 @@
-import type { ReadingAction, ReadingStatus, ShelfBasis, ShownShelf } from "../core/armarium";
+import type { ReadingAction, ReadingStatus, Shelf, ShelfBasis } from "../core/armarium";
 
 /** 화면에 보이는 독서 상태 이름. 저장 값은 GLOSSARY.md의 독서 상태를 따른다. */
 export const STATUS_LABELS: Record<ReadingStatus, string> = {
@@ -31,10 +31,8 @@ export const SHELF_BASIS_LABELS: Record<ShelfBasis, string> = {
 };
 
 /** 선반 위에 보이는 이름. 이름 없는 카테고리 선반은 미분류, 이름 없는 태그 선반은 태그 없음이다. */
-export function shelfLabel(shelf: ShownShelf): string {
+export function shelfLabel(shelf: Shelf): string {
 	switch (shelf.basis) {
-		case "favorite":
-			return "즐겨찾기";
 		case "status":
 			return STATUS_LABELS[shelf.status];
 		case "category":

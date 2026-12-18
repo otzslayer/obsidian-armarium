@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type Shelf, type ShelfBasis, type ShelfBook, type ShownShelf, withFavoriteShelf } from "../core/armarium";
+	import { onlyFavorites, type Shelf, type ShelfBasis, type ShelfBook } from "../core/armarium";
 	import { tick } from "svelte";
 	import BookDetailPanel, { type BookDetailActions } from "./BookDetailPanel.svelte";
 	import {
@@ -12,6 +12,7 @@
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
 	import { DetailDrafts } from "./detail-drafts";
+	import Icon from "./Icon.svelte";
 	import { progressLabel, SHELF_BASIS_LABELS, shelfLabel } from "./status-labels";
 	import {
 		BOOK_BOX,
@@ -46,25 +47,28 @@
 		...detailActions
 	}: Props = $props();
 
-	let shelves = $state<Shelf[]>([]);
+	/** 볼트에서 받은 모든 선반. */
+	let allShelves = $state<Shelf[]>([]);
+	/** 켜 둔 것을 잊고 책이 사라졌다고 오해하지 않도록 설정에 남기지 않고 책장을 열 때마다 끈 채로 시작한다. */
+	let favoritesOnly = $state(false);
+	/** 화면에 그리는 선반. */
+	const shelves = $derived(favoritesOnly ? onlyFavorites(allShelves) : allShelves);
 	let basis = $state<ShelfBasis>("status");
-	/** 화면에 그리는 선반. 선반 기준과 관계없이 즐겨찾기 선반을 맨 위에 더한다. */
-	const shownShelves = $derived(withFavoriteShelf(shelves));
 	/**
 	 * 꺼낸 책의 경로. 책 객체 대신 경로를 두어, 독서 상태를 바꿔 선반이 다시 그려져도 같은 책을 꺼낸 채로 두고
 	 * 책 노트가 사라지면 꺼낸 책도 없어진다.
 	 */
 	let pulledPath = $state<string | undefined>();
-	/** 책을 꺼낸 선반의 키. 태그 선반이나 즐겨찾기한 책은 책 하나가 여러 선반에 놓여 어느 자리의 책을 꺼냈는지도 알아야 한다. */
+	/** 책을 꺼낸 선반의 키. 태그 선반에서는 책 하나가 여러 선반에 놓여 어느 자리의 책을 꺼냈는지도 알아야 한다. */
 	let pulledFrom = $state<string | undefined>();
 	const pulledBook = $derived(shelves.flatMap((shelf) => shelf.books).find((book) => book.path === pulledPath));
 	/**
 	 * 꺼낸 책이 보이는 선반. 꺼낸 선반에 그 책이 남아 있으면 그 선반이고, 독서 상태를 바꿔 다른 선반으로 옮겨 갔으면
-	 * 그 책이 놓인 첫 선반이다. 이때 맨 위의 즐겨찾기 선반으로 튀지 않도록 즐겨찾기 선반은 빼고 찾는다.
+	 * 그 책이 놓인 첫 선반이다.
 	 */
 	const pulledShelfKey = $derived.by(() => {
-		const keys = shownShelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
-		return keys.find((key) => key === pulledFrom) ?? keys.find((key) => key !== FAVORITE_SHELF_KEY);
+		const keys = shelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
+		return keys.find((key) => key === pulledFrom) ?? keys[0];
 	});
 	/**
 	 * 상세 패널에 쓰다 만 리뷰와 인용문. 좁은 화면에서는 독서 상태를 바꾸거나 화면 폭이 배치 경계를 넘으면 패널을
@@ -82,15 +86,11 @@
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
 	let coverColors = $state<Record<string, Rgb | null>>({});
 
-	const FAVORITE_SHELF_KEY = "favorite";
-
 	/**
 	 * 선반을 구분하는 키. 이름 앞에 기준을 붙여, 이름이 "미분류"인 카테고리 선반과 이름 없는 미분류 선반이 겹치지 않는다.
 	 */
-	function shelfKey(shelf: ShownShelf): string {
+	function shelfKey(shelf: Shelf): string {
 		switch (shelf.basis) {
-			case "favorite":
-				return FAVORITE_SHELF_KEY;
 			case "status":
 				return `status:${shelf.status}`;
 			case "category":
@@ -117,7 +117,7 @@
 		return coverColors[url] ?? clothColor(book.title);
 	}
 
-	function isPulled(shelf: ShownShelf, book: ShelfBook): boolean {
+	function isPulled(shelf: Shelf, book: ShelfBook): boolean {
 		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
@@ -126,7 +126,7 @@
 		return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 	}
 
-	async function togglePulled(shelf: ShownShelf, book: ShelfBook): Promise<void> {
+	async function togglePulled(shelf: Shelf, book: ShelfBook): Promise<void> {
 		const pulled = isPulled(shelf, book);
 		pulledPath = pulled ? undefined : book.path;
 		pulledFrom = pulled ? undefined : shelfKey(shelf);
@@ -136,7 +136,7 @@
 		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 	}
 
-	function onBookKey(event: KeyboardEvent, shelf: ShownShelf, book: ShelfBook): void {
+	function onBookKey(event: KeyboardEvent, shelf: Shelf, book: ShelfBook): void {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
 			togglePulled(shelf, book);
@@ -148,6 +148,12 @@
 		basis = event.currentTarget.value as ShelfBasis;
 		pulledPath = undefined;
 		onBasisChange?.(basis);
+	}
+
+	/** 보이는 책이 바뀌므로 선반 기준을 바꿀 때처럼 꺼낸 책을 제자리로 돌린다. */
+	function toggleFavoritesOnly(): void {
+		favoritesOnly = !favoritesOnly;
+		pulledPath = undefined;
 	}
 
 	let layout = $state<HTMLElement>();
@@ -176,17 +182,15 @@
 	}
 
 	/**
-	 * 독서 상태를 바꾸거나 즐겨찾기에서 빼면 꺼낸 책이 다른 선반으로 옮겨 가 가로 스크롤 밖에 놓일 수 있어 그 책을 화면 안으로 가져온다.
-	 * 다른 책 노트가 바뀌어 책장을 다시 그릴 때는 사용자가 옮겨 둔 스크롤을 건드리지 않도록 꺼낸 선반이 바뀔 때만 움직인다.
+	 * 독서 상태를 바꾸면 꺼낸 책이 다른 선반으로 옮겨 가 가로 스크롤 밖에 놓일 수 있어 그 책을 화면 안으로 가져온다.
+	 * 다른 책 노트가 바뀌어 책장을 다시 그릴 때는 사용자가 옮겨 둔 스크롤을 건드리지 않도록 독서 상태가 바뀔 때만 움직인다.
 	 */
-	let lastPulled: { path: string; shelf: string | undefined } | undefined;
+	let lastPulled: { path: string; status: string } | undefined;
 	$effect(() => {
 		const book = pulledBook;
-		const moved = book && lastPulled?.path === book.path && lastPulled.shelf !== pulledShelfKey;
-		lastPulled = book && { path: book.path, shelf: pulledShelfKey };
+		const moved = book && lastPulled?.path === book.path && lastPulled.status !== book.status;
+		lastPulled = book && { path: book.path, status: book.status };
 		if (!moved) return;
-		// 옮겨 간 선반을 꺼낸 선반으로 삼아, 떠난 선반에 책이 다시 놓여도 그쪽으로 되돌아가지 않게 한다.
-		pulledFrom = pulledShelfKey;
 		const slot = pulledSlot();
 		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
 		// 선반 아래의 패널도 책을 따라 옮겨 가므로 책만 보이고 패널이 화면 밑에 남지 않도록 선반 전체를 가져온다.
@@ -234,11 +238,14 @@
 	}
 
 	/**
-	 * 책 버튼의 이름. 책장에는 진행률을 그리지 않으므로 화면 읽기 프로그램에는 이름으로 알린다.
-	 * Obsidian 툴팁도 이 이름을 pre-wrap으로 보여 주므로 제목과 진행률을 줄바꿈으로 나눈다.
+	 * 책 버튼의 이름. 책장에는 진행률을 그리지 않고 리본은 눈으로만 보이므로 화면 읽기 프로그램에는 이름으로 알린다.
+	 * Obsidian 툴팁도 이 이름을 pre-wrap으로 보여 주므로 제목과 나머지를 줄바꿈으로 나눈다.
 	 */
 	function bookLabel(book: ShelfBook): string {
-		return book.progress === undefined ? book.title : `${book.title}\n${progressLabel(book.progress)}`;
+		const lines = [book.title];
+		if (book.favorite) lines.push("즐겨찾기");
+		if (book.progress !== undefined) lines.push(progressLabel(book.progress));
+		return lines.join("\n");
 	}
 
 	// 합성 책등을 그리는 책의 표지에서만 대표색을 뽑는다. 실제 책등 이미지가 보이는 책은 표지를 받지 않는다.
@@ -309,7 +316,7 @@
 
 	/** 뷰가 책 노트 변화를 받을 때 부른다. 컴포넌트를 다시 마운트하지 않아 선반의 가로 스크롤 위치가 남는다. */
 	export function setShelves(next: Shelf[], nextBasis: ShelfBasis): void {
-		shelves = next;
+		allShelves = next;
 		basis = nextBasis;
 	}
 </script>
@@ -324,15 +331,20 @@
 	onkeydown={onLayoutKey}
 >
 	<div class="armarium-bookshelf" style={boxStyle}>
-		<label class="armarium-shelf-basis">
-			선반 기준
-			<select class="dropdown" value={basis} onchange={onBasisSelect}>
-				{#each Object.entries(SHELF_BASIS_LABELS) as [value, label] (value)}
-					<option {value}>{label}</option>
-				{/each}
-			</select>
-		</label>
-		{#each shownShelves as shelf (shelfKey(shelf))}
+		<div class="armarium-shelf-controls">
+			<label class="armarium-shelf-basis">
+				선반 기준
+				<select class="dropdown" value={basis} onchange={onBasisSelect}>
+					{#each Object.entries(SHELF_BASIS_LABELS) as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
+			</label>
+			<button type="button" class="armarium-favorite-filter" aria-pressed={favoritesOnly} onclick={toggleFavoritesOnly}>
+				<Icon name="bookmark" />즐겨찾기만 보기
+			</button>
+		</div>
+		{#each shelves as shelf (shelfKey(shelf))}
 			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
 				<!-- 선반을 감싼 월넛 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->
@@ -426,6 +438,7 @@
 										<div class="face headband"></div>
 									{/if}
 									<div class="face top"></div>
+									{#if book.favorite}<div class="face favorite-ribbon"></div>{/if}
 									<div class="face floor-shadow"></div>
 								</div>
 							</div>
@@ -439,7 +452,7 @@
 				{/if}
 			</section>
 		{:else}
-			<p class="armarium-shelf-empty">책이 없습니다</p>
+			<p class="armarium-shelf-empty">{favoritesOnly ? "즐겨찾기한 책이 없습니다" : "책이 없습니다"}</p>
 		{/each}
 	</div>
 	{#if placement === "side" && pulledBook}
@@ -565,12 +578,43 @@
 		--shelf-back-top: #0b0603;
 		--shelf-back-bottom: #1a0f08;
 	}
+	.armarium-shelf-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--size-4-2) var(--size-4-4);
+		margin-bottom: var(--size-4-6);
+		color: var(--text-muted);
+	}
 	.armarium-shelf-basis {
 		display: flex;
 		align-items: center;
 		gap: var(--size-4-2);
-		margin-bottom: var(--size-4-6);
+	}
+	/* 켜면 책갈피를 채우고 바탕을 깔아, 책이 일부만 보이는 까닭을 알 수 있게 한다. */
+	.armarium-favorite-filter {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--size-4-1);
+		padding: var(--size-4-1) var(--size-4-2);
+		border: none;
+		border-radius: var(--radius-s);
+		background: none;
+		box-shadow: none;
 		color: var(--text-muted);
+		font-size: var(--font-ui-small);
+	}
+	.armarium-favorite-filter:hover,
+	.armarium-favorite-filter[aria-pressed="true"] {
+		background: var(--background-modifier-hover);
+		color: var(--text-normal);
+	}
+	.armarium-favorite-filter[aria-pressed="true"] :global(.armarium-icon) {
+		fill: currentColor;
+	}
+	.armarium-favorite-filter:focus-visible {
+		outline: 2px solid var(--interactive-accent);
+		outline-offset: 1px;
 	}
 	/* 선반을 사이 없이 쌓아 한 책장으로 보이게 한다. 위 선반의 판 앞턱 바로 밑에 다음 선반의 윗단이 붙는다. */
 	.armarium-shelf + .armarium-shelf .armarium-shelf-frame {
@@ -1077,6 +1121,38 @@
 		);
 	}
 	/*
+	 * 즐겨찾기한 책의 가름끈. 책 밑에서 선반 앞턱으로 늘어뜨려 책등의 제목을 가리지 않고, 책 높이와 관계없이 모든 리본이
+	 * 한 줄에 놓여 훑어보기 쉽다. 배경이 늘 월넛 앞턱이라 어떤 색의 책에서도 똑같이 눈에 띈다.
+	 * 색각에 따라 빨강과 월넛색이 비슷해 보일 수 있어 크림색 테를 둘러 명암으로도 구분한다.
+	 */
+	.favorite-ribbon {
+		--w: clamp(8px, calc(var(--thickness) * 0.65), 16px);
+		top: calc(100% - 1px);
+		left: calc((var(--thickness) - var(--w)) / 2);
+		width: var(--w);
+		height: 24px;
+		background: none;
+		/* 책등보다 조금 앞에 띄워 책등이나 바닥 그림자와 겹쳐 깜박이지 않게 한다. */
+		transform: translateZ(calc(var(--depth) / 2 + 1.5px));
+		transition: transform var(--pull-motion);
+		filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.6));
+		pointer-events: none;
+	}
+	/* 끝을 제비꼬리로 자른다. 바깥 요소를 자르면 그림자까지 잘리므로 안쪽 면만 자른다. */
+	.favorite-ribbon::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 5px),
+			linear-gradient(90deg, #fff1d6 0 1.5px, #e8322b 1.5px, #ff5244 40%, #e8322b calc(100% - 1.5px), #fff1d6 0);
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
+	}
+	/* 꺼낸 책은 책등이 옆으로 돌아가므로 리본을 되돌려 정면을 보게 한다. */
+	.armarium-book.pulled .favorite-ribbon {
+		transform: translateZ(calc(var(--depth) / 2 + 1.5px)) rotateY(75deg);
+	}
+	/*
 	 * 꽂힌 책이 판 윗면에 닿은 자리의 접촉 그림자. 책 상자 안 바닥면 자리에 눕혀 두어 비스듬히 돌린 책의 바닥 모양을
 	 * 그대로 따른다. 앞뒤로 --spread만큼 넓혀 책등 앞 판 윗면에 그림자가 번진다. 왼쪽으로는 넓히지 않아 먼저 그린 왼쪽 책의
 	 * 책등을 덮지 않고, 오른쪽으로 넓힌 부분은 오른쪽 책이 덮거나 맨 오른쪽 책의 앞표지 밑에 깔린다.
@@ -1107,6 +1183,7 @@
 		.armarium-book-slot,
 		.armarium-book-slot::before,
 		.armarium-book,
+		.favorite-ribbon,
 		.floor-shadow {
 			transition: none;
 		}

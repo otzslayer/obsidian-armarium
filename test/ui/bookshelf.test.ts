@@ -49,6 +49,11 @@ function without(title: string): StatusShelf[] {
 	return PREVIEW_SHELVES.map((shelf) => ({ ...shelf, books: shelf.books.filter((book) => book.title !== title) }));
 }
 
+const NO_FAVORITES: StatusShelf[] = PREVIEW_SHELVES.map((shelf) => ({
+	...shelf,
+	books: shelf.books.map((book) => ({ ...book, favorite: undefined })),
+}));
+
 /** 책을 즐겨찾기에 추가한 선반 목록. */
 function favorited(title: string, shelves: StatusShelf[] = PREVIEW_SHELVES): StatusShelf[] {
 	return shelves.map((shelf) => ({
@@ -57,9 +62,13 @@ function favorited(title: string, shelves: StatusShelf[] = PREVIEW_SHELVES): Sta
 	}));
 }
 
-/** 선반 하나에 놓인 책. 즐겨찾기한 책은 두 선반에 놓여 제목만으로는 어느 자리인지 알 수 없다. */
-function bookOnShelf(shelf: string, title: string): HTMLElement {
-	return find(`.armarium-book-slot[data-shelf="${shelf}"] .armarium-book[title="${title}"]`);
+/** 화면에 놓인 책들의 제목. */
+function shownTitles(): string[] {
+	return [...document.querySelectorAll<HTMLElement>(".armarium-book")].map((book) => book.title);
+}
+
+function filterButton(): HTMLElement {
+	return find(".armarium-favorite-filter");
 }
 
 /** 책의 독서 상태를 바꿔 그 상태의 선반으로 옮긴 선반 목록. */
@@ -201,52 +210,47 @@ describe.each([
 		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:finished");
 	});
 
-	it("즐겨찾기한 책을 맨 위 즐겨찾기 선반과 원래 선반에 함께 놓는다", () => {
-		setShelves(favorited(BOOK));
+	it("즐겨찾기한 책에만 리본을 달고 책 버튼의 이름으로도 알린다", () => {
+		setShelves(favorited(BOOK, NO_FAVORITES));
 
-		expect(find(".armarium-shelf-label").textContent).toMatch(/^즐겨찾기/);
-		expect(bookOnShelf("favorite", BOOK)).not.toBeNull();
-		expect(bookOnShelf("status:reading", BOOK)).not.toBeNull();
+		expect(document.querySelectorAll(".favorite-ribbon")).toHaveLength(1);
+		expect(bookNamed(BOOK).querySelector(".favorite-ribbon")).not.toBeNull();
+		expect(bookNamed(BOOK).getAttribute("aria-label")).toContain("즐겨찾기");
+		expect(bookNamed(OTHER_BOOK).getAttribute("aria-label")).not.toContain("즐겨찾기");
 	});
 
-	it("즐겨찾기한 책을 독서 상태 선반에서 꺼내 상태를 바꾸면 즐겨찾기 선반이 아니라 새 상태의 선반으로 따라간다", () => {
-		setShelves(favorited(BOOK));
-		click(bookOnShelf("status:reading", BOOK));
-		setShelves(favorited(BOOK, moved(BOOK, "finished")));
+	it("즐겨찾기만 보기를 켜면 즐겨찾기한 책만 보이고 끄면 모든 책이 다시 보인다", () => {
+		setShelves(favorited(BOOK, NO_FAVORITES));
+		const all = shownTitles();
+		expect(filterButton().getAttribute("aria-pressed")).toBe("false");
 
-		expectPulled(BOOK);
-		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:finished");
+		click(filterButton());
+		expect(filterButton().getAttribute("aria-pressed")).toBe("true");
+		expect(shownTitles()).toEqual([BOOK]);
+
+		click(filterButton());
+		expect(shownTitles()).toEqual(all);
 	});
 
-	it("즐겨찾기 선반에서 꺼낸 책은 상태를 바꿔도 즐겨찾기 선반에 남는다", () => {
-		setShelves(favorited(BOOK));
-		click(bookOnShelf("favorite", BOOK));
-		setShelves(favorited(BOOK, moved(BOOK, "finished")));
+	it("즐겨찾기한 책이 없을 때 즐겨찾기만 보기를 켜면 없다고 알린다", () => {
+		setShelves(NO_FAVORITES);
+		click(filterButton());
 
-		expectPulled(BOOK);
-		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("favorite");
+		expect(shownTitles()).toEqual([]);
+		expect(find(".armarium-shelf-empty").textContent).toBe("즐겨찾기한 책이 없습니다");
 	});
 
-	it("즐겨찾기 선반에서 꺼낸 책을 즐겨찾기에서 빼면 원래 선반에서 꺼낸 채로 화면 안에 가져온다", () => {
-		setShelves(favorited(BOOK));
-		click(bookOnShelf("favorite", BOOK));
-		const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
-		setShelves(PREVIEW_SHELVES);
-
+	it("즐겨찾기만 보는 중에 꺼낸 책을 즐겨찾기에서 빼면 상세 패널이 닫히고, 필터를 꺼도 다시 꺼내지지 않는다", () => {
+		setShelves(favorited(BOOK, NO_FAVORITES));
+		click(filterButton());
+		click(bookNamed(BOOK));
 		expectPulled(BOOK);
-		const slot = find(".armarium-book-slot.pulled");
-		expect(slot.dataset.shelf).toBe("status:reading");
-		expect(scrolled.mock.contexts).toContain(slot);
-	});
 
-	it("즐겨찾기에서 뺐다가 다시 추가해도 꺼낸 책이 맨 위 선반으로 튀지 않는다", () => {
-		setShelves(favorited(BOOK));
-		click(bookOnShelf("favorite", BOOK));
-		setShelves(PREVIEW_SHELVES);
-		setShelves(favorited(BOOK));
+		setShelves(NO_FAVORITES);
+		expectPulled();
 
-		expectPulled(BOOK);
-		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:reading");
+		click(filterButton());
+		expectPulled();
 	});
 
 	it("상세 패널의 즐겨찾기 버튼은 지금 상태를 보여 주고 누르면 꺼낸 책의 경로를 넘긴다", () => {

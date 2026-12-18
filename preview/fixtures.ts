@@ -65,6 +65,7 @@ const SPINE_BOOKS: ShelfBook[] = [
 		thickness: 20,
 		height: 224,
 		progress: 1,
+		favorite: true,
 	},
 	{
 		...book("불러오지 못한 책등"),
@@ -83,6 +84,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		coverUrl: "https://image.yes24.com/goods/1457563/L",
 		height: 215,
 		progress: 0.15,
+		favorite: true,
 		binding: "hardcover",
 	},
 	{
@@ -104,6 +106,7 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 		authors: ["Tom Hombergs"],
 		coverUrl: "https://image.yes24.com/goods/120413897/L",
 		thickness: 9,
+		favorite: true,
 		height: 235,
 		progress: 0.7,
 	},
