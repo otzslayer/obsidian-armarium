@@ -7,6 +7,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/assets/separator.svg" alt="" width="165">
+</p>
+
+<p align="center">
   <img src="docs/assets/bookshelf.gif" alt="책장에서 책을 꺼내 상세 패널을 열고 즐겨찾기에 추가한 뒤 즐겨찾기한 책만 골라 보는 화면" width="800">
 </p>
 
@@ -71,6 +75,10 @@ Claude API 키를 넣으면 책을 등록할 때 Claude가 두 가지 일을 합
 키를 넣지 않아도 나머지 기능은 모두 쓸 수 있습니다. 다만 책을 등록할 때마다 태그를 붙이지 못했다는 알림이 뜹니다. 이 알림이 떠도 책은 정상으로 등록됩니다. 태그는 나중에 키를 넣은 뒤 **카테고리와 태그 다시 만들기** 명령으로 채울 수 있습니다.
 
 지금은 Claude만 지원하며 OpenAI와 Gemini도 지원할 예정입니다.
+
+<p align="center">
+  <img src="docs/assets/separator.svg" alt="" width="165">
+</p>
 
 ## 명령
 
@@ -161,6 +169,10 @@ Claude에 보내는 태그에는 책 노트가 아닌 노트의 태그도 들어
 표지와 책등 이미지는 볼트에 저장하지 않고 볼 때마다 주소로 불러옵니다. 그래서 인터넷에 연결되어 있지 않으면 이미지가 보이지 않을 수 있습니다.
 
 YES24에서 찾은 책의 노트에는 소개글과 목차 같은 상품 정보가 출처 링크와 함께 저장됩니다. 이 정보를 이용할 때는 [YES24 Open API 이용약관](https://developers.yes24.com/support/terms)을 따라야 하므로 책 노트를 공개하거나 다른 사람에게 나눠 주기 전에 약관을 확인해 주세요.
+
+<p align="center">
+  <img src="docs/assets/separator.svg" alt="" width="165">
+</p>
 
 ## 문제 제보와 개발
 
