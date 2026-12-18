@@ -10,7 +10,7 @@
 
 	let { status = $bindable(), startDate = $bindable(), endDate = $bindable() }: Props = $props();
 
-	const STATUS_OPTIONS = (["want-to-read", "reading", "finished"] as const).map((value) => ({
+	const STATUS_OPTIONS = (["want-to-read", "purchased", "reading", "finished"] as const).map((value) => ({
 		value,
 		label: STATUS_LABELS[value],
 	}));

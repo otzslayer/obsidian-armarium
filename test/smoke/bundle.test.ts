@@ -148,24 +148,26 @@ describe("빌드한 플러그인 번들", () => {
 		await new Plugin(fakeApp).onload();
 	});
 
-	it("책 등록, 카테고리와 태그, 책 높이, 양장본, 독서 상태, 현재 쪽수, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
+	it("책 등록, 카테고리와 태그, 책 높이, 양장본, 독서 상태, 현재 쪽수, 즐겨찾기, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "search-and-register-book", name: "책 검색해서 등록" },
 			{ id: "register-book-manually", name: "책 직접 등록" },
 			{ id: "regenerate-category-and-tags", name: "카테고리와 태그 다시 만들기" },
 			{ id: "fill-book-heights", name: "책 높이 채우기" },
 			{ id: "fill-hardcovers", name: "양장본 표시 채우기" },
+			{ id: "mark-purchased", name: "구매함" },
 			{ id: "start-reading", name: "읽기 시작" },
 			{ id: "mark-finished", name: "다 읽음으로 표시" },
 			{ id: "mark-abandoned", name: "중단으로 표시" },
 			{ id: "start-rereading", name: "다시 읽기 시작" },
 			{ id: "save-current-page", name: "현재 쪽수 저장" },
+			{ id: "toggle-favorite", name: "즐겨찾기 추가 또는 해제" },
 			{ id: "open-bookshelf", name: "책장 열기" },
 		]);
 		expect(ribbonTitles).toEqual(["책장 열기"]);
 	});
 
-	it("책장 화면은 선반 네 개를 그리고 책등에 제목을 보여 준다", async () => {
+	it("책장 화면은 선반 다섯 개를 그리고 책등에 제목을 보여 준다", async () => {
 		const creator = viewCreators.get("armarium-bookshelf");
 		if (!creator) throw new Error("책장 화면이 등록되지 않았습니다.");
 		const view = creator({ app: fakeApp }) as FakeItemView & { onOpen(): Promise<void>; onClose(): Promise<void> };
@@ -174,7 +176,7 @@ describe("빌드한 플러그인 번들", () => {
 		await settle();
 
 		const labels = [...view.contentEl.querySelectorAll("h3")].map((h) => h.firstChild?.textContent?.trim());
-		expect(labels).toEqual(["읽는 중", "읽고 싶음", "다 읽음", "중단"]);
+		expect(labels).toEqual(["읽는 중", "구매함", "읽고 싶음", "다 읽음", "중단"]);
 		expect(view.contentEl.querySelector(".spine-title")?.textContent).toBe("소년이 온다");
 		// 책장의 선반 기준 선택 상자가 다음 테스트의 등록 창 선택 상자보다 먼저 잡히지 않도록 책장을 닫는다.
 		await view.onClose();
@@ -187,13 +189,14 @@ describe("빌드한 플러그인 번들", () => {
 		if (!select) throw new Error("독서 상태 선택 상자가 없습니다.");
 
 		expect(select.value).toBe("want-to-read");
+		expect([...select.options].map((option) => option.text)).toEqual(["읽고 싶음", "구매함", "읽는 중", "다 읽음"]);
 		expect(dateInputCount()).toBe(0);
 
 		chooseStatus(select, "reading");
 		await settle();
 		expect(dateInputCount()).toBe(2);
 
-		chooseStatus(select, "want-to-read");
+		chooseStatus(select, "purchased");
 		await settle();
 		expect(dateInputCount()).toBe(0);
 	});

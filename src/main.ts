@@ -22,7 +22,7 @@ import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
 import { CurrentPageModal } from "./ui/current-page-modal";
 import { fillBookHeightsWithNotice, fillHardcoversWithNotice } from "./ui/fill-notice";
-import { readingActionWithNotice } from "./ui/reading-notice";
+import { readingActionWithNotice, toggleFavoriteWithNotice } from "./ui/reading-notice";
 import { RegisterBookModal } from "./ui/register-book-modal";
 import { regenerateWithNotice } from "./ui/register-notice";
 import { SearchBookModal } from "./ui/search-book-modal";
@@ -123,6 +123,7 @@ export default class ArmariumPlugin extends Plugin {
 			},
 		});
 		const readingCommands: { id: string; action: ReadingAction }[] = [
+			{ id: "mark-purchased", action: "purchase" },
 			{ id: "start-reading", action: "start-reading" },
 			{ id: "mark-finished", action: "finish" },
 			{ id: "mark-abandoned", action: "abandon" },
@@ -155,6 +156,16 @@ export default class ArmariumPlugin extends Plugin {
 						pages: isPageCount(pages) ? pages : undefined,
 					}).open();
 				}
+				return true;
+			},
+		});
+		this.addCommand({
+			id: "toggle-favorite",
+			name: "즐겨찾기 추가 또는 해제",
+			checkCallback: (checking) => {
+				const book = this.activeBookNote();
+				if (!book) return false;
+				if (!checking) void toggleFavoriteWithNotice(() => armarium.toggleFavorite(book.file.path));
 				return true;
 			},
 		});

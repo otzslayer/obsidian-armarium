@@ -20,6 +20,7 @@ const loadCoverColor = coverColorLoader(async (url) => {
 });
 /** 명령을 쓴 뒤의 독서 상태. 날짜 규칙은 핵심 모듈 테스트가 확인하므로 미리보기는 책을 선반 사이로 옮기기만 한다. */
 const ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
+	purchase: "purchased",
 	"start-reading": "reading",
 	finish: "finished",
 	abandon: "abandoned",
@@ -57,6 +58,8 @@ const bookshelf = mount(Bookshelf, {
 			}, REFRESH_DELAY_MS);
 			return true;
 		},
+		onToggleFavorite: async (path: string) =>
+			updateBook(path, (b) => ({ ...b, favorite: b.favorite ? undefined : true })),
 		// 평점, 리뷰, 인용문 규칙은 핵심 모듈 테스트가 확인하므로 미리보기는 꺼낸 책 값만 바꾼다.
 		// 미리보기 책에는 쪽수가 없어 300쪽 책으로 보고 진행률만 바꾼다.
 		onSaveCurrentPage: async (path: string, page: number) =>
@@ -88,12 +91,15 @@ function updateBook(path: string, update: (book: ShelfBook) => ShelfBook): boole
 }
 bookshelf.setShelves(shelvesOf(basis), basis);
 // 꺼낸 책과 상세 패널도 스크린숏에 담기도록 책 하나를 실제 클릭으로 꺼낸다. 선반은 다음 화면 갱신에 그려진다.
-// ?pull=<제목>으로 꺼낼 책을 고르고, 주지 않으면 첫 책을 꺼낸다. ?pull=로 비우면 아무 책도 꺼내지 않는다.
+// ?pull=<제목>으로 꺼낼 책을 고르고, 주지 않으면 즐겨찾기 선반을 뺀 첫 책을 꺼낸다. ?pull=로 비우면 아무 책도 꺼내지 않는다.
 const pull = params.get("pull");
 requestAnimationFrame(() => {
 	if (pull === "") return;
 	const books = [...document.querySelectorAll<HTMLElement>(".armarium-book")];
-	const target = pull === null ? books[0] : books.find((book) => book.title === pull);
+	const target =
+		pull === null
+			? books.find((book) => !book.closest('[data-shelf="favorite"]'))
+			: books.find((book) => book.title === pull);
 	if (!target) throw new Error(`미리보기에 없는 책입니다: ${pull}`);
 	target.click();
 });

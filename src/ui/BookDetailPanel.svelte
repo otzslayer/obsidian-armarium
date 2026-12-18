@@ -6,6 +6,8 @@
 		/** 독서 상태를 바꿨으면 true를 돌려준다. */
 		onReadingAction?: (path: string, action: ReadingAction) => Promise<boolean>;
 		onOpenNote?: (path: string) => void;
+		/** 즐겨찾기에 추가하거나 뺐으면 true를 돌려준다. */
+		onToggleFavorite?: (path: string) => Promise<boolean>;
 		/** 아래 넷은 저장했으면 true를 돌려준다. */
 		onSaveCurrentPage?: (path: string, page: number) => Promise<boolean>;
 		onSaveRating?: (path: string, rating: number | undefined) => Promise<boolean>;
@@ -50,6 +52,7 @@
 		drafts,
 		onReadingAction,
 		onOpenNote,
+		onToggleFavorite,
 		onSaveCurrentPage,
 		onSaveRating,
 		onSaveReview,
@@ -150,6 +153,15 @@
 	<!-- 어떤 책인지를 먼저 보여 준다. 저자와 번역자는 라벨 칸 대신 제목 아래에 지음, 옮김을 붙여 쓴다. -->
 	<header class="armarium-book-detail-head">
 		<h3 class="armarium-book-detail-title" id="{id}-title">{book.title}</h3>
+		<button
+			type="button"
+			class="clickable-icon armarium-icon-button armarium-favorite-button"
+			aria-label="즐겨찾기"
+			aria-pressed={book.favorite === true}
+			onclick={() => void onToggleFavorite?.(book.path)}
+		>
+			<Icon name="bookmark" />
+		</button>
 		<button
 			type="button"
 			class="clickable-icon armarium-icon-button"
@@ -324,12 +336,16 @@
 		}
 	}
 
-	/* 제목 오른쪽에 책 노트 열기 아이콘을 두고, 저자와 번역자, 원제는 그 아래 줄에 패널 폭 전체로 놓는다. */
+	/* 제목 오른쪽에 즐겨찾기와 책 노트 열기 아이콘을 두고, 저자와 번역자, 원제는 그 아래 줄에 패널 폭 전체로 놓는다. */
 	.armarium-book-detail-head {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr) auto auto;
 		align-items: start;
-		column-gap: var(--size-4-2);
+		column-gap: var(--size-4-1);
+	}
+	/* 즐겨찾기한 책은 책갈피를 채워 그린다. */
+	.armarium-favorite-button[aria-pressed="true"] :global(.armarium-icon) {
+		fill: currentColor;
 	}
 	.armarium-book-detail-head p {
 		grid-column: 1 / -1;

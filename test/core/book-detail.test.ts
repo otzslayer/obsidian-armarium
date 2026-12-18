@@ -80,8 +80,8 @@ describe("상세 패널에 보일 책 정보", () => {
 		expect((await bookOf({ status: "abandoned" })).readings).toEqual([{}]);
 	});
 
-	it("읽고 싶음인 책은 지금 회차가 없다", async () => {
-		const book = await bookOf({ status: "want-to-read", past_readings: ["2023-01-01 ~ 2023-02-10"] });
+	it.each(["want-to-read", "purchased"])("%s인 책은 지금 회차가 없다", async (status) => {
+		const book = await bookOf({ status, past_readings: ["2023-01-01 ~ 2023-02-10"] });
 
 		expect(book.readings).toEqual([{ startDate: "2023-01-01", endDate: "2023-02-10" }]);
 	});

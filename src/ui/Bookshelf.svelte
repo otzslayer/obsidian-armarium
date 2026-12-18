@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Shelf, ShelfBasis, ShelfBook } from "../core/armarium";
+	import { type Shelf, type ShelfBasis, type ShelfBook, type ShownShelf, withFavoriteShelf } from "../core/armarium";
 	import { tick } from "svelte";
 	import BookDetailPanel, { type BookDetailActions } from "./BookDetailPanel.svelte";
 	import {
@@ -48,21 +48,23 @@
 
 	let shelves = $state<Shelf[]>([]);
 	let basis = $state<ShelfBasis>("status");
+	/** 화면에 그리는 선반. 선반 기준과 관계없이 즐겨찾기 선반을 맨 위에 더한다. */
+	const shownShelves = $derived(withFavoriteShelf(shelves));
 	/**
 	 * 꺼낸 책의 경로. 책 객체 대신 경로를 두어, 독서 상태를 바꿔 선반이 다시 그려져도 같은 책을 꺼낸 채로 두고
 	 * 책 노트가 사라지면 꺼낸 책도 없어진다.
 	 */
 	let pulledPath = $state<string | undefined>();
-	/** 책을 꺼낸 선반의 키. 태그 선반에서는 책 하나가 여러 선반에 놓여 어느 자리의 책을 꺼냈는지도 알아야 한다. */
+	/** 책을 꺼낸 선반의 키. 태그 선반이나 즐겨찾기한 책은 책 하나가 여러 선반에 놓여 어느 자리의 책을 꺼냈는지도 알아야 한다. */
 	let pulledFrom = $state<string | undefined>();
 	const pulledBook = $derived(shelves.flatMap((shelf) => shelf.books).find((book) => book.path === pulledPath));
 	/**
 	 * 꺼낸 책이 보이는 선반. 꺼낸 선반에 그 책이 남아 있으면 그 선반이고, 독서 상태를 바꿔 다른 선반으로 옮겨 갔으면
-	 * 그 책이 놓인 첫 선반이다.
+	 * 그 책이 놓인 첫 선반이다. 이때 맨 위의 즐겨찾기 선반으로 튀지 않도록 즐겨찾기 선반은 빼고 찾는다.
 	 */
 	const pulledShelfKey = $derived.by(() => {
-		const keys = shelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
-		return keys.find((key) => key === pulledFrom) ?? keys[0];
+		const keys = shownShelves.filter((shelf) => shelf.books.some((b) => b.path === pulledPath)).map(shelfKey);
+		return keys.find((key) => key === pulledFrom) ?? keys.find((key) => key !== FAVORITE_SHELF_KEY);
 	});
 	/**
 	 * 상세 패널에 쓰다 만 리뷰와 인용문. 좁은 화면에서는 독서 상태를 바꾸거나 화면 폭이 배치 경계를 넘으면 패널을
@@ -80,11 +82,15 @@
 	/** 표지 주소별 대표색. 뽑지 못한 표지는 null로 남겨 같은 책장에서 다시 요청하지 않는다. */
 	let coverColors = $state<Record<string, Rgb | null>>({});
 
+	const FAVORITE_SHELF_KEY = "favorite";
+
 	/**
 	 * 선반을 구분하는 키. 이름 앞에 기준을 붙여, 이름이 "미분류"인 카테고리 선반과 이름 없는 미분류 선반이 겹치지 않는다.
 	 */
-	function shelfKey(shelf: Shelf): string {
+	function shelfKey(shelf: ShownShelf): string {
 		switch (shelf.basis) {
+			case "favorite":
+				return FAVORITE_SHELF_KEY;
 			case "status":
 				return `status:${shelf.status}`;
 			case "category":
@@ -111,7 +117,7 @@
 		return coverColors[url] ?? clothColor(book.title);
 	}
 
-	function isPulled(shelf: Shelf, book: ShelfBook): boolean {
+	function isPulled(shelf: ShownShelf, book: ShelfBook): boolean {
 		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
@@ -120,7 +126,7 @@
 		return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 	}
 
-	async function togglePulled(shelf: Shelf, book: ShelfBook): Promise<void> {
+	async function togglePulled(shelf: ShownShelf, book: ShelfBook): Promise<void> {
 		const pulled = isPulled(shelf, book);
 		pulledPath = pulled ? undefined : book.path;
 		pulledFrom = pulled ? undefined : shelfKey(shelf);
@@ -130,7 +136,7 @@
 		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 	}
 
-	function onBookKey(event: KeyboardEvent, shelf: Shelf, book: ShelfBook): void {
+	function onBookKey(event: KeyboardEvent, shelf: ShownShelf, book: ShelfBook): void {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
 			togglePulled(shelf, book);
@@ -170,15 +176,17 @@
 	}
 
 	/**
-	 * 독서 상태를 바꾸면 꺼낸 책이 다른 선반으로 옮겨 가 가로 스크롤 밖에 놓일 수 있어 그 책을 화면 안으로 가져온다.
-	 * 다른 책 노트가 바뀌어 책장을 다시 그릴 때는 사용자가 옮겨 둔 스크롤을 건드리지 않도록 독서 상태가 바뀔 때만 움직인다.
+	 * 독서 상태를 바꾸거나 즐겨찾기에서 빼면 꺼낸 책이 다른 선반으로 옮겨 가 가로 스크롤 밖에 놓일 수 있어 그 책을 화면 안으로 가져온다.
+	 * 다른 책 노트가 바뀌어 책장을 다시 그릴 때는 사용자가 옮겨 둔 스크롤을 건드리지 않도록 꺼낸 선반이 바뀔 때만 움직인다.
 	 */
-	let lastPulled: { path: string; status: string } | undefined;
+	let lastPulled: { path: string; shelf: string | undefined } | undefined;
 	$effect(() => {
 		const book = pulledBook;
-		const moved = book && lastPulled?.path === book.path && lastPulled.status !== book.status;
-		lastPulled = book && { path: book.path, status: book.status };
+		const moved = book && lastPulled?.path === book.path && lastPulled.shelf !== pulledShelfKey;
+		lastPulled = book && { path: book.path, shelf: pulledShelfKey };
 		if (!moved) return;
+		// 옮겨 간 선반을 꺼낸 선반으로 삼아, 떠난 선반에 책이 다시 놓여도 그쪽으로 되돌아가지 않게 한다.
+		pulledFrom = pulledShelfKey;
 		const slot = pulledSlot();
 		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
 		// 선반 아래의 패널도 책을 따라 옮겨 가므로 책만 보이고 패널이 화면 밑에 남지 않도록 선반 전체를 가져온다.
@@ -324,7 +332,7 @@
 				{/each}
 			</select>
 		</label>
-		{#each shelves as shelf (shelfKey(shelf))}
+		{#each shownShelves as shelf (shelfKey(shelf))}
 			{@const key = shelfKey(shelf)}
 			<section class="armarium-shelf">
 				<!-- 선반을 감싼 월넛 틀. 테두리가 기둥과 윗단이 되고, 안쪽이 그늘진 뒤판이 된다. -->

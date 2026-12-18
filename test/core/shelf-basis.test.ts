@@ -73,7 +73,7 @@ describe("카테고리 선반", () => {
 		expect(titlesOf(await armarium.listShelves("category"))).toEqual([["인문", ["가면", "나무", "다정한 것"]]]);
 	});
 
-	it("독서 상태가 없거나 네 값이 아닌 노트는 놓지 않는다", async () => {
+	it("독서 상태가 없거나 정해진 값이 아닌 노트는 놓지 않는다", async () => {
 		await vault.createNote("armarium/상태 없음.md", { title: "상태 없음", category: "역사" }, "");
 		await addNote("옛 형식", { status: "📖 읽는 중", category: "역사" });
 

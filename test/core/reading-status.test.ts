@@ -23,6 +23,23 @@ describe("독서 상태 바꾸기", () => {
 		return vault.note(PATH)?.frontmatter;
 	}
 
+	it("읽고 싶음인 책을 구매함으로 바꾸면 날짜 없이 독서 상태만 바뀐다", async () => {
+		await addBook({ status: "want-to-read", created: "2026-01-01" });
+
+		const result = await armarium.applyReadingAction(PATH, "purchase");
+
+		expect(result).toEqual({ ok: true, status: "purchased" });
+		expect(frontmatter()).toEqual({ title: "소년이 온다", status: "purchased", created: "2026-01-01" });
+	});
+
+	it("구매함인 책을 읽기 시작하면 읽는 중이 되고 오늘 날짜가 시작일로 들어간다", async () => {
+		await addBook({ status: "purchased" });
+
+		await armarium.applyReadingAction(PATH, "start-reading");
+
+		expect(frontmatter()).toEqual({ title: "소년이 온다", status: "reading", start_date: TEST_TODAY });
+	});
+
 	it("읽고 싶음인 책을 읽기 시작하면 읽는 중이 되고 오늘 날짜가 시작일로 들어간다", async () => {
 		await addBook({ status: "want-to-read", created: "2026-01-01" });
 
@@ -159,10 +176,11 @@ describe("다시 읽기 시작", () => {
 });
 
 describe("독서 상태별로 쓸 수 있는 명령", () => {
-	const ACTIONS: ReadingAction[] = ["start-reading", "finish", "abandon", "start-rereading"];
+	const ACTIONS: ReadingAction[] = ["purchase", "start-reading", "finish", "abandon", "start-rereading"];
 
 	it.each([
-		["want-to-read", ["start-reading", "finish", "abandon"]],
+		["want-to-read", ["purchase", "start-reading", "finish", "abandon"]],
+		["purchased", ["start-reading", "finish", "abandon"]],
 		["reading", ["finish", "abandon"]],
 		["finished", ["start-rereading"]],
 		["abandoned", ["start-rereading"]],
@@ -185,7 +203,7 @@ describe("독서 상태별로 쓸 수 있는 명령", () => {
 		expect(vault.note(PATH)?.frontmatter).toEqual(before);
 	});
 
-	it("독서 상태가 없거나 네 값이 아닌 노트는 독서 상태 없이 거부한다", async () => {
+	it("독서 상태가 없거나 정해진 값이 아닌 노트는 독서 상태 없이 거부한다", async () => {
 		const vault = new MemoryVault();
 		const armarium = testArmarium({ vault });
 		await vault.createNote(PATH, { title: "소년이 온다", status: "paused" }, "");
@@ -227,7 +245,7 @@ describe("현재 쪽수 저장", () => {
 		expect(vault.note(PATH)?.frontmatter.current_page).toBe(120);
 	});
 
-	it.each(["want-to-read", "finished", "abandoned"])("%s인 책에는 저장하지 않는다", async (status) => {
+	it.each(["want-to-read", "purchased", "finished", "abandoned"])("%s인 책에는 저장하지 않는다", async (status) => {
 		await vault.createNote(PATH, { title: "소년이 온다", status }, "");
 
 		expect(await armarium.saveCurrentPage(PATH, 120)).toEqual({ ok: false, reason: "not-reading" });

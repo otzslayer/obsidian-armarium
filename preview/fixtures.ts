@@ -2,11 +2,8 @@ import type { CategoryShelf, ReadingStatus, ShelfBook, StatusShelf, TagShelf } f
 
 // 선반 계산은 핵심 모듈 테스트가 확인하므로 여기서는 화면 모양을 볼 수 있는 고정 데이터만 넣는다.
 const WANT_TO_READ_TITLES = [
-	"작별하지 않는다",
-	"불편한 편의점",
 	"이처럼 사소한 것들",
 	"도둑맞은 집중력",
-	"세이노의 가르침",
 	"아주 희미한 빛으로도",
 	"모순",
 	"호모 데우스",
@@ -116,12 +113,14 @@ const SYNTHETIC_BOOKS: ShelfBook[] = [
 /** 미리보기 책장에 꽂는 선반. 꺼낸 책을 경로로 고르므로 책 노트 경로가 겹치면 안 된다. */
 export const PREVIEW_SHELVES: StatusShelf[] = [
 	onShelf("reading", [...SPINE_BOOKS, ...SYNTHETIC_BOOKS]),
+	onShelf("purchased", ["작별하지 않는다", "불편한 편의점", "세이노의 가르침"].map(book)),
 	onShelf("want-to-read", WANT_TO_READ_TITLES.map(book)),
 	onShelf("finished", [
 		{
 			...book("희랍어 시간"),
 			// 평점, 리뷰, 인용문을 채운 책. --pull "희랍어 시간"으로 꺼내 본다.
 			authors: ["한강"],
+			favorite: true,
 			rating: 4.5,
 			review: "말을 잃어 가는 사람과 빛을 잃어 가는 사람이 서로에게 닿는 이야기.",
 			quotes: [

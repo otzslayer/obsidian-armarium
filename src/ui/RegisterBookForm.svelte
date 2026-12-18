@@ -35,7 +35,7 @@
 				pages: pages ?? undefined,
 				isbn: isbn.trim() || undefined,
 				status,
-				// 읽고 싶음이면 Armarium.registerBook이 날짜를 버린다.
+				// 읽고 싶음이나 구매함이면 Armarium.registerBook이 날짜를 버린다.
 				startDate,
 				endDate,
 			});

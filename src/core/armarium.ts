@@ -15,11 +15,11 @@ export function isBookNotePath(path: string): boolean {
 	);
 }
 
-export type ReadingStatus = "want-to-read" | "reading" | "finished" | "abandoned";
+export type ReadingStatus = "want-to-read" | "purchased" | "reading" | "finished" | "abandoned";
 
-/** 지금 회차의 시작일과 종료일을 남기는 독서 상태인지. 읽고 싶음은 아직 회차가 없다. */
+/** 지금 회차의 시작일과 종료일을 남기는 독서 상태인지. 읽고 싶음과 구매함은 아직 회차가 없다. */
 export function hasReadingDates(status: ReadingStatus): boolean {
-	return status !== "want-to-read";
+	return status !== "want-to-read" && status !== "purchased";
 }
 
 /** 등록할 때 고르는 독서 상태와 지금 회차의 날짜. */
@@ -59,10 +59,11 @@ type BookFields = Pick<ManualBookInput, "title" | "authors" | "publisher" | "pub
 	> & { yes24Id?: string };
 
 /** 책 노트에서 독서 상태를 바꾸는 명령. */
-export type ReadingAction = "start-reading" | "finish" | "abandon" | "start-rereading";
+export type ReadingAction = "purchase" | "start-reading" | "finish" | "abandon" | "start-rereading";
 
 /** 명령을 쓴 뒤의 독서 상태. */
 const READING_ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
+	purchase: "purchased",
 	"start-reading": "reading",
 	finish: "finished",
 	abandon: "abandoned",
@@ -71,12 +72,14 @@ const READING_ACTION_STATUS: Record<ReadingAction, ReadingStatus> = {
 
 /**
  * 명령마다 쓸 수 있는 지금 독서 상태. 끝난 회차에 읽기 시작을 쓰면 그 회차의 시작일을 덮어쓰므로
- * 다 읽음과 중단에서는 다시 읽기 시작만 쓴다. 읽고 싶음에서 바로 끝내면 종료일만 남는다.
+ * 다 읽음과 중단에서는 다시 읽기 시작만 쓴다. 읽고 싶음이나 구매함에서 바로 끝내면 종료일만 남는다.
+ * 빌려 읽는 책은 구매함을 거치지 않으므로 읽고 싶음에서도 바로 읽기 시작할 수 있다.
  */
 const READING_ACTION_FROM: Record<ReadingAction, ReadingStatus[]> = {
-	"start-reading": ["want-to-read"],
-	finish: ["want-to-read", "reading"],
-	abandon: ["want-to-read", "reading"],
+	purchase: ["want-to-read"],
+	"start-reading": ["want-to-read", "purchased"],
+	finish: ["want-to-read", "purchased", "reading"],
+	abandon: ["want-to-read", "purchased", "reading"],
 	"start-rereading": ["finished", "abandoned"],
 };
 
@@ -96,7 +99,7 @@ export function canSaveCurrentPage(status: unknown): boolean {
 
 export type ReadingActionResult =
 	| { ok: true; status: ReadingStatus }
-	/** status는 책 노트의 독서 상태이고, 없거나 네 값이 아니면 속성을 두지 않는다. */
+	/** status는 책 노트의 독서 상태이고, 없거나 정해진 값이 아니면 속성을 두지 않는다. */
 	| { ok: false; reason: "not-allowed"; status?: ReadingStatus }
 	| { ok: false; reason: "not-book-note" };
 
@@ -104,6 +107,9 @@ export type ReadingActionResult =
 const NOT_BOOK_NOTE = { ok: false, reason: "not-book-note" } as const;
 
 export type DeleteBookResult = { ok: true } | { ok: false; reason: "not-book-note" };
+
+/** favorite는 바꾼 뒤의 값이다. */
+export type FavoriteResult = { ok: true; favorite: boolean } | { ok: false; reason: "not-book-note" };
 
 export type CurrentPageResult = { ok: true } | { ok: false; reason: "not-book-note" | "not-reading" | "invalid-page" };
 
@@ -136,10 +142,11 @@ export type RegisterResult =
 
 /**
  * 선반마다 최근인 책부터 놓을 때 비교하는 날짜 속성. 키 순서가 책장 첫 선반부터의 순서이고
- * 지금 읽는 책을 가장 먼저 보여 준다. Record라서 독서 상태가 늘면 선반을 빠뜨린 채로 컴파일되지 않는다.
+ * 지금 읽는 책, 다음에 읽을 수 있는 이미 산 책을 먼저 보여 준다. Record라서 독서 상태가 늘면 선반을 빠뜨린 채로 컴파일되지 않는다.
  */
 const SHELF_SORT_DATE: Record<ReadingStatus, string> = {
 	reading: "start_date",
+	purchased: "created",
 	"want-to-read": "created",
 	finished: "end_date",
 	abandoned: "end_date",
@@ -191,6 +198,8 @@ export interface ShelfBook {
 	path: string;
 	title: string;
 	status: ReadingStatus;
+	/** 즐겨찾기한 책이면 true. 아니면 속성을 두지 않는다. */
+	favorite?: true;
 	/** 합성 책등과 상세 패널에 보이는 저자. 저자가 없으면 속성을 두지 않는다. */
 	authors?: string[];
 	/** 아래 상세 패널 값도 비어 있으면 속성을 두지 않는다. */
@@ -198,7 +207,7 @@ export interface ShelfBook {
 	originalTitle?: string;
 	category?: string;
 	tags?: string[];
-	/** 독서 기록. 지난 회차부터 지금 회차 순서이고 읽고 싶음인 책에는 지금 회차가 없다. */
+	/** 독서 기록. 지난 회차부터 지금 회차 순서이고 읽고 싶음이나 구매함인 책에는 지금 회차가 없다. */
 	readings: ReadingRecord[];
 	/** 합성 책등의 배경색을 뽑을 표지 이미지 주소. */
 	coverUrl?: string;
@@ -251,6 +260,15 @@ export interface TagShelf {
 
 export type Shelf = StatusShelf | CategoryShelf | TagShelf;
 
+/** 즐겨찾기한 책을 모은 선반. 선반 기준과 관계없이 책장 맨 위에 놓인다. */
+export interface FavoriteShelf {
+	basis: "favorite";
+	books: ShelfBook[];
+}
+
+/** 책장이 그리는 선반. 선반 기준으로 나눈 선반에 즐겨찾기 선반을 더한 것이다. */
+export type ShownShelf = FavoriteShelf | Shelf;
+
 export interface ArmariumDeps {
 	vault: VaultPort;
 	/** 검색할 순서대로 놓은 출처. */
@@ -294,6 +312,11 @@ function isSizeMm(value: unknown): value is number {
 /** 책 노트의 제본은 hardcover만 쓴다. 출처와 손으로 적은 값에 같은 기준을 쓴다. */
 function isHardcover(value: unknown): value is Binding {
 	return value === "hardcover";
+}
+
+/** Obsidian 속성 패널의 체크박스가 남기는 true만 즐겨찾기로 본다. */
+function isFavorite(frontmatter: Frontmatter): boolean {
+	return frontmatter.favorite === true;
 }
 
 /** 쪽수의 최솟값과 단위. 쪽수를 받는 입력란과 알림 문구도 이 값을 쓴다. */
@@ -375,7 +398,7 @@ function parsePastReading(line: string): ReadingRecord | undefined {
 	return match ? readingRecord(match[1], match[2]) : undefined;
 }
 
-/** 지난 회차 다음에 지금 회차를 놓는다. 읽고 싶음은 아직 지금 회차가 없다. */
+/** 지난 회차 다음에 지금 회차를 놓는다. 읽고 싶음과 구매함은 아직 지금 회차가 없다. */
 function readingsOf(frontmatter: Frontmatter, status: ReadingStatus): ReadingRecord[] {
 	const past = textList(frontmatter.past_readings)
 		.map(parsePastReading)
@@ -442,6 +465,7 @@ function shelfBookOf(note: NoteFile, status: ReadingStatus): ShelfBook {
 	if (isSizeMm(height)) book.height = height;
 	const binding = textOf(note.frontmatter.binding);
 	if (isHardcover(binding)) book.binding = binding;
+	if (isFavorite(note.frontmatter)) book.favorite = true;
 	if (isRating(rating)) book.rating = rating;
 	const reviewText = textOf(review);
 	if (reviewText) book.review = reviewText;
@@ -539,6 +563,21 @@ function compareRecentFirst(a: string | undefined, b: string | undefined): numbe
 
 function compareTitle(a: ShelfBook, b: ShelfBook): number {
 	return a.title.localeCompare(b.title, "ko");
+}
+
+/**
+ * 즐겨찾기한 책이 있으면 그 책을 제목 가나다순으로 모은 선반을 맨 앞에 더한다. 책은 원래 선반에도 그대로 둔다.
+ * 태그 선반에서는 같은 책이 여러 선반에 놓이므로 경로가 같은 책은 한 번만 모은다.
+ */
+export function withFavoriteShelf(shelves: Shelf[]): ShownShelf[] {
+	const favorites = new Map(
+		shelves
+			.flatMap((shelf) => shelf.books)
+			.filter((book) => book.favorite)
+			.map((book) => [book.path, book]),
+	);
+	if (favorites.size === 0) return shelves;
+	return [{ basis: "favorite", books: [...favorites.values()].sort(compareTitle) }, ...shelves];
 }
 
 /**
@@ -783,12 +822,27 @@ export class Armarium {
 			}
 			if (status === "reading") {
 				frontmatter.start_date = this.deps.today();
-			} else {
+			} else if (hasReadingDates(status)) {
 				frontmatter.end_date = this.deps.today();
 				delete frontmatter.current_page;
 			}
 		});
 		return result;
+	}
+
+	/**
+	 * 책을 즐겨찾기에 추가하거나, 이미 즐겨찾기한 책이면 뺀다. 독서 상태와 관계없이 쓴다.
+	 * 화면이 늦게 갱신돼도 어긋나지 않도록 쓰는 순간의 속성을 뒤집는다.
+	 */
+	async toggleFavorite(path: string): Promise<FavoriteResult> {
+		if (!(await this.isBookNote(path))) return NOT_BOOK_NOTE;
+		let favorite = false;
+		await this.deps.vault.updateFrontmatter(path, (frontmatter) => {
+			favorite = !isFavorite(frontmatter);
+			if (favorite) frontmatter.favorite = true;
+			else delete frontmatter.favorite;
+		});
+		return { ok: true, favorite };
 	}
 
 	/** 읽는 중인 책의 현재 쪽수를 저장한다. 책의 쪽수를 알면 그보다 큰 값은 받지 않는다. */
@@ -884,7 +938,7 @@ export class Armarium {
 	}
 
 	/**
-	 * 책장의 선반 목록. 독서 상태 선반은 책이 없어도 네 개를 모두 돌려준다.
+	 * 책장의 선반 목록. 독서 상태 선반은 책이 없어도 다섯 개를 모두 돌려준다.
 	 * 카테고리와 태그 선반은 책이 있는 선반만 돌려주고 선반 안의 책은 제목 가나다순이다.
 	 */
 	listShelves(): Promise<StatusShelf[]>;
