@@ -148,12 +148,13 @@ describe("빌드한 플러그인 번들", () => {
 		await new Plugin(fakeApp).onload();
 	});
 
-	it("책 등록, 카테고리와 태그, 책 높이, 독서 상태, 현재 쪽수, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
+	it("책 등록, 카테고리와 태그, 책 높이, 양장본, 독서 상태, 현재 쪽수, 책장 열기 명령과 책장 열기 리본 아이콘을 등록한다", () => {
 		expect(commands.map(({ id, name }) => ({ id, name }))).toEqual([
 			{ id: "search-and-register-book", name: "책 검색해서 등록" },
 			{ id: "register-book-manually", name: "책 직접 등록" },
 			{ id: "regenerate-category-and-tags", name: "카테고리와 태그 다시 만들기" },
 			{ id: "fill-book-heights", name: "책 높이 채우기" },
+			{ id: "fill-hardcovers", name: "양장본 표시 채우기" },
 			{ id: "start-reading", name: "읽기 시작" },
 			{ id: "mark-finished", name: "다 읽음으로 표시" },
 			{ id: "mark-abandoned", name: "중단으로 표시" },
@@ -208,14 +209,18 @@ describe("빌드한 플러그인 번들", () => {
 		expect(document.querySelector('input[type="search"]')).toBeNull();
 	});
 
-	it("YES24 키가 없으면 책 높이를 받지 않고 키가 필요하다는 알림을 띄운다", async () => {
-		secrets.clear();
+	it.each(["fill-book-heights", "fill-hardcovers"])(
+		"YES24 키가 없으면 %s는 키가 필요하다는 알림을 띄운다",
+		async (id) => {
+			secrets.clear();
+			notices.length = 0;
 
-		runCommand("fill-book-heights");
-		await settle();
+			runCommand(id);
+			await settle();
 
-		expect(notices[notices.length - 1]).toContain("YES24 API 키");
-	});
+			expect(notices[notices.length - 1]).toContain("YES24 API 키");
+		},
+	);
 
 	it("YES24 키가 있으면 검색 창을 연다", async () => {
 		document.body.replaceChildren();

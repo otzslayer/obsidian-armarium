@@ -17,11 +17,11 @@ import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_CLAUDE_MODEL, DEFAUL
 import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
-import { fillBookHeightsWithNotice } from "./ui/book-height-notice";
 import { storedDetailWidth } from "./ui/bookshelf-layout";
 import { BOOKSHELF_VIEW_TYPE, BookshelfView } from "./ui/bookshelf-view";
 import { coverColorLoader } from "./ui/cover-color";
 import { CurrentPageModal } from "./ui/current-page-modal";
+import { fillBookHeightsWithNotice, fillHardcoversWithNotice } from "./ui/fill-notice";
 import { readingActionWithNotice } from "./ui/reading-notice";
 import { RegisterBookModal } from "./ui/register-book-modal";
 import { regenerateWithNotice } from "./ui/register-notice";
@@ -109,6 +109,17 @@ export default class ArmariumPlugin extends Plugin {
 					return;
 				}
 				void fillBookHeightsWithNotice(() => armarium.fillBookHeights());
+			},
+		});
+		this.addCommand({
+			id: "fill-hardcovers",
+			name: "양장본 표시 채우기",
+			callback: () => {
+				if (!this.secret(this.settings.yes24SecretName)) {
+					new Notice("양장본인지 확인하려면 설정에서 YES24 API 키를 넣어야 합니다.");
+					return;
+				}
+				void fillHardcoversWithNotice(() => armarium.fillHardcovers());
 			},
 		});
 		const readingCommands: { id: string; action: ReadingAction }[] = [

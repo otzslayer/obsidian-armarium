@@ -1,4 +1,4 @@
-import type { BookCandidate, DetailOptions, MetadataSourcePort, SourceBook } from "../core/metadata-source";
+import type { Binding, BookCandidate, DetailOptions, MetadataSourcePort, SourceBook } from "../core/metadata-source";
 import type { HttpGet, HttpGetBytes } from "./http";
 import { decodeEntities, toPlainText } from "./plain-text";
 
@@ -29,6 +29,8 @@ interface Yes24DetailItem extends Yes24Item {
 	length: number | null;
 	/** 책 두께(mm). */
 	height: number | null;
+	/** 국내도서의 제본. 양장본은 "양장"이고 표기가 없는 책과 외국도서는 null이다(ADR-0004). */
+	itemFormat: string | null;
 	contentDetail: { bookIntroduction: string | null; tableOfContents: string | null } | null;
 }
 
@@ -129,9 +131,21 @@ function classify(goodsSortNm: string | null): { category?: string; language: st
 	return { language: "en" };
 }
 
+/** 상품 페이지의 제목 옆 표기. "[ Hardcover ]"나 "[ Paperback, 2nd Edition ]"처럼 적혀 있다. */
+const PAGE_FEATURE = /class="gd_feature">([^<]*)</;
+
+/** 제목이나 소개글에 나온 Hardcover를 제본으로 읽지 않도록 제목 옆 표기만 본다(ADR-0004). */
+function isHardcoverPage(html: string): boolean {
+	return /\bhard(cover|back)\b/i.test(PAGE_FEATURE.exec(html)?.[1] ?? "");
+}
+
 function nonEmpty(value: string | null | undefined): string | undefined {
 	const text = decodeEntities(value ?? "").trim();
 	return text || undefined;
+}
+
+function productPageUrl(item: Yes24Item): string {
+	return `https://www.yes24.com/product/goods/${Number(item.itemId)}`;
 }
 
 /**
@@ -139,7 +153,7 @@ function nonEmpty(value: string | null | undefined): string | undefined {
  * yes24.com의 https 주소이고 Markdown 링크를 끊는 글자가 없을 때만 응답 값을 쓰고, 아니면 상품 번호로 만든다.
  */
 function productLink(item: Yes24DetailItem): string {
-	const fallback = `https://www.yes24.com/product/goods/${Number(item.itemId)}`;
+	const fallback = productPageUrl(item);
 	const link = (item.link ?? "").trim();
 	try {
 		const url = new URL(link);
@@ -231,7 +245,23 @@ export class Yes24Source implements MetadataSourcePort {
 		if (!item) throw new Error(`YES24에서 상품을 찾지 못했습니다: ${sourceId}`);
 		// 책등 확인은 이미지를 한 번 더 받으므로 책등 주소가 필요 없는 호출에서는 건너뛴다.
 		const spineUrl = options?.spine === false ? undefined : await this.realSpine(nonEmpty(item.sideCover));
-		return { ...sourceBookOf(item), spineUrl };
+		return { ...sourceBookOf(item), spineUrl, binding: await this.bindingOf(item, options?.binding !== false) };
+	}
+
+	/**
+	 * 국내도서는 응답의 itemFormat으로, 이 값이 비어 있는 외국도서는 상품 페이지의 표기로 양장본인지 본다(ADR-0004).
+	 * "반양장"은 종이 표지라서 "양장"과 정확히 같은 값만 양장본으로 본다. 페이지를 받지 못하면 제본을 비워 둔다.
+	 */
+	private async bindingOf(item: Yes24DetailItem, readPage: boolean): Promise<Binding | undefined> {
+		if (item.itemFormat?.trim() === "양장") return "hardcover";
+		if (!readPage || !item.goodsSortNm?.startsWith("외국도서")) return undefined;
+		try {
+			const { status, bytes } = await this.httpBytes(productPageUrl(item));
+			return status === 200 && isHardcoverPage(new TextDecoder().decode(bytes)) ? "hardcover" : undefined;
+		} catch (error) {
+			console.warn("Armarium: YES24 상품 페이지에서 제본을 확인하지 못함", error);
+			return undefined;
+		}
 	}
 
 	/**

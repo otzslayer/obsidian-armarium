@@ -102,7 +102,7 @@
 	/**
 	 * 책 상자의 색. 합성 책등의 배경이고 책머리 양옆의 표지 두께에도 쓴다. 표지가 없거나 대표색을 뽑지 못한 책은
 	 * 제목으로 고른 천 장정 색을 쓰고, 대표색을 기다리는 합성 책등은 그동안 중립색으로 둔다. 실제 책등 이미지가 보이는
-	 * 책은 표지를 받지 않으므로 천 장정 색이 책머리 양옆의 얇은 띠에만 보인다.
+	 * 책은 표지를 받지 않으므로 천 장정 색이 책머리의 표지 두께에만 보인다.
 	 */
 	function spineColor(book: ShelfBook): Rgb {
 		const url = book.coverUrl;
@@ -345,6 +345,7 @@
 								<div
 									class="armarium-book"
 									class:pulled
+									class:hardcover={book.binding === "hardcover"}
 									role="button"
 									tabindex="0"
 									aria-pressed={pulled}
@@ -412,6 +413,10 @@
 										{/if}
 									</div>
 									<div class="face back-cover"></div>
+									{#if book.binding === "hardcover"}
+										<div class="face page-top"></div>
+										<div class="face headband"></div>
+									{/if}
 									<div class="face top"></div>
 									<div class="face floor-shadow"></div>
 								</div>
@@ -999,6 +1004,69 @@
 			linear-gradient(90deg, var(--book-color) 0 1.5px, transparent 1.5px calc(100% - 1.5px), var(--book-color) 0),
 			linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 40%),
 			repeating-linear-gradient(90deg, #f4eee1 0 1px, #e2d8c4 1px 2px);
+	}
+	/*
+	 * 양장본. 바깥 치수는 그대로 두고 책머리를 두꺼운 표지판과 그보다 안으로 들어간 속지로 나눈다. 얇은 책도 속지가
+	 * 보이도록 표지판 두께를 책 두께의 2할까지만 쓴다.
+	 */
+	.hardcover {
+		--board: min(3px, calc(var(--thickness) * 0.2));
+		--square: 4px;
+	}
+	/* 앞뒤 표지판과 책등의 윗단만 남기고 가운데를 비워 안으로 들어간 속지가 보이게 한다. */
+	.hardcover .top {
+		background: none;
+		border: solid color-mix(in srgb, var(--book-color), white 18%);
+		border-width: 0 var(--board) var(--board);
+	}
+	/* 책배도 속지와 같은 높이로 낮추고 표지판 안쪽으로 들인다. */
+	.hardcover .fore-edge {
+		top: var(--square);
+		height: calc(var(--height) - var(--square));
+		transform: rotateY(180deg) translateZ(calc(var(--depth) / 2 - var(--square)));
+	}
+	/* 표지판보다 --square만큼 낮은 속지 윗면. */
+	.page-top {
+		--length: calc(var(--depth) - var(--square) - var(--board));
+		top: calc((var(--height) - var(--length)) / 2);
+		left: var(--board);
+		width: calc(var(--thickness) - 2 * var(--board));
+		height: var(--length);
+		transform: rotateX(90deg) translateY(calc((var(--square) - var(--board)) / 2))
+			translateZ(calc(var(--height) / 2 - var(--square)));
+		background:
+			linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 3px calc(100% - 3px), rgb(0 0 0 / 0.35)),
+			repeating-linear-gradient(90deg, #f4eee1 0 1px, #e2d8c4 1px 2px);
+	}
+	/*
+	 * 속지와 책등 사이에 두 색 실로 엮은 머리띠. 실제로는 표지판보다 낮지만 그러면 책등에 가려 꽂힌 책에서 보이지 않으므로
+	 * 책등 위로 조금 올려 양장본임을 알아보게 한다.
+	 */
+	.headband {
+		--rise: 3px;
+		top: calc(-1 * var(--rise));
+		left: var(--board);
+		width: calc(var(--thickness) - 2 * var(--board));
+		height: calc(2 * var(--rise));
+		border-radius: var(--rise) var(--rise) 0 0;
+		transform: translateZ(calc(var(--depth) / 2 - var(--board)));
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.25), transparent 30%),
+			repeating-linear-gradient(90deg, #a8322a 0 2px, #f3e6c8 2px 4px);
+	}
+	/* 두꺼운 표지판이 책등과 만나는 자리의 깊은 홈. 종이 표지의 접힌 자국보다 넓고 짙다. */
+	.hardcover .front-cover::after {
+		background: linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.1),
+			rgb(0 0 0 / 0.08) 4%,
+			rgb(0 0 0 / 0.45) 6%,
+			rgb(0 0 0 / 0.2) 8%,
+			rgb(255 255 255 / 0.25) 9.5%,
+			transparent 12%,
+			transparent 85%,
+			rgb(0 0 0 / 0.12)
+		);
 	}
 	/*
 	 * 꽂힌 책이 판 윗면에 닿은 자리의 접촉 그림자. 책 상자 안 바닥면 자리에 눕혀 두어 비스듬히 돌린 책의 바닥 모양을

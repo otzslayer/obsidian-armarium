@@ -142,6 +142,16 @@ describe("선반 목록 계산", () => {
 		expect(reading.books.filter((book) => "height" in book)).toHaveLength(1);
 	});
 
+	it("제본이 hardcover인 책만 양장본으로 책장에 넘긴다", async () => {
+		await addNote("가", { title: "가", status: "reading", binding: " hardcover " });
+		await addNote("나", { title: "나", status: "reading", binding: "paperback" });
+		await addNote("다", { title: "다", status: "reading" });
+
+		const [reading] = await armarium.listShelves();
+		const binding = Object.fromEntries(reading.books.map((book) => [book.title, book.binding]));
+		expect(binding).toEqual({ 가: "hardcover", 나: undefined, 다: undefined });
+	});
+
 	it("읽는 중 선반은 시작일이 최근인 책부터 놓는다", async () => {
 		await addNote("가", { title: "가", status: "reading", start_date: "2026-03-01" });
 		await addNote("나", { title: "나", status: "reading", start_date: "2026-11-20" });
