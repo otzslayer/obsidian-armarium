@@ -24,6 +24,10 @@ export class AnthropicClaude implements ClaudePort {
 		private readonly model: () => string,
 	) {}
 
+	enabled(): boolean {
+		return this.apiKey() !== "";
+	}
+
 	async chooseCategory(book: BookSummary, categories: string[]): Promise<string> {
 		const answer = await this.ask(CATEGORY_SYSTEM, `${describeBook(book)}\n\nCategories: ${categories.join(", ")}`, {
 			category: { type: "string", enum: categories },

@@ -24,6 +24,8 @@ export const AUTO_TAG_COUNT = { min: 5, max: 10 } as const;
 
 /** 핵심 모듈이 Claude에게 카테고리와 태그를 묻는 통로(ADR-0002). 호출이 실패하면 오류를 던진다. */
 export interface ClaudePort {
+	/** 키를 넣었는지. Claude는 선택 기능이라 키가 없으면 등록할 때 부르지 않는다. */
+	enabled(): boolean;
 	/** 카테고리 목록 가운데 이 책에 맞는 카테고리 하나를 고른다. */
 	chooseCategory(book: BookSummary, categories: string[]): Promise<string>;
 	/** 이 책의 태그를 만든다. 볼트에 이미 있는 태그를 함께 넘겨 같은 주제에는 같은 태그를 쓰게 한다. */

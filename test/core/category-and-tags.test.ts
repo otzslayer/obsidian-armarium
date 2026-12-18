@@ -177,14 +177,14 @@ describe("등록할 때 카테고리와 태그 붙이기", () => {
 
 	it("Claude 호출이 실패하면 카테고리와 태그 없이 책 노트를 만들고 실패 사유를 돌려준다", async () => {
 		const { vault, claude, armarium } = setup({ category: "IT 모바일", tags: ["clean-code"] });
-		claude.failWith(new Error("Claude API 키를 설정하지 않았습니다."));
+		claude.failWith(new Error("Claude 호출 실패 (401): invalid x-api-key"));
 
 		const result = await armarium.registerFromSource(CLEAN_ARCHITECTURE, { status: "want-to-read" });
 
 		expect(result).toEqual({
 			ok: true,
 			path: CLEAN_ARCHITECTURE_PATH,
-			categoryAndTagsError: "Claude API 키를 설정하지 않았습니다.",
+			categoryAndTagsError: "Claude 호출 실패 (401): invalid x-api-key",
 		});
 		const fm = vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter;
 		expect(fm).not.toHaveProperty("category");
@@ -198,6 +198,21 @@ describe("등록할 때 카테고리와 태그 붙이기", () => {
 		await armarium.registerFromSource(SAPIENS, { status: "want-to-read" });
 
 		expect(vault.note("armarium/사피엔스.md")?.frontmatter.category).toBe("인문");
+	});
+
+	it("Claude 키가 없으면 Claude를 부르지 않고 실패 사유 없이 등록한다", async () => {
+		const { vault, claude, armarium } = setup({ category: "IT 모바일", tags: ["clean-code"] });
+		claude.hasKey = false;
+
+		const foreign = await armarium.registerFromSource(CLEAN_ARCHITECTURE, { status: "want-to-read" });
+		await armarium.registerFromSource(SAPIENS, { status: "want-to-read" });
+
+		expect(foreign).toEqual({ ok: true, path: CLEAN_ARCHITECTURE_PATH });
+		expect(claude.categoryRequests).toEqual([]);
+		expect(claude.tagRequests).toEqual([]);
+		expect(vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter).not.toHaveProperty("category");
+		expect(vault.note(CLEAN_ARCHITECTURE_PATH)?.frontmatter).not.toHaveProperty("tags");
+		expect(vault.note("armarium/사피엔스.md")?.frontmatter).toMatchObject({ category: "인문" });
 	});
 
 	it("이미 등록한 ISBN이면 Claude를 부르지 않는다", async () => {
