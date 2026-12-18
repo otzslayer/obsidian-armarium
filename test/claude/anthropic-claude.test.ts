@@ -99,6 +99,7 @@ describe("Claude API 어댑터", () => {
 	it("키가 없으면 요청을 보내지 않고 오류를 던진다", async () => {
 		const { claude, sent } = claudeWith(message({ tags: [] }), "");
 
+		expect(claude.enabled()).toBe(false);
 		await expect(claude.makeTags(BOOK, [])).rejects.toThrow("Claude API 키");
 		expect(sent).toEqual([]);
 	});

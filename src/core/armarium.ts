@@ -665,10 +665,13 @@ export class Armarium {
 		// Claude 호출이 실패해도 등록은 막지 않는다. 출처가 준 카테고리만 남기고 사유를 알린다.
 		let categoryAndTagsError: string | undefined;
 		let made: CategoryAndTags = { category: summary.category, tags: [] };
-		try {
-			made = await this.makeCategoryAndTags(summary);
-		} catch (error) {
-			categoryAndTagsError = errorMessage(error);
+		// 키를 넣지 않은 것은 실패가 아니므로 사유를 남기지 않는다.
+		if (this.deps.claude.enabled()) {
+			try {
+				made = await this.makeCategoryAndTags(summary);
+			} catch (error) {
+				categoryAndTagsError = errorMessage(error);
+			}
 		}
 		text("category", made.category);
 		if (made.tags.length > 0) frontmatter.tags = made.tags;
