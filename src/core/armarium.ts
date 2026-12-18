@@ -266,6 +266,9 @@ export interface FavoriteShelf {
 	books: ShelfBook[];
 }
 
+/** 책장이 그리는 선반. 선반 기준으로 나눈 선반에 즐겨찾기 선반을 더한 것이다. */
+export type ShownShelf = FavoriteShelf | Shelf;
+
 export interface ArmariumDeps {
 	vault: VaultPort;
 	/** 검색할 순서대로 놓은 출처. */
@@ -566,7 +569,7 @@ function compareTitle(a: ShelfBook, b: ShelfBook): number {
  * 즐겨찾기한 책이 있으면 그 책을 제목 가나다순으로 모은 선반을 맨 앞에 더한다. 책은 원래 선반에도 그대로 둔다.
  * 태그 선반에서는 같은 책이 여러 선반에 놓이므로 경로가 같은 책은 한 번만 모은다.
  */
-export function withFavoriteShelf(shelves: Shelf[]): (FavoriteShelf | Shelf)[] {
+export function withFavoriteShelf(shelves: Shelf[]): ShownShelf[] {
 	const favorites = new Map(
 		shelves
 			.flatMap((shelf) => shelf.books)

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type FavoriteShelf, type Shelf, type ShelfBasis, type ShelfBook, withFavoriteShelf } from "../core/armarium";
+	import { type Shelf, type ShelfBasis, type ShelfBook, type ShownShelf, withFavoriteShelf } from "../core/armarium";
 	import { tick } from "svelte";
 	import BookDetailPanel, { type BookDetailActions } from "./BookDetailPanel.svelte";
 	import {
@@ -87,7 +87,7 @@
 	/**
 	 * 선반을 구분하는 키. 이름 앞에 기준을 붙여, 이름이 "미분류"인 카테고리 선반과 이름 없는 미분류 선반이 겹치지 않는다.
 	 */
-	function shelfKey(shelf: FavoriteShelf | Shelf): string {
+	function shelfKey(shelf: ShownShelf): string {
 		switch (shelf.basis) {
 			case "favorite":
 				return FAVORITE_SHELF_KEY;
@@ -117,7 +117,7 @@
 		return coverColors[url] ?? clothColor(book.title);
 	}
 
-	function isPulled(shelf: FavoriteShelf | Shelf, book: ShelfBook): boolean {
+	function isPulled(shelf: ShownShelf, book: ShelfBook): boolean {
 		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
@@ -126,7 +126,7 @@
 		return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 	}
 
-	async function togglePulled(shelf: FavoriteShelf | Shelf, book: ShelfBook): Promise<void> {
+	async function togglePulled(shelf: ShownShelf, book: ShelfBook): Promise<void> {
 		const pulled = isPulled(shelf, book);
 		pulledPath = pulled ? undefined : book.path;
 		pulledFrom = pulled ? undefined : shelfKey(shelf);
@@ -136,7 +136,7 @@
 		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 	}
 
-	function onBookKey(event: KeyboardEvent, shelf: FavoriteShelf | Shelf, book: ShelfBook): void {
+	function onBookKey(event: KeyboardEvent, shelf: ShownShelf, book: ShelfBook): void {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
 			togglePulled(shelf, book);
@@ -185,6 +185,8 @@
 		const moved = book && lastPulled?.path === book.path && lastPulled.shelf !== pulledShelfKey;
 		lastPulled = book && { path: book.path, shelf: pulledShelfKey };
 		if (!moved) return;
+		// 옮겨 간 선반을 꺼낸 선반으로 삼아, 떠난 선반에 책이 다시 놓여도 그쪽으로 되돌아가지 않게 한다.
+		pulledFrom = pulledShelfKey;
 		const slot = pulledSlot();
 		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
 		// 선반 아래의 패널도 책을 따라 옮겨 가므로 책만 보이고 패널이 화면 밑에 남지 않도록 선반 전체를 가져온다.

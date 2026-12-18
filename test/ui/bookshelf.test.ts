@@ -239,6 +239,16 @@ describe.each([
 		expect(scrolled.mock.contexts).toContain(slot);
 	});
 
+	it("즐겨찾기에서 뺐다가 다시 추가해도 꺼낸 책이 맨 위 선반으로 튀지 않는다", () => {
+		setShelves(favorited(BOOK));
+		click(bookOnShelf("favorite", BOOK));
+		setShelves(PREVIEW_SHELVES);
+		setShelves(favorited(BOOK));
+
+		expectPulled(BOOK);
+		expect(find(".armarium-book-slot.pulled").dataset.shelf).toBe("status:reading");
+	});
+
 	it("상세 패널의 즐겨찾기 버튼은 지금 상태를 보여 주고 누르면 꺼낸 책의 경로를 넘긴다", () => {
 		click(bookNamed(BOOK));
 		const button = () => find('.armarium-book-detail button[aria-label="즐겨찾기"]');
