@@ -1,7 +1,7 @@
-import type { BookSummary, ClaudePort } from "../../src/core/claude-port";
+import type { AiPort, BookSummary } from "../../src/core/ai-port";
 
-/** Claude 포트의 메모리 가짜 구현. 정해 둔 카테고리와 태그를 돌려주고 받은 입력을 남긴다. */
-export class MemoryClaude implements ClaudePort {
+/** AI 포트의 메모리 가짜 구현. 정해 둔 카테고리와 태그를 돌려주고 받은 입력을 남긴다. */
+export class MemoryAi implements AiPort {
 	readonly categoryRequests: { book: BookSummary; categories: string[] }[] = [];
 	readonly tagRequests: { book: BookSummary; existingTags: string[] }[] = [];
 	private failure: Error | undefined;

@@ -1,5 +1,5 @@
 import { Armarium, type ArmariumDeps } from "../../src/core/armarium";
-import { MemoryClaude } from "./memory-claude";
+import { MemoryAi } from "./memory-ai";
 import { MemorySource } from "./memory-source";
 import { MemoryVault } from "./memory-vault";
 
@@ -14,7 +14,7 @@ export function testArmarium(overrides: Partial<ArmariumDeps> = {}): Armarium {
 	return new Armarium({
 		vault: new MemoryVault(),
 		sources: [new MemorySource("yes24", [])],
-		claude: new MemoryClaude(),
+		ai: new MemoryAi(),
 		categories: () => [],
 		today: () => TEST_TODAY,
 		...overrides,

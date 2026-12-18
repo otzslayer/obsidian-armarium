@@ -1,5 +1,7 @@
 import { Notice, Plugin, type TFile } from "obsidian";
-import { AnthropicClaude } from "./claude/anthropic-claude";
+import { selectedAi } from "./ai/ai-settings";
+import { BookAi } from "./ai/book-ai";
+import { isAiServiceId } from "./ai/services";
 import {
 	Armarium,
 	canApplyReadingAction,
@@ -13,7 +15,7 @@ import {
 import { localToday } from "./local-date";
 import { obsidianHttp, obsidianHttpBytes, obsidianHttpPost } from "./obsidian/obsidian-http";
 import { ObsidianVault } from "./obsidian/obsidian-vault";
-import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_CLAUDE_MODEL, DEFAULT_SETTINGS } from "./settings";
+import { ArmariumSettingTab, type ArmariumSettings, DEFAULT_SETTINGS } from "./settings";
 import { GoogleBooksSource } from "./sources/google-books";
 import { OpenLibrarySource } from "./sources/open-library";
 import { Yes24Source } from "./sources/yes24";
@@ -34,6 +36,7 @@ export default class ArmariumPlugin extends Plugin {
 	async onload(): Promise<void> {
 		this.settings = { ...DEFAULT_SETTINGS, ...((await this.loadData()) as Partial<ArmariumSettings> | null) };
 		if (!isShelfBasis(this.settings.shelfBasis)) this.settings.shelfBasis = DEFAULT_SETTINGS.shelfBasis;
+		if (!isAiServiceId(this.settings.aiService)) this.settings.aiService = DEFAULT_SETTINGS.aiService;
 		this.settings.detailWidth = storedDetailWidth(this.settings.detailWidth);
 		this.addSettingTab(new ArmariumSettingTab(this.app, this, this.settings, () => this.saveData(this.settings)));
 
@@ -44,11 +47,7 @@ export default class ArmariumPlugin extends Plugin {
 				new GoogleBooksSource(obsidianHttp, () => this.secret(this.settings.googleBooksSecretName) ?? ""),
 				new OpenLibrarySource(obsidianHttp),
 			],
-			claude: new AnthropicClaude(
-				obsidianHttpPost,
-				() => this.secret(this.settings.claudeSecretName) ?? "",
-				() => this.settings.claudeModel || DEFAULT_CLAUDE_MODEL,
-			),
+			ai: new BookAi(obsidianHttpPost, () => selectedAi(this.settings, (name) => this.secret(name) ?? "")),
 			categories: () => this.settings.categories,
 			today: () => localToday(),
 		});

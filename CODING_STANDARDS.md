@@ -27,7 +27,7 @@ When a Svelte component's CSS and a TS calculation both depend on a size (a box 
 
 ## Merge a note at write time when a slow call sits in between
 
-A core command that reads a book note, awaits a slow port (Claude, a metadata source), then writes the note back merges inside `VaultPort.updateFrontmatter`'s callback. The user can edit the open note during the wait, and a value computed from the earlier read overwrites that edit. #8's regenerate command first shipped this way and dropped tags added while Claude answered.
+A core command that reads a book note, awaits a slow port (an AI service, a metadata source), then writes the note back merges inside `VaultPort.updateFrontmatter`'s callback. The user can edit the open note during the wait, and a value computed from the earlier read overwrites that edit. #8's regenerate command first shipped this way and dropped tags added while Claude answered.
 
 - Flag a merge or an "only if empty" check computed from the earlier read and written after the await.
 - Flag a new vault write method that takes finished values instead of a function of the current frontmatter.
