@@ -7,6 +7,7 @@
 		type DetailPlacement,
 		detailPlacement,
 		detailWidthPx,
+		revealShiftPx,
 		SHELVES_MIN_WIDTH_PX,
 	} from "./bookshelf-layout";
 	import type { CoverColorLoader } from "./cover-color";
@@ -114,6 +115,11 @@
 		return book.path === pulledPath && shelfKey(shelf) === pulledShelfKey;
 	}
 
+	/** 동작 줄이기를 켠 사용자에게는 화면을 미끄러뜨리지 않고 바로 옮긴다. */
+	function scrollBehavior(): ScrollBehavior {
+		return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+	}
+
 	async function togglePulled(shelf: Shelf, book: ShelfBook): Promise<void> {
 		const pulled = isPulled(shelf, book);
 		pulledPath = pulled ? undefined : book.path;
@@ -121,7 +127,7 @@
 		if (pulled || placement !== "below-shelf") return;
 		// 선반 아래에 생긴 패널이 화면 밑으로 벗어나면 선반 이름이 화면 위에 오도록 올려 꺼낸 책과 패널 윗부분을 함께 보여 준다.
 		await tick();
-		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+		pulledSlot()?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 	}
 
 	function onBookKey(event: KeyboardEvent, shelf: Shelf, book: ShelfBook): void {
@@ -174,11 +180,29 @@
 		lastPulled = book && { path: book.path, status: book.status };
 		if (!moved) return;
 		const slot = pulledSlot();
-		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+		slot?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
 		// 선반 아래의 패널도 책을 따라 옮겨 가므로 책만 보이고 패널이 화면 밑에 남지 않도록 선반 전체를 가져온다.
 		if (placement === "below-shelf") {
-			slot?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+			slot?.closest(".armarium-shelf")?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
 		}
+	});
+
+	/**
+	 * 꺼낸 책을 선반의 가로 스크롤 안에 둔다. 옆에 패널이 열리거나 넓어지면 선반이 좁아지고, 책 자리는 표지 폭까지 서서히
+	 * 넓어진다. 한 번만 스크롤하면 다 넓어지기 전의 자리에 맞춰지므로 선반이나 자리의 크기가 바뀔 때마다 맞춘다.
+	 * 사용자가 스크롤할 때는 크기가 바뀌지 않아 옮겨 둔 자리를 건드리지 않는다.
+	 */
+	$effect(() => {
+		const slot = pulledSlot();
+		const row = slot?.closest<HTMLElement>(".armarium-shelf-row");
+		if (!slot || !row) return;
+		const observer = new ResizeObserver(() => {
+			const margin = Number.parseFloat(getComputedStyle(slot).marginInlineEnd);
+			row.scrollLeft += revealShiftPx(row.getBoundingClientRect(), slot.getBoundingClientRect(), margin);
+		});
+		observer.observe(slot);
+		observer.observe(row);
+		return () => observer.disconnect();
 	});
 
 	/** 책과 상세 패널이 아닌 곳을 누르면 꺼낸 책을 제자리로 돌린다. 패널의 버튼을 누르는 동안에는 책을 꺼낸 채로 둔다. */
@@ -447,11 +471,16 @@
 	 * 스크롤해야 아래 선반의 책을 꺼내도 옆의 패널이 화면 위쪽 밖에 남지 않는다.
 	 */
 	.armarium-bookshelf-layout {
+		/* 책을 꺼내고 돌려놓는 움직임. 누르자마자 움직이기 시작해 천천히 멈추고, 도중에 다시 누르면 그 자리에서 돌아간다. */
+		--pull-motion: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 		display: flex;
 		height: 100%;
+		/* 패널이 오른쪽에서 들어오는 동안 화면 밖으로 나간 만큼 가로 스크롤이 생기지 않게 한다. */
+		overflow-x: clip;
 	}
 	/*
-	 * 패널의 왼쪽 테두리 위에 겹쳐 놓은 끌기 손잡이. 폭은 잡기 쉽게 주되 음수 여백으로 선반과 패널 사이에 자리를 차지하지
+	 * 선반과 패널 사이의 구분선이자 패널 폭을 바꾸는 끌기 손잡이. 패널은 내용만큼만 길어서 패널 테두리로 그리면 선이 화면
+	 * 중간에서 끊기므로, 화면 높이를 채우는 손잡이가 선을 그린다. 폭은 잡기 쉽게 주되 음수 여백으로 선반과 패널 사이에 자리를 차지하지
 	 * 않게 해서 detailPlacement가 계산한 폭이 그대로 맞는다.
 	 */
 	.armarium-detail-resizer {
@@ -462,11 +491,15 @@
 		cursor: col-resize;
 		touch-action: none;
 	}
+	.armarium-detail-resizer::after {
+		content: "";
+		position: absolute;
+		inset: 0 3px 0 4px;
+		background: var(--background-modifier-border);
+	}
 	.armarium-detail-resizer:hover::after,
 	.armarium-detail-resizer:active::after,
 	.armarium-detail-resizer:focus-visible::after {
-		content: "";
-		position: absolute;
 		inset: 0 3px;
 		background: var(--interactive-accent);
 	}
@@ -719,8 +752,8 @@
 		perspective: 1000px;
 		perspective-origin: 50% calc(var(--height) - var(--eye-height));
 		transition:
-			width 0.4s ease,
-			margin 0.4s ease;
+			width var(--pull-motion),
+			margin var(--pull-motion);
 	}
 	/* 꺼낸 책은 앞으로 당겨 원근으로 커지므로 이웃한 책에 겹치지 않게 양옆을 띄운다. */
 	.armarium-book-slot.pulled {
@@ -743,7 +776,7 @@
 			radial-gradient(farthest-side at 55% 70%, rgb(10 5 0 / 0.25), transparent);
 		opacity: 0;
 		pointer-events: none;
-		transition: opacity 0.4s ease;
+		transition: opacity var(--pull-motion);
 	}
 	.armarium-book-slot.pulled::before {
 		opacity: 0.8;
@@ -763,7 +796,7 @@
 		/* 음수 각도라야 오른쪽(x+)의 앞표지가 보인다. 양수로 돌리면 왼쪽의 뒤표지가 보인다. */
 		transform: translateY(0) translateZ(calc(var(--depth) / -2)) rotateY(-10deg);
 		/* 꺼낸 모습과 함수 목록을 맞춰야 회전이 중간 각도를 거쳐 자연스럽게 움직인다. */
-		transition: transform 0.4s ease;
+		transition: transform var(--pull-motion);
 		cursor: pointer;
 	}
 	/*
@@ -772,6 +805,25 @@
 	 */
 	.armarium-book.pulled {
 		transform: translateY(-10px) translateZ(calc(var(--depth) / -2 + 40px)) rotateY(-75deg);
+	}
+	/*
+	 * 마우스를 올린 책은 조금, 누르고 있는 책은 더 앞으로 나와 곧 꺼내질 방향을 미리 보여 준다. 앞으로 나오면 눈 높이
+	 * 아래의 책 밑동이 원근으로 내려오므로 그만큼 들어 올린다. 밑동이 제자리에 있어야 책 아래쪽에 올린 마우스가 책을 벗어나
+	 * 떨리지 않는다. 터치 기기에서는 손을 뗀 뒤에도 hover가 남으므로 누를 때만 움직인다.
+	 */
+	@media (hover: hover) {
+		.armarium-book:not(.pulled):hover {
+			transform: translateY(-4px) translateZ(calc(var(--depth) / -2 + 12px)) rotateY(-10deg);
+		}
+	}
+	.armarium-book:not(.pulled):active {
+		transform: translateY(-8px) translateZ(calc(var(--depth) / -2 + 24px)) rotateY(-10deg);
+		transition-duration: 0.1s;
+	}
+	/* 꺼낸 책을 누르면 돌아갈 방향인 뒤로 조금 물러난다. */
+	.armarium-book.pulled:active {
+		transform: translateY(-8px) translateZ(calc(var(--depth) / -2 + 28px)) rotateY(-75deg);
+		transition-duration: 0.1s;
 	}
 	.armarium-book:focus-visible {
 		outline: none;
@@ -968,9 +1020,27 @@
 		);
 		mask-image: linear-gradient(90deg, black calc(100% - var(--spread)), transparent);
 		pointer-events: none;
-		transition: opacity 0.4s ease;
+		transition: opacity var(--pull-motion);
 	}
 	.armarium-book.pulled .floor-shadow {
 		opacity: 0;
+	}
+
+	/* 동작 줄이기를 켜면 책을 돌리고 밀어내는 움직임 없이 바뀐 모습을 바로 보여 주고, 꺼낸 책만 짧게 나타나게 한다. */
+	@media (prefers-reduced-motion: reduce) {
+		.armarium-book-slot,
+		.armarium-book-slot::before,
+		.armarium-book,
+		.floor-shadow {
+			transition: none;
+		}
+		.armarium-book-slot.pulled {
+			animation: armarium-pulled-fade 0.2s ease-out;
+		}
+	}
+	@keyframes armarium-pulled-fade {
+		from {
+			opacity: 0;
+		}
 	}
 </style>

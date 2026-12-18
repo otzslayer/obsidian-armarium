@@ -277,8 +277,8 @@
 
 <style>
 	/*
-	 * 바깥 폭이 detailPlacement가 쓰는 DETAIL_PANEL_WIDTH_PX와 같도록 여백과 테두리를 폭 안에 넣는다. Obsidian은
-	 * 모든 요소에 border-box를 쓰지만, 그 규칙이 없는 곳에서는 여백과 테두리만큼 패널이 넓어져 선반 영역이 좁아진다.
+	 * 바깥 폭이 detailPlacement가 쓰는 DETAIL_PANEL_WIDTH_PX와 같도록 여백을 폭 안에 넣는다. Obsidian은
+	 * 모든 요소에 border-box를 쓰지만, 그 규칙이 없는 곳에서는 여백만큼 패널이 넓어져 선반 영역이 좁아진다.
 	 * 묶음 사이는 구분선 대신 넓은 간격과 절 제목으로 나누고, 구분선은 책 삭제 위에만 둔다.
 	 */
 	.armarium-book-detail {
@@ -292,7 +292,8 @@
 		max-height: 100%;
 		overflow: hidden auto;
 		padding: var(--size-4-4);
-		border-left: 1px solid var(--background-modifier-border);
+		/* 책이 나오는 동안 패널도 함께 들어온다. 다른 책을 꺼낼 때는 패널이 그대로 있어 되풀이하지 않는다. */
+		animation: armarium-detail-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 		/* 긴 원제나 태그도 패널 폭 안에서 줄을 바꾼다. */
 		overflow-wrap: anywhere;
 		/* 좁은 옆 패널이라 본문을 Obsidian 사이드바 글자 크기에 맞춘다. 제목, 값, 보조 정보, 라벨 네 역할만 쓴다. */
@@ -305,7 +306,22 @@
 		max-height: none;
 		overflow: visible;
 		padding: var(--size-4-4) 0 var(--size-4-6);
-		border-left: none;
+		/* 선반 밑에서 내려오듯 나타난다. */
+		--detail-from: translateY(-8px);
+	}
+	@keyframes armarium-detail-in {
+		from {
+			opacity: 0;
+			transform: var(--detail-from, translateX(16px));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.armarium-book-detail {
+			--detail-from: none;
+		}
+		.armarium-now-past summary :global(.armarium-icon) {
+			transition: none;
+		}
 	}
 
 	/* 제목 오른쪽에 책 노트 열기 아이콘을 두고, 저자와 번역자, 원제는 그 아래 줄에 패널 폭 전체로 놓는다. */
