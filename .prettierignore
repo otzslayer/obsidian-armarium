@@ -2,3 +2,4 @@
 *.md
 package-lock.json
 main.js
+.codegraph/
