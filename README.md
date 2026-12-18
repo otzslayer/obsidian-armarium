@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>armārium</strong> [아르마리움] <em>라틴어, 중성 명사</em><br>
-  옷, 책, 돈처럼 귀한 물건을 넣어 두는 장. 고대 로마에서는 <strong>책장</strong>도 이렇게 불렀습니다.
+  옷, 책, 돈처럼 귀한 물건을 넣어 두는 장. 고대 로마에서는 <strong>책장</strong>도 이렇게 불렀습니다.<br>
+  이 플러그인의 이름은 여기에서 따왔습니다.
 </p>
 
 <p align="center">
