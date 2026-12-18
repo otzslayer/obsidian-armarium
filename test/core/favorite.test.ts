@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { type Armarium, withFavoriteShelf } from "../../src/core/armarium";
+import { type Armarium, onlyFavorites } from "../../src/core/armarium";
 import type { Frontmatter } from "../../src/core/vault-port";
 import { testArmarium } from "../fakes/armarium";
 import { MemoryVault } from "../fakes/memory-vault";
@@ -47,28 +47,28 @@ describe("즐겨찾기 추가와 해제", () => {
 	});
 });
 
-describe("즐겨찾기 선반", () => {
-	it.each(["status", "category", "tag"] as const)(
-		"%s 기준에서 즐겨찾기한 책을 맨 위 선반에 제목 가나다순으로 한 번씩만 놓고 원래 선반은 그대로 둔다",
-		async (basis) => {
-			await addNote("하루", { status: "reading", favorite: true, tags: ["essay", "life"] });
-			await addNote("가면", { status: "finished", favorite: true, tags: ["essay"] });
-			await addNote("나무", { status: "reading", tags: ["essay"] });
-			await addNote("다리", { status: "reading", favorite: "true" });
-			const shelves = await armarium.listShelves(basis);
+describe("즐겨찾기만 보기", () => {
+	it.each([
+		["status", ["reading", "finished"]],
+		["category", ["역사", null]],
+		["tag", ["essay", null]],
+	] as const)("%s 기준에서 즐겨찾기한 책만 남기고 책이 없는 선반은 뺀다", async (basis, names) => {
+		await addNote("하루", { status: "reading", favorite: true, category: "역사", tags: ["essay"] });
+		await addNote("가면", { status: "finished", favorite: true });
+		await addNote("나무", { status: "reading", category: "역사", tags: ["essay"] });
+		await addNote("다리", { status: "abandoned", favorite: "true", category: "예술", tags: ["art"] });
 
-			const [favorites, ...rest] = withFavoriteShelf(shelves);
+		const shelves = onlyFavorites(await armarium.listShelves(basis));
 
-			expect(favorites.basis).toBe("favorite");
-			expect(favorites.books.map((book) => book.title)).toEqual(["가면", "하루"]);
-			expect(rest).toEqual(shelves);
-		},
-	);
+		expect(
+			shelves.map((shelf) => ("status" in shelf ? shelf.status : "category" in shelf ? shelf.category : shelf.tag)),
+		).toEqual(names);
+		expect(shelves.map((shelf) => shelf.books.map((book) => book.title))).toEqual([["하루"], ["가면"]]);
+	});
 
-	it("즐겨찾기한 책이 없으면 선반을 더하지 않는다", async () => {
+	it("즐겨찾기한 책이 없으면 선반도 없다", async () => {
 		await addNote("나무", { status: "reading" });
-		const shelves = await armarium.listShelves();
 
-		expect(withFavoriteShelf(shelves)).toEqual(shelves);
+		expect(onlyFavorites(await armarium.listShelves())).toEqual([]);
 	});
 });
