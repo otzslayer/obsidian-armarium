@@ -1,7 +1,7 @@
 {
 	"id": "armarium",
 	"name": "Armarium",
-	"version": "0.1.0",
+	"version": "0.5.0",
 	"minAppVersion": "1.11.4",
 	"description": "읽은 책과 읽고 싶은 책을 책 노트와 3D 책장으로 관리합니다.",
 	"author": "Jay Han",
