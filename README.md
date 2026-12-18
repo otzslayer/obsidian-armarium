@@ -1,6 +1,13 @@
 <h1 align="center">Armarium</h1>
 
 <p align="center">
+  <a href="https://github.com/otzslayer/obsidian-armarium/releases/latest"><img src="https://img.shields.io/github/v/release/otzslayer/obsidian-armarium?label=release&amp;color=007ec6" alt="최신 릴리스 버전"></a>
+  <a href="https://github.com/otzslayer/obsidian-armarium/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/otzslayer/obsidian-armarium/ci.yml?branch=main&amp;label=CI" alt="main 브랜치의 CI 상태"></a>
+  <a href="https://obsidian.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fotzslayer%2Fobsidian-armarium%2Fmain%2Fmanifest.json&amp;query=%24.minAppVersion&amp;label=Obsidian&amp;prefix=v&amp;suffix=%2B&amp;color=7c3aed&amp;logo=obsidian" alt="필요한 최소 Obsidian 버전"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/otzslayer/obsidian-armarium?label=license&amp;color=007ec6" alt="라이선스"></a>
+</p>
+
+<p align="center">
   <strong>armārium</strong> [아르마리움] <em>라틴어, 중성 명사</em><br>
   옷, 책, 돈처럼 귀한 물건을 넣어 두는 장. 고대 로마에서는 <strong>책장</strong>도 이렇게 불렀습니다.<br>
   이 플러그인의 이름은 여기에서 따왔습니다.
