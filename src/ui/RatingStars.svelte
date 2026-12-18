@@ -64,7 +64,13 @@
 	{#if rating !== undefined}
 		<span class="armarium-rating-value">{rating.toFixed(1)}</span>
 		{#if onSave}
-			<button type="button" class="armarium-rating-clear" disabled={saving} onclick={() => save(undefined)}>
+			<!-- 조용한 버튼 모양은 상세 패널이 정한다. -->
+			<button
+				type="button"
+				class="armarium-quiet-button armarium-rating-clear"
+				disabled={saving}
+				onclick={() => save(undefined)}
+			>
 				지우기
 			</button>
 		{/if}
@@ -123,5 +129,24 @@
 	}
 	.armarium-rating-clear {
 		font-size: var(--font-ui-smaller);
+	}
+	/*
+	 * 손가락으로 0.5점을 골라 누를 수 있게 별을 키운다. 기본 폭 패널에서도 별 다섯 개가 한 줄에 들어가는 크기다.
+	 * 보여 주기만 하는 평점은 누를 수 없으므로 그대로 둔다.
+	 */
+	@media (pointer: coarse) {
+		[role="group"] .armarium-rating-star {
+			justify-content: center;
+			align-items: center;
+			width: 40px;
+			height: 44px;
+			font-size: 36px;
+		}
+		[role="group"] .armarium-rating-star::after {
+			inset: auto;
+		}
+		.armarium-rating-clear {
+			min-height: 44px;
+		}
 	}
 </style>
