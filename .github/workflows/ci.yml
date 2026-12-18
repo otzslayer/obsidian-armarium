@@ -47,4 +47,7 @@ jobs:
       - name: 릴리스 만들기
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json --title "$GITHUB_REF_NAME" --generate-notes
+        # CHANGELOG.md에 이 버전의 절이 없으면 스크립트가 실패해 릴리스를 만들지 않는다.
+        run: |
+          node release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+          gh release create "$GITHUB_REF_NAME" main.js manifest.json --title "$GITHUB_REF_NAME" --notes-file release-notes.md
