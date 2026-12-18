@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 // 빌드한 main.js를 Obsidian 없이 불러와 명령 등록, 등록 창 마운트, 책장 화면 마운트만 확인한다.
-// 화면 모양은 테스트하지 않는다(스펙 #1: Svelte 화면은 눈으로 확인). jsdom을 쓰는 이유는
+// 책장 조작 규칙은 test/ui/bookshelf.test.ts가 확인하고 화면 모양은 눈으로 본다(스펙 #1). jsdom을 쓰는 이유는
 // happy-dom이 <option>의 :checked를 지원하지 않아 Svelte의 select 바인딩이 동작하지 않기 때문이다.
 const BUNDLE = join(__dirname, "../../main.js");
 
