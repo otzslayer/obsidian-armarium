@@ -1148,9 +1148,12 @@
 			linear-gradient(90deg, #fff1d6 0 1.5px, #e8322b 1.5px, #ff5244 40%, #e8322b calc(100% - 1.5px), #fff1d6 0);
 		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
 	}
-	/* 꺼낸 책은 책등이 옆으로 돌아가므로 리본을 되돌려 정면을 보게 한다. */
+	/*
+	 * 꺼낸 책에서는 실제 가름끈처럼 책장 사이에서 앞표지와 나란히 늘어뜨린다. 책등에 붙여 두면 옆모습만 남아 거의 보이지 않고,
+	 * 화면 정면으로 되돌리면 책만 돌고 리본은 제자리에 남은 것처럼 보인다.
+	 */
 	.armarium-book.pulled .favorite-ribbon {
-		transform: translateZ(calc(var(--depth) / 2 + 1.5px)) rotateY(75deg);
+		transform: translateZ(calc(var(--depth) / 2 - 24px)) rotateY(90deg);
 	}
 	/*
 	 * 꽂힌 책이 판 윗면에 닿은 자리의 접촉 그림자. 책 상자 안 바닥면 자리에 눕혀 두어 비스듬히 돌린 책의 바닥 모양을
