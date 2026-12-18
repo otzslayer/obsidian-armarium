@@ -180,7 +180,7 @@ Armarium은 책을 찾고 이미지를 보여 주려고 아래 서비스에 직�
 
 AI 서비스에 보내는 태그에는 책 노트가 아닌 노트의 태그도 들어갑니다. 리뷰, 평점, 인용문, 본문 메모는 어디에도 보내지 않습니다.
 
-OpenAI와 Gemini에는 응답을 서버에 저장하지 말라는 옵션(`store: false`)을 붙여 요청합니다. 다만 Gemini를 무료 등급으로 쓰면 Google이 보낸 내용을 [제품 개선에 사용합니다](https://ai.google.dev/gemini-api/docs/pricing). 이를 원하지 않으면 유료 등급 키를 쓰거나 다른 서비스를 골라 주세요.
+OpenAI와 Gemini에는 응답을 서버에 저장하지 말라는 옵션(`store: false`)을 붙여 요청합니다. 다만 Gemini를 무료 등급으로 쓰면 Armarium이 보낸 내용을 Google이 [제품 개선에 사용합니다](https://ai.google.dev/gemini-api/docs/pricing). 이를 원하지 않으면 유료 등급 키를 쓰거나 다른 서비스를 골라 주세요.
 
 표지와 책등 이미지는 볼트에 저장하지 않고 볼 때마다 주소로 불러옵니다. 그래서 인터넷에 연결되어 있지 않으면 이미지가 보이지 않을 수 있습니다.
 

@@ -17,6 +17,15 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 - Start every new feature on a new branch cut from `main` (`<type>/<short-description>`, e.g. `feat/manual-registration`).
 - When `npm run check` passes, commit on that branch, merge it into `main` locally (no pull request), then push `main`. A ticket criterion that needs a manual check in Obsidian holds back only closing the ticket (`docs/agents/issue-tracker.md`), not the merge.
 
+## Releases
+
+Every release carries a changelog. `CHANGELOG.md` follows Keep a Changelog, with Korean group names (추가, 변경, 지원 중단 예정, 제거, 수정, 보안), and CI copies the version's section into the GitHub release body.
+
+1. On a `chore/release-<version>` branch, write the `## [<version>] - <YYYY-MM-DD>` section for plugin users and its compare link at the bottom of the file. Always write it with the `write-korean-doc` skill.
+2. Set the version in `manifest.json`, `package.json` and `package-lock.json`, and add it to `versions.json`. `npm run check` fails when the changelog has no section for the `manifest.json` version.
+3. Merge and push `main` as above, then push a tag equal to the version, without a `v` prefix.
+4. Confirm the body with `gh release view <version>`.
+
 ## Checks
 
 - `npm run check` runs what CI runs: format check, typecheck and build, unit tests, then the smoke test against the built `main.js`. `npm test` alone skips the smoke test. `git push` runs `npm run check` first through a `simple-git-hooks` pre-push hook, so a red check blocks the push.

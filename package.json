@@ -1,6 +1,6 @@
 {
 	"name": "armarium",
-	"version": "0.9.1",
+	"version": "1.0.0",
 	"description": "읽은 책과 읽고 싶은 책을 책 노트와 3D 책장으로 관리하는 Obsidian 플러그인",
 	"main": "main.js",
 	"type": "module",
